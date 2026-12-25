@@ -9,29 +9,37 @@ export function HeaderRaceControl() {
 
   useEffect(() => {
     const ids = NAV_CHANNELS.map((c) => c.id);
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    let raf = 0;
 
-    if (!elements.length || typeof IntersectionObserver === 'undefined') return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-25% 0px -55% 0px',
-        threshold: [0.05, 0.25, 0.5],
+    const updateActiveChannel = () => {
+      raf = 0;
+      if (window.scrollY < 420) {
+        setActiveId('systems');
+        return;
       }
-    );
+      const anchorY = 180;
+      let currentId = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          currentId = id;
+        }
+      }
+      setActiveId(currentId);
+    };
 
-    elements.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(updateActiveChannel);
+    };
+
+    updateActiveChannel();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
 
   const scrollToSection = (id: string) => {

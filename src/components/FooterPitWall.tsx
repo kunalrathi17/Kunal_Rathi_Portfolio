@@ -81,7 +81,7 @@ export function FooterPitWall() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, ease: DRAMATIC_EASE }}
-            className="pointer-events-none relative z-[1] select-none px-4 pb-12 text-center font-syne text-[clamp(2.4rem,9vw,96px)] font-extrabold leading-none tracking-[-0.02em] text-[#f4efe6] sm:pb-16 lg:pb-[100px] lg:pl-[126px] lg:text-left"
+            className="pointer-events-none relative z-[1] select-none px-4 pb-12 text-center font-syne text-[clamp(1.65rem,6.7vw,96px)] font-extrabold leading-none tracking-[-0.02em] text-[#f4efe6] sm:pb-16 lg:pb-[100px] lg:pl-[126px] lg:text-left"
             data-node-id="5:152"
           >
             KUNAL.RATHI

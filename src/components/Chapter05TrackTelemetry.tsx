@@ -24,6 +24,7 @@ export function Chapter05TrackTelemetry() {
   const trackPathRef = useRef<SVGPathElement | null>(null);
   const carGroupRef = useRef<SVGGElement | null>(null);
   const trailPathRef = useRef<SVGPathElement | null>(null);
+  const trailGradRef = useRef<SVGLinearGradientElement | null>(null);
 
   const progressRef = useRef<number>(INITIAL_ARC_OFFSET);
   const totalLenRef = useRef<number>(1700);
@@ -63,8 +64,12 @@ export function Chapter05TrackTelemetry() {
     if (trailPath) {
       const trailSpan = engineOnRef.current
         ? 145 + speedLevelRef.current * 14
-        : 220;
+        : 225;
       const pts: string[] = [];
+      let startX = cx;
+      let startY = cy;
+      let endX = cx;
+      let endY = cy;
       for (let i = 0; i <= TRAIL_SAMPLES; i++) {
         const ratio = i / TRAIL_SAMPLES;
         const d =
@@ -72,11 +77,25 @@ export function Chapter05TrackTelemetry() {
             ? (wrapped + trailSpan * (1 - ratio)) % len
             : ((wrapped - trailSpan * (1 - ratio)) % len + len) % len;
         const p = path.getPointAtLength(d);
-        pts.push(
-          `${i === 0 ? 'M' : 'L'} ${(66.09375 + p.x).toFixed(2)} ${(73.125 + p.y).toFixed(2)}`
-        );
+        const px = 66.09375 + p.x;
+        const py = 73.125 + p.y;
+        if (i === 0) {
+          startX = px;
+          startY = py;
+        }
+        if (i === TRAIL_SAMPLES) {
+          endX = px;
+          endY = py;
+        }
+        pts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(2)} ${py.toFixed(2)}`);
       }
       trailPath.setAttribute('d', pts.join(' '));
+      if (trailGradRef.current) {
+        trailGradRef.current.setAttribute('x1', startX.toFixed(2));
+        trailGradRef.current.setAttribute('y1', startY.toFixed(2));
+        trailGradRef.current.setAttribute('x2', endX.toFixed(2));
+        trailGradRef.current.setAttribute('y2', endY.toFixed(2));
+      }
     }
   }, []);
 
@@ -345,10 +364,18 @@ export function Chapter05TrackTelemetry() {
                 className="pointer-events-none absolute inset-0 size-full overflow-visible"
               >
                 <defs>
-                  <linearGradient id="carTrailGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <linearGradient
+                    ref={trailGradRef}
+                    id="carTrailGrad"
+                    gradientUnits="userSpaceOnUse"
+                    x1="210"
+                    y1="312.19"
+                    x2="434.88"
+                    y2="312.19"
+                  >
                     <stop offset="0%" stopColor="#811311" stopOpacity="0" />
-                    <stop offset="46%" stopColor="#a42020" stopOpacity="0.24" />
-                    <stop offset="100%" stopColor="#ff4740" stopOpacity="0.92" />
+                    <stop offset="46%" stopColor="#a42020" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#ff4740" stopOpacity="0.95" />
                   </linearGradient>
                   <filter id="carTrailGlow" x="-20%" y="-20%" width="140%" height="140%">
                     <feGaussianBlur stdDeviation="4" result="blur" />

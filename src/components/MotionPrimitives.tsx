@@ -82,6 +82,10 @@ export function TelemetryCursor() {
     setEnabled(true);
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || window.innerWidth < 1024) {
+        auraOpacity.set(0);
+        return;
+      }
       rawX.set(e.clientX);
       rawY.set(e.clientY);
       auraOpacity.set(1);
