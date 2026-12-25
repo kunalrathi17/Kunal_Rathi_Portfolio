@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="588.408" height="278.438" viewBox="0 0 588.408 278.438" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Red bloom on circuit rails" opacity="0.5" filter="url(#filter0_f_0_28)">
+<path id="Vector" d="M133.594 239.062H467.578C506.25 239.062 540 220.781 556.172 184.219L565.312 161.719C577.969 131.484 568.125 103.359 543.516 83.6719L471.797 29.5312C443.672 7.73436 419.766 39.375 433.125 63.9844C437.344 71.7187 449.297 80.8594 469.687 99.1406C481.641 109.687 495 123.75 483.75 139.922C474.609 151.875 463.359 150.469 450 144.844L322.031 85.0781C279.844 66.0937 277.734 52.7344 249.609 40.7812C204.609 23.2031 151.172 35.1562 119.531 73.8281L39.375 181.406C21.0938 203.906 19.6875 225.703 42.1875 243.281C53.4375 252.422 68.9062 257.344 85.0781 252.422C106.172 245.391 116.016 239.062 133.594 239.062Z" stroke-width="9.14062" stroke-linecap="round" stroke-linejoin="round" stroke="#D5201E"/>
+</g>
+<defs>
+<filter id="filter0_f_0_28" x="-13" y="-13" width="613.109" height="304.438" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="6.5" result="effect1_foregroundBlur_0_28"/>
+</filter>
+</defs>
+</svg>

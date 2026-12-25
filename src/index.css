@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #09090b;
+  --color-obsidian-telemetry: #0a0a0b;
+  --color-obsidian-card: #121216;
+  --color-obsidian-raised: #1a1a20;
+  --color-cream: #f4efe6;
+  --color-cream-soft: #faf7f2;
+  --color-cream-muted: #beb6a8;
+  --color-racing-red: #c8102e;
+  --color-telemetry-red: #ff474c;
+  --color-telemetry-coral: #ff666b;
+  --color-telemetry-emerald: #53d68c;
+
+  --font-syne: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-roboto-mono: "Roboto Mono", ui-monospace, monospace;
+  --font-roboto: "Roboto", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-telemetry: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-dramatic: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-move: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+:root {
+  --surface-obsidian: #09090b;
+  --surface-obsidian-card: #121216;
+  --surface-obsidian-raised: #1a1a20;
+  --surface-cream: #f4efe6;
+  --surface-cream-soft: #faf7f2;
+  --ink-cream-primary: #f4efe6;
+  --ink-cream-muted: #beb6a8;
+  --ink-obsidian: #09090b;
+  --accent-racing-red: #c8102e;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --radius-card: 16px;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #09090b;
+  color: #f4efe6;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #09090b;
+  color: #f4efe6;
+  overflow-x: clip;
+  margin: 0;
+}
+
+/* Uniform Telemetry Keyframes (GPU-composited transform & opacity only) */
+@keyframes telemetryPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes gridScanVertical {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 810px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes gridScanHorizontal {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(1440px, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes windStream {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
+  }
+}
+
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0px) scale(1.04);
+  }
+}
+
+@keyframes radioBarWave {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1.22);
+    opacity: 1;
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translate3d(-140%, 0, 0) skewX(-20deg);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+@keyframes sparkleGlint {
+  0%, 100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-telemetry-pulse {
+  animation: telemetryPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-ambient-drift {
+  animation: ambientDrift 9s ease-in-out infinite;
+}
+
+.animate-sparkle-glint {
+  animation: sparkleGlint 4.2s ease-in-out infinite;
+}
+
+.animate-dash-flow {
+  animation: dashFlow 2.6s linear infinite;
+}
+
+/* Interactive Button Press Tactility */
+.telemetry-btn {
+  touch-action: manipulation;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    color 180ms ease;
+}
+.telemetry-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0ms;
+}
+
+/* Hover capabilities gated cleanly for fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift-card {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+  .hover-lift-card:hover {
+    transform: translate3d(0, -3px, 0);
+  }
+
+  .power-bay-card {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease,
+      box-shadow 220ms ease;
+  }
+  .power-bay-card:hover {
+    transform: translate3d(0, -4px, 0) scale(1.012);
+    border-color: #ff474c;
+    box-shadow: 0 12px 30px -12px rgba(200, 16, 46, 0.38);
+  }
+
+  .power-bay-card:hover .bay-sheen {
+    animation: sheenSweep 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .contact-card {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease,
+      box-shadow 220ms ease;
+  }
+  .contact-card:hover {
+    transform: translate3d(0, -3px, 0);
+    border-color: #c8102e;
+    box-shadow: 0 14px 28px -14px rgba(17, 17, 22, 0.22);
+  }
+  .contact-card:hover .outbound-arrow-icon {
+    transform: translate3d(2px, -2px, 0);
+  }
+  .contact-card:hover .corner-mark-icon {
+    transform: rotate(90deg) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.outbound-arrow-icon {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.corner-mark-icon {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+/* Pause continuous animations when offscreen */
+[data-offscreen="true"] .loop-anim,
+[data-offscreen="true"].loop-anim {
+  animation-play-state: paused !important;
+}
+
+/* Respect reduced motion cleanly without hiding feedback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-telemetry-pulse,
+  .animate-ambient-drift,
+  .animate-sparkle-glint,
+  .animate-dash-flow,
+  .loop-anim {
+    animation-play-state: paused !important;
+    animation: none !important;
+  }
+}

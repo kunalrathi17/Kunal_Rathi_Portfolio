@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1852" height="1394" viewBox="0 0 1852 1394" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Atmosphere">
+<g id="Cool base" filter="url(#filter0_f_0_52)">
+<ellipse cx="944" cy="874" rx="610" ry="310" fill="#192538" fill-opacity="0.31"/>
+</g>
+<g id="Upper red glow" filter="url(#filter1_f_0_52)">
+<ellipse cx="1525" cy="334" rx="171" ry="178" fill="#74212A" fill-opacity="0.32"/>
+</g>
+<g id="Lower red glow" filter="url(#filter2_f_0_52)">
+<ellipse cx="308" cy="953" rx="176" ry="136" fill="#70212B" fill-opacity="0.34"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_52" x="124" y="354" width="1640" height="1040" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="105" result="effect1_foregroundBlur_0_52"/>
+</filter>
+<filter id="filter1_f_0_52" x="1198" y="0" width="654" height="668" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="78" result="effect1_foregroundBlur_0_52"/>
+</filter>
+<filter id="filter2_f_0_52" x="0" y="685" width="616" height="536" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="66" result="effect1_foregroundBlur_0_52"/>
+</filter>
+</defs>
+</svg>

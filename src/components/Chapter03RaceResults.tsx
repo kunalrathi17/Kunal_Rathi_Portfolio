@@ -1,0 +1,118 @@
+import { motion } from 'motion/react';
+import { PROJECTS, type ProjectItem } from '../data/portfolioData';
+import {
+  SpotlightSurface,
+  TELEMETRY_EASE,
+  TelemetryReveal,
+  TelemetryText,
+} from './MotionPrimitives';
+
+interface Chapter03RaceResultsProps {
+  onInspectProject: (project: ProjectItem) => void;
+}
+
+export function Chapter03RaceResults({
+  onInspectProject,
+}: Chapter03RaceResultsProps) {
+  return (
+    <section
+      id="race-cars"
+      className="relative w-full bg-[#09090b]"
+      data-node-id="5:11"
+    >
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-[15px] px-5 py-14 sm:px-10 lg:px-[112px] lg:py-[80px]">
+        <TelemetryReveal yOffset={10}>
+          <p
+            className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+            data-node-id="5:12"
+          >
+            SELECTED WORK
+          </p>
+        </TelemetryReveal>
+
+        <TelemetryText
+          text="Race Cars // Projects"
+          className="font-syne text-[34px] font-bold leading-normal text-[#f4efe6] sm:text-[40px] lg:text-[44px]"
+        />
+
+        <TelemetryReveal delay={0.12} yOffset={8}>
+          <p
+            className="font-roboto-mono text-[13px] font-normal leading-[21px] text-[#a6b1c0] sm:text-[14.6px]"
+            data-node-id="47:301"
+          >
+            {`ENGINEERING SPEC SHEET `}
+          </p>
+        </TelemetryReveal>
+
+        {/* Timing Tower */}
+        <TelemetryReveal delay={0.16} className="mt-1 w-full">
+          <div
+            className="flex w-full flex-col overflow-hidden rounded-[16px] border border-[#f2ede514] bg-[#121216]"
+            data-node-id="5:14"
+          >
+            {PROJECTS.map((project, idx) => (
+              <motion.button
+                key={project.pos}
+                type="button"
+                onClick={() => onInspectProject(project)}
+                initial={{ opacity: 0, x: -18 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.45,
+                  delay: idx * 0.06,
+                  ease: TELEMETRY_EASE,
+                }}
+                className="w-full cursor-pointer text-left"
+              >
+                <SpotlightSurface
+                  className="group flex min-h-[112px] w-full flex-col justify-between gap-4 border-b border-[#f2ede514] bg-[#121216] px-4 py-5 transition-colors duration-200 last:border-b-0 hover:bg-[#17171d] sm:flex-row sm:items-center sm:px-[24px] sm:py-[20px]"
+                  glowColor="rgba(200, 16, 46, 0.13)"
+                >
+                  {/* Left Red Timing Line Sweep on Hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-center scale-y-0 bg-[#c8102e] transition-transform duration-200 group-hover:scale-y-100"
+                  />
+
+                  <div className="relative z-10 flex items-start gap-[16px] sm:items-center">
+                    <motion.div
+                      whileHover={{ scale: 1.08 }}
+                      transition={{ duration: 0.15 }}
+                      className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-[#c8102e] shadow-[0_0_0_rgba(200,16,46,0)] transition-shadow duration-200 group-hover:shadow-[0_0_16px_rgba(200,16,46,0.55)]"
+                    >
+                      <span className="font-mono text-[14px] font-medium leading-normal text-[#f4efe6]">
+                        {project.pos}
+                      </span>
+                    </motion.div>
+
+                    <div className="flex min-w-0 flex-col gap-[4px]">
+                      <p className="font-syne text-[19px] font-bold leading-normal text-[#f4efe6] transition-colors duration-150 group-hover:text-white sm:text-[22px]">
+                        {project.title}
+                      </p>
+                      <p className="max-w-[680px] font-sans text-[13.5px] font-normal leading-relaxed text-[#beb6a8] sm:text-[14px]">
+                        {project.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="relative z-10 flex shrink-0 flex-row items-center justify-between gap-[12px] pl-[52px] sm:flex-col sm:items-end sm:gap-[4px] sm:pl-0">
+                    <p className="font-mono text-[13px] font-medium text-[#c8102e] sm:text-[14px]">
+                      {project.status}
+                    </p>
+                    <p className="font-mono text-[12px] font-normal text-[#beb6a8] transition-colors duration-150 group-hover:text-[#f4efe6]">
+                      Inspect{' '}
+                      <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
+                        -&gt;
+                      </span>
+                    </p>
+                  </div>
+                </SpotlightSurface>
+              </motion.button>
+            ))}
+          </div>
+        </TelemetryReveal>
+      </div>
+    </section>
+  );
+}

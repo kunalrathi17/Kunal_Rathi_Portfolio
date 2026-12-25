@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="542.733" height="402.083" viewBox="0 0 542.733 402.083" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Chassis corner trims">
+<path id="Top-left trim / Base stroke" opacity="0.42" d="M7.15168 48.4725V18.2765L18.2765 7.15168H48.4725" stroke-width="1.5" stroke="#A04C4F"/>
+<path id="Bottom-right trim / Base stroke" opacity="0.42" d="M491.877 393.342H526.046L535.581 383.807V353.611" stroke-width="1.5" stroke="#A04C4F"/>
+<path id="Top-left trim / Highlight stroke" opacity="0.35" d="M7.94631 34.9638V18.2765L18.2765 7.94631H36.553" stroke="#CE5A59"/>
+<path id="Bottom-right trim / Highlight stroke" opacity="0.35" d="M506.18 393.342H526.84L535.581 384.601V368.709" stroke="#CE5A59"/>
+</g>
+</svg>
