@@ -97,9 +97,9 @@ export function Chapter01Systems() {
                   <img
                     alt="Portrait of Kunal Rathi"
                     decoding="async"
-                    loading="lazy"
+                    loading="eager"
                     className="pointer-events-none absolute left-[-36.55%] top-[-61.37%] h-[210%] w-[168.41%] max-w-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portrait:scale-[1.03]"
-                    src="/assets/kunal-portrait.png"
+                    src="/assets/kunal-portrait.webp"
                   />
                   {/* Aerodynamic Tunnel Scan Overlay when active */}
                   <AnimatePresence>
@@ -330,9 +330,9 @@ export function Chapter01Systems() {
                 <img
                   alt="Formula 1 chassis aerodynamic wind-tunnel blueprint"
                   decoding="async"
-                  loading="lazy"
+                  loading="eager"
                   className="pointer-events-none absolute left-[-353.92%] top-[-128.41%] h-[383.52%] w-[553%] max-w-none"
-                  src="/assets/f1-chassis-blueprint.png"
+                  src="/assets/f1-chassis-blueprint.webp"
                 />
 
                 {/* Real-Time Canvas CFD Particle Wind Tunnel (reacts to mouse smoke probe & sliders) */}
@@ -348,7 +348,7 @@ export function Chapter01Systems() {
 
                 {/* HUD Overlay Badges */}
                 <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 rounded-full border border-[#f2ede526] bg-[#09090b]/85 px-2.5 py-1 backdrop-blur-xs">
+                  <div className="flex items-center gap-1.5 rounded-full border border-[#f2ede526] bg-[#09090b]/92 px-2.5 py-1">
                     <span
                       className={`loop-anim animate-telemetry-pulse h-1.5 w-1.5 rounded-full ${
                         tunnelActive ? 'bg-[#53d68c]' : 'bg-[#ff474c]'

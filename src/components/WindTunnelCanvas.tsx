@@ -143,8 +143,12 @@ export function WindTunnelCanvas({
         ctx.fillRect(40, 165, 320, 145);
       }
 
-      /* Draw smooth flowing CFD streamlines */
+      /* Draw smooth flowing CFD streamlines (zero per-frame gradient allocation for 0 GC lag) */
       ctx.lineCap = 'round';
+      const alphaBase = cfg.active ? 0.85 : 0.34;
+      const lenMul = cfg.active ? 1.45 : 0.9;
+      ctx.lineWidth = cfg.active ? 1.75 : 1.15;
+
       for (let i = 0; i < activeCount; i++) {
         const p = particles[i];
         p.x += baseVelocity * p.speedMul * dt;
@@ -152,33 +156,36 @@ export function WindTunnelCanvas({
           p.x = -p.len * 0.5;
         }
 
-        const tailX = p.x - p.len * (cfg.active ? 1.45 : 0.9);
+        const tailX = p.x - p.len * lenMul;
         const midX = (tailX + p.x) * 0.5;
         const y0 = computeDeflectionY(tailX, p.baseY, cfg.wingAngle, cfg.drsOpen);
         const y1 = computeDeflectionY(midX, p.baseY, cfg.wingAngle, cfg.drsOpen);
         const y2 = computeDeflectionY(p.x, p.baseY, cfg.wingAngle, cfg.drsOpen);
 
-        const alphaBase = cfg.active ? 0.85 : 0.34;
-        const grad = ctx.createLinearGradient(tailX, y0, p.x, y2);
-        if (p.hue === 'red') {
-          grad.addColorStop(0, 'rgba(255, 71, 76, 0)');
-          grad.addColorStop(0.55, `rgba(255, 71, 76, ${(alphaBase * 0.72).toFixed(2)})`);
-          grad.addColorStop(1, `rgba(255, 132, 135, ${alphaBase.toFixed(2)})`);
-        } else if (p.hue === 'aero' && cfg.drsOpen) {
-          grad.addColorStop(0, 'rgba(83, 214, 140, 0)');
-          grad.addColorStop(0.6, `rgba(83, 214, 140, ${(alphaBase * 0.68).toFixed(2)})`);
-          grad.addColorStop(1, `rgba(205, 255, 228, ${alphaBase.toFixed(2)})`);
-        } else {
-          grad.addColorStop(0, 'rgba(244, 239, 230, 0)');
-          grad.addColorStop(0.6, `rgba(244, 239, 230, ${(alphaBase * 0.45).toFixed(2)})`);
-          grad.addColorStop(1, `rgba(244, 239, 230, ${(alphaBase * 0.82).toFixed(2)})`);
-        }
-
+        /* Faint aerodynamic tail wake */
         ctx.beginPath();
         ctx.moveTo(tailX, y0);
-        ctx.quadraticCurveTo(midX, y1, p.x, y2);
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = cfg.active ? 1.8 : 1.15;
+        ctx.lineTo(midX, y1);
+        if (p.hue === 'red') {
+          ctx.strokeStyle = `rgba(255, 71, 76, ${(alphaBase * 0.28).toFixed(2)})`;
+        } else if (p.hue === 'aero' && cfg.drsOpen) {
+          ctx.strokeStyle = `rgba(83, 214, 140, ${(alphaBase * 0.26).toFixed(2)})`;
+        } else {
+          ctx.strokeStyle = `rgba(244, 239, 230, ${(alphaBase * 0.18).toFixed(2)})`;
+        }
+        ctx.stroke();
+
+        /* Crisp high-speed front streamline tip */
+        ctx.beginPath();
+        ctx.moveTo(midX, y1);
+        ctx.lineTo(p.x, y2);
+        if (p.hue === 'red') {
+          ctx.strokeStyle = `rgba(255, 112, 116, ${(alphaBase * 0.92).toFixed(2)})`;
+        } else if (p.hue === 'aero' && cfg.drsOpen) {
+          ctx.strokeStyle = `rgba(170, 248, 206, ${(alphaBase * 0.9).toFixed(2)})`;
+        } else {
+          ctx.strokeStyle = `rgba(244, 239, 230, ${(alphaBase * 0.78).toFixed(2)})`;
+        }
         ctx.stroke();
       }
 

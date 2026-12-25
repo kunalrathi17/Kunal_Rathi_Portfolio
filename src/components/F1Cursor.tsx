@@ -12,7 +12,7 @@ interface TrailPoint {
   t: number;
 }
 
-const TRAIL_LIFETIME_MS = 260;
+const TRAIL_LIFETIME_MS = 230;
 
 export function F1Cursor() {
   const shouldReduce = useReducedMotion();
@@ -53,7 +53,7 @@ export function F1Cursor() {
 
     const resize = () => {
       if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       canvas.style.width = `${window.innerWidth}px`;
@@ -85,31 +85,19 @@ export function F1Cursor() {
           const progressRatio = i / pts.length;
           const alpha = Math.max(0, Math.min(1, ageRatio * progressRatio));
 
-          /* Outer neon crimson taillight bloom */
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(200, 16, 46, ${(alpha * 0.42).toFixed(3)})`;
-          ctx.lineWidth = 10 * progressRatio + 2;
+          ctx.strokeStyle = `rgba(200, 16, 46, ${(alpha * 0.36).toFixed(2)})`;
+          ctx.lineWidth = 8.5 * progressRatio + 2;
           ctx.stroke();
 
-          /* Inner bright ERS taillight filament */
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(255, 71, 76, ${(alpha * 0.92).toFixed(3)})`;
-          ctx.lineWidth = 3.2 * progressRatio + 0.8;
+          ctx.strokeStyle =
+            progressRatio > 0.65
+              ? `rgba(255, 118, 118, ${(alpha * 0.94).toFixed(2)})`
+              : `rgba(255, 71, 76, ${(alpha * 0.85).toFixed(2)})`;
+          ctx.lineWidth = 2.8 * progressRatio + 0.8;
           ctx.stroke();
-
-          /* Hot white-red LED center core near cursor tail */
-          if (progressRatio > 0.55) {
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.strokeStyle = `rgba(255, 220, 215, ${(alpha * 0.72).toFixed(3)})`;
-            ctx.lineWidth = 1.4 * progressRatio;
-            ctx.stroke();
-          }
         }
       }
 
@@ -165,7 +153,7 @@ export function F1Cursor() {
         y: cy + tailOffsetY,
         t: performance.now(),
       });
-      if (pointsRef.current.length > 26) {
+      if (pointsRef.current.length > 16) {
         pointsRef.current.shift();
       }
       scheduleDraw();
@@ -230,7 +218,6 @@ export function F1Cursor() {
             viewBox="0 0 28 34"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="drop-shadow-[0_0_8px_rgba(200,16,46,0.55)]"
           >
             {/* Front Wing Endplates (Tip sits at x=14, y=2 -> matches -ml-[13px] -mt-[2px]) */}
             <path d="M5 10L14 2L23 10L20 12.5L14 8.5L8 12.5L5 10Z" fill="#C8102E" />

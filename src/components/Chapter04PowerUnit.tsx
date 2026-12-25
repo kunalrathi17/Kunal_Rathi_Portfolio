@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-} from 'motion/react';
+import { motion, useMotionValue, useReducedMotion } from 'motion/react';
 import {
   TECH_STACK_ROW_1,
   TECH_STACK_ROW_2,
@@ -16,9 +11,6 @@ import {
   TelemetryText,
   useOffscreenPause,
 } from './MotionPrimitives';
-
-const VERTICAL_GRID_POS = Array.from({ length: 24 }, (_, i) => i * 60);
-const HORIZONTAL_GRID_POS = Array.from({ length: 14 }, (_, i) => i * 60);
 
 function EngineeringBayCard({
   card,
@@ -117,7 +109,6 @@ export function Chapter04PowerUnit() {
 
   const cursorX = useMotionValue(-400);
   const cursorY = useMotionValue(-400);
-  const gridHighlight = useMotionTemplate`radial-gradient(280px circle at ${cursorX}px ${cursorY}px, rgba(255, 71, 76, 0.22), rgba(200, 16, 46, 0.08) 45%, transparent 72%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (shouldReduce) return;
@@ -162,50 +153,33 @@ export function Chapter04PowerUnit() {
           />
         </div>
 
-        {/* 60px Engineering Grid with Architectural Draw-In Transition */}
+        {/* 60px Engineering Grid (single GPU layer, zero per-line observers) */}
         <div className="absolute inset-0" data-node-id="45:81">
-          {VERTICAL_GRID_POS.map((x, idx) => (
-            <motion.div
-              key={`v-${x}`}
-              initial={{ scaleY: 0, opacity: 0 }}
-              whileInView={{ scaleY: 1, opacity: 1 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{
-                duration: 0.65,
-                delay: idx * 0.015,
-                ease: TELEMETRY_EASE,
-              }}
-              className="absolute top-0 h-full w-[0.75px] origin-top bg-[#8193a917]"
-              style={{ left: `${(x / 1440) * 100}%` }}
-            />
-          ))}
-          {HORIZONTAL_GRID_POS.map((y, idx) => (
-            <motion.div
-              key={`h-${y}`}
-              initial={{ scaleX: 0, opacity: 0 }}
-              whileInView={{ scaleX: 1, opacity: 1 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{
-                duration: 0.65,
-                delay: idx * 0.02,
-                ease: TELEMETRY_EASE,
-              }}
-              className="absolute left-0 h-[0.75px] w-full origin-left bg-[#8193a917]"
-              style={{ top: `${y}px` }}
-            />
-          ))}
-
-          {/* Interactive Mouse-Illuminated Grid Layer */}
           <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.65, ease: TELEMETRY_EASE }}
             className="absolute inset-0"
             style={{
               backgroundImage:
-                'linear-gradient(to right, rgba(255, 71, 76, 0.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 71, 76, 0.25) 1px, transparent 1px)',
+                'linear-gradient(to right, rgba(129, 147, 169, 0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(129, 147, 169, 0.09) 1px, transparent 1px)',
               backgroundSize: '60px 60px',
-              maskImage: gridHighlight,
-              WebkitMaskImage: gridHighlight,
             }}
           />
+
+          {/* Pure GPU Transform Spotlight behind Power Unit Cards (zero mask repaint) */}
+          {!shouldReduce && (
+            <motion.div
+              className="pointer-events-none absolute -left-[220px] -top-[220px] size-[440px] rounded-full will-change-transform"
+              style={{
+                x: cursorX,
+                y: cursorY,
+                background:
+                  'radial-gradient(circle, rgba(255, 71, 76, 0.14) 0%, rgba(200, 16, 46, 0.05) 45%, transparent 72%)',
+              }}
+            />
+          )}
 
           {/* Continuous Traveling Telemetry Pulses along Grid Axes */}
           {!shouldReduce && (

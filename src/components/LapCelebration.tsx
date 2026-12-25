@@ -160,7 +160,7 @@ export function LapCelebration({ event, onDismiss }: LapCelebrationProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -14, scale: 0.95 }}
               transition={{ duration: 0.35, ease: TELEMETRY_EASE }}
-              className="pointer-events-auto flex items-center gap-4 rounded-[14px] border border-[#f5b841]/70 bg-[#121216]/95 px-5 py-3.5 shadow-[0_14px_40px_rgba(200,16,46,0.45)] backdrop-blur-md"
+              className="pointer-events-auto flex items-center gap-4 rounded-[14px] border border-[#f5b841]/70 bg-[#121216]/96 px-5 py-3.5 shadow-[0_14px_40px_rgba(200,16,46,0.45)]"
             >
               <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br from-[#c8102e] to-[#7a0a1c] text-[20px] shadow-[0_0_16px_rgba(200,16,46,0.6)]">
                 🏁

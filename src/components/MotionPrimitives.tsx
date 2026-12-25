@@ -8,7 +8,6 @@ import {
 import {
   motion,
   useInView,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -210,12 +209,11 @@ export function TelemetryText({
           <motion.span
             className="inline-block"
             variants={{
-              hidden: { opacity: 0, y: '0.55em', filter: 'blur(4px)' },
+              hidden: { opacity: 0, y: '0.55em' },
               visible: {
                 opacity: 1,
                 y: '0em',
-                filter: 'blur(0px)',
-                transition: { duration: 0.52, ease: DRAMATIC_EASE },
+                transition: { duration: 0.48, ease: DRAMATIC_EASE },
               },
             }}
           >
@@ -309,7 +307,6 @@ export function SpotlightSurface({
 }: SpotlightSurfaceProps) {
   const mouseX = useMotionValue(-300);
   const mouseY = useMotionValue(-300);
-  const background = useMotionTemplate`radial-gradient(260px circle at ${mouseX}px ${mouseY}px, ${glowColor}, transparent 75%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -332,8 +329,12 @@ export function SpotlightSurface({
     >
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-        style={{ background }}
+        className="pointer-events-none absolute -left-[230px] -top-[230px] z-0 size-[460px] rounded-full opacity-0 transition-opacity duration-200 will-change-transform group-hover:opacity-100"
+        style={{
+          x: mouseX,
+          y: mouseY,
+          background: `radial-gradient(circle, ${glowColor} 0%, transparent 65%)`,
+        }}
       />
       {children}
     </div>

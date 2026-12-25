@@ -96,8 +96,9 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                       <img
                         alt="Trophy icon"
                         decoding="async"
+                        loading="eager"
                         className="pointer-events-none absolute left-[-248.15%] top-[-210.71%] h-[2132.14%] w-[2759.26%] max-w-none"
-                        src="/assets/trophy-deck-sprite.png"
+                        src="/assets/trophy-deck-sprite.webp"
                       />
                     </div>
                     <p
@@ -236,7 +237,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                             <img
                               alt={cred.title}
                               decoding="async"
-                              loading="lazy"
+                              loading="eager"
                               className="pointer-events-none absolute max-w-none transition-transform duration-300 group-hover:scale-105"
                               style={{
                                 left: cred.spriteLeft,
@@ -244,7 +245,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                                 width: cred.spriteWidth,
                                 height: cred.spriteHeight,
                               }}
-                              src="/assets/trophy-deck-sprite.png"
+                              src="/assets/trophy-deck-sprite.webp"
                             />
                           </div>
                           {/* Details */}

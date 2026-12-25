@@ -56,7 +56,11 @@ export function FooterPitWall() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[48%] h-[220px] w-[620px] -translate-x-1/2 rounded-full bg-[#c8102e]/14 blur-[75px]"
+        className="pointer-events-none absolute left-1/2 top-[34%] h-[340px] w-[780px] -translate-x-1/2"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(200, 16, 46, 0.16) 0%, rgba(200, 16, 46, 0.05) 45%, transparent 72%)',
+        }}
       />
 
       <div
@@ -160,9 +164,9 @@ export function FooterPitWall() {
             <img
               alt="Formula 1 car driving down dark pit-wall asphalt"
               decoding="async"
-              loading="lazy"
+              loading="eager"
               className="size-full object-cover object-center"
-              src="/assets/footer-f1-track.png"
+              src="/assets/footer-f1-track.webp"
             />
           </div>
 
@@ -183,7 +187,7 @@ export function FooterPitWall() {
           </div>
 
           {/* Grounded Copyright / Telemetry Strip */}
-          <div className="relative z-[4] flex flex-wrap items-center justify-between gap-2 border-t border-[#f2ede50f] bg-[#09090b]/80 px-5 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#beb6a8]/70 backdrop-blur-xs sm:px-10 lg:px-[73px]">
+          <div className="relative z-[4] flex flex-wrap items-center justify-between gap-2 border-t border-[#f2ede50f] bg-[#09090b]/94 px-5 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#beb6a8]/70 sm:px-10 lg:px-[73px]">
             <span>© 2026 KUNAL RATHI · CAR NO. 17</span>
             <span>ALL TELEMETRY NOMINAL // BUILT FOR SPEED</span>
           </div>

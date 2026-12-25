@@ -25,11 +25,22 @@ export function GarageIntroOverlay({
       return;
     }
 
-    /* Pre-decode hero F1 car image immediately during race lights so garage reveal has 0ms decode hitch */
-    const preload = new Image();
-    preload.src = '/assets/hero-f1-car.png';
-    if (typeof preload.decode === 'function') {
-      preload.decode().catch(() => {});
+    /* Pre-decode WebP assets during race lights so reveals and scrolling have 0ms decode hitch */
+    const preloadAssets = [
+      '/assets/hero-f1-car.webp',
+      '/assets/f1-logo.webp',
+      '/assets/kunal-portrait.webp',
+      '/assets/f1-chassis-blueprint.webp',
+      '/assets/trophy-deck-sprite.webp',
+      '/assets/footer-f1-track.webp',
+    ];
+    for (const src of preloadAssets) {
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = src;
+      if (typeof preload.decode === 'function') {
+        preload.decode().catch(() => {});
+      }
     }
 
     const timers: number[] = [];

@@ -31,6 +31,7 @@ export function Chapter05TrackTelemetry() {
   const trackPathRef = useRef<SVGPathElement | null>(null);
   const carGroupRef = useRef<SVGGElement | null>(null);
   const drsGlowRef = useRef<SVGRectElement | null>(null);
+  const trailGlowRef = useRef<SVGPathElement | null>(null);
   const trailPathRef = useRef<SVGPathElement | null>(null);
   const trailGradRef = useRef<SVGLinearGradientElement | null>(null);
 
@@ -111,7 +112,11 @@ export function Chapter05TrackTelemetry() {
         }
         pts.push(`${i === 0 ? 'M' : 'L'} ${px.toFixed(2)} ${py.toFixed(2)}`);
       }
-      trailPath.setAttribute('d', pts.join(' '));
+      const pathD = pts.join(' ');
+      trailPath.setAttribute('d', pathD);
+      if (trailGlowRef.current) {
+        trailGlowRef.current.setAttribute('d', pathD);
+      }
       if (trailGradRef.current) {
         trailGradRef.current.setAttribute('x1', startX.toFixed(2));
         trailGradRef.current.setAttribute('y1', startY.toFixed(2));
@@ -534,13 +539,6 @@ export function Chapter05TrackTelemetry() {
                       stopOpacity="0.98"
                     />
                   </linearGradient>
-                  <filter id="carTrailGlow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="4" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
                 </defs>
 
                 {/* Invisible reference spline matching Figma track-rails-dashed.svg */}
@@ -567,15 +565,23 @@ export function Chapter05TrackTelemetry() {
                   );
                 })}
 
-                {/* Dynamic Curved Velocity Trail */}
+                {/* Dynamic Dual-Pass Vector Velocity Trail (zero SVG Gaussian filter overhead) */}
+                <path
+                  ref={trailGlowRef}
+                  d="M 168.75 312.18 L 405.7 312.18"
+                  fill="none"
+                  stroke={drsOpen ? '#ff595e' : '#c8102e'}
+                  strokeOpacity={drsOpen ? 0.24 : 0.18}
+                  strokeWidth={drsOpen ? 30 : 25}
+                  strokeLinecap="round"
+                />
                 <path
                   ref={trailPathRef}
                   d="M 168.75 312.18 L 405.7 312.18"
                   fill="none"
                   stroke="url(#carTrailGrad)"
-                  strokeWidth={drsOpen ? 20 : 16}
+                  strokeWidth={drsOpen ? 16 : 13}
                   strokeLinecap="round"
-                  filter="url(#carTrailGlow)"
                 />
 
                 {/* Animated Car 01 SVG Sprite centered at its wheelbase */}

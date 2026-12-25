@@ -90,12 +90,13 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             alt="Carbon black Formula 1 race car in dark studio lighting"
             decoding="async"
             loading="eager"
+            fetchPriority="high"
             initial={{ opacity: 0.9, scale: 1.14 }}
             animate={introReady ? { opacity: 1, scale: 1 } : { opacity: 0.9, scale: 1.14 }}
             transition={{ duration: 0.72, ease: DRAMATIC_EASE }}
             style={shouldReduce ? undefined : { y: carMouseY }}
             className="size-full object-cover object-[70%_center] will-change-transform lg:object-center"
-            src="/assets/hero-f1-car.png"
+            src="/assets/hero-f1-car.webp"
           />
         </motion.div>
 

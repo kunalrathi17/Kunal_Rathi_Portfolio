@@ -53,7 +53,7 @@ export function HeaderRaceControl() {
 
   return (
     <header
-      className="sticky top-0 z-50 w-full border-b border-[#f2ede514] bg-[#09090b]/92 backdrop-blur-md"
+      className="sticky top-0 z-50 w-full border-b border-[#f2ede514] bg-[#09090b]/96"
       data-node-id="4:3"
     >
       <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-[80px]">
@@ -157,8 +157,9 @@ export function HeaderRaceControl() {
                   <img
                     alt="Formula 1 badge"
                     decoding="async"
+                    loading="eager"
                     className="pointer-events-none absolute inset-0 size-full max-w-none object-cover"
-                    src="/assets/f1-logo.png"
+                    src="/assets/f1-logo.webp"
                   />
                 </div>
               </div>

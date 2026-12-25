@@ -259,6 +259,36 @@ body {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
 }
 
+section {
+  contain: layout style;
+}
+
+@keyframes aeroWingFlutterTop {
+  0%, 100% {
+    transform: rotate(-10deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(14deg) scaleY(0.45);
+  }
+}
+
+@keyframes aeroWingFlutterBottom {
+  0%, 100% {
+    transform: rotate(10deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(-14deg) scaleY(0.45);
+  }
+}
+
+.aero-wing-top {
+  animation: aeroWingFlutterTop 190ms ease-in-out infinite;
+}
+
+.aero-wing-bottom {
+  animation: aeroWingFlutterBottom 190ms ease-in-out infinite;
+}
+
 /* Pause continuous animations when offscreen */
 [data-offscreen="true"] .loop-anim,
 [data-offscreen="true"].loop-anim {
@@ -274,6 +304,8 @@ body {
   .animate-ambient-drift,
   .animate-sparkle-glint,
   .animate-dash-flow,
+  .aero-wing-top,
+  .aero-wing-bottom,
   .loop-anim {
     animation-play-state: paused !important;
     animation: none !important;
