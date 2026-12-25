@@ -1,44 +1,55 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { CORE_SKILLS, VEHICLE_METRICS } from '../data/portfolioData';
+import { CORE_SKILLS } from '../data/portfolioData';
 import {
-  CountUpMetric,
   SpotlightSurface,
   TELEMETRY_EASE,
   TelemetryReveal,
   TelemetryText,
   useOffscreenPause,
 } from './MotionPrimitives';
+import { WindTunnelCanvas } from './WindTunnelCanvas';
 
 export function Chapter01Systems() {
   const [activeSkillId, setActiveSkillId] = useState<string>('frontend');
-  const [tunnelOn, setTunnelOn] = useState<boolean>(false);
-  const [simRunning, setSimRunning] = useState<boolean>(false);
+  const [tunnelActive, setTunnelActive] = useState<boolean>(false);
   const [drsOpen, setDrsOpen] = useState<boolean>(true);
+  const [windSpeed, setWindSpeed] = useState<number>(96.4);
+  const [wingAngle, setWingAngle] = useState<number>(10);
+  const [streamDensity, setStreamDensity] = useState<number>(97.5);
+
   const { ref: loopRef, inView } = useOffscreenPause<HTMLElement>();
   const shouldReduce = useReducedMotion();
 
-  const aeroActive = tunnelOn || simRunning;
-
-  const triggerSimulation = () => {
-    setSimRunning((prev) => !prev);
+  const toggleTunnel = () => {
+    setTunnelActive((prev) => {
+      const next = !prev;
+      if (next) {
+        setWindSpeed((s) => (s < 96 ? 98.4 : s));
+        setStreamDensity((d) => (d < 95 ? 99 : d));
+      } else {
+        setWindSpeed(96.4);
+        setWingAngle(drsOpen ? 10 : 22);
+        setStreamDensity(97.5);
+      }
+      return next;
+    });
   };
 
-  const getMetricDisplay = (id: string) => {
-    if (id === 'wind-speed') {
-      if (simRunning) return { val: 98.8, text: '98.8%', fill: 98.8 };
-      if (tunnelOn) return { val: 97.6, text: '97.6%', fill: 97.6 };
-      return { val: 96.4, text: '96.4%', fill: 96.94 };
-    }
-    if (id === 'rear-wing') {
-      if (!drsOpen) return { val: 24, text: '24 °', fill: 34 };
-      if (simRunning) return { val: 6, text: '6 °', fill: 9.5 };
-      return { val: 10, text: '10 °', fill: 14.08 };
-    }
-    if (simRunning) return { val: 99.1, text: '99.1%', fill: 99.1 };
-    if (tunnelOn) return { val: 98.2, text: '98.2%', fill: 98.2 };
-    return { val: 97.5, text: '97.5%', fill: 98.05 };
+  const toggleDrs = () => {
+    setDrsOpen((prev) => {
+      const next = !prev;
+      setWingAngle(next ? 10 : 24);
+      setWindSpeed(next ? (tunnelActive ? 99.1 : 96.4) : 84.2);
+      return next;
+    });
   };
+
+  /* Derived live CFD aero telemetry */
+  const downforceN = Math.round(
+    (windSpeed / 100) * (wingAngle * 34 + 540) * (drsOpen ? 0.84 : 1.18)
+  );
+  const machVal = ((windSpeed / 100) * (drsOpen ? 0.29 : 0.25)).toFixed(2);
 
   return (
     <section
@@ -78,7 +89,7 @@ export function Chapter01Systems() {
               glowColor="rgba(200, 16, 46, 0.14)"
             >
               <div className="relative z-10 flex flex-col gap-[16px]">
-                {/* Portrait Container (aspect-locked to preserve Figma crop) */}
+                {/* Portrait Container */}
                 <div
                   className="group/portrait relative aspect-[315/305] w-full overflow-hidden rounded-[10px] bg-[#0d0d11]"
                   data-node-id="28:81"
@@ -92,18 +103,18 @@ export function Chapter01Systems() {
                   />
                   {/* Aerodynamic Tunnel Scan Overlay when active */}
                   <AnimatePresence>
-                    {aeroActive && (
+                    {tunnelActive && (
                       <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#c8102e]/10 via-transparent to-[#09090b]/45"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#c8102e]/12 via-transparent to-[#09090b]/45"
                       >
                         {!shouldReduce && (
                           <motion.div
-                            className="loop-anim absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#ff474c]/80 to-transparent shadow-[0_0_12px_#ff474c]"
+                            className="loop-anim absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#ff474c]/85 to-transparent shadow-[0_0_12px_#ff474c]"
                             animate={inView ? { y: [0, 290, 0] } : undefined}
-                            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+                            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                           />
                         )}
                       </motion.div>
@@ -148,23 +159,25 @@ export function Chapter01Systems() {
                 </div>
               </div>
 
-              {/* Tunnel Button anchored cleanly inside Card 1 bottom */}
+              {/* Tunnel Launcher Button inside Card 1 */}
               <div className="relative z-10 pt-2">
                 <motion.button
                   type="button"
-                  onClick={() => setTunnelOn((prev) => !prev)}
+                  onClick={toggleTunnel}
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-                  aria-pressed={tunnelOn}
+                  aria-pressed={tunnelActive}
                   className={`telemetry-btn inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-[20px] py-[10px] font-sans text-[14px] font-medium whitespace-nowrap ${
-                    tunnelOn
-                      ? 'bg-[#c8102e] text-[#f4efe6] shadow-[0_0_20px_rgba(200,16,46,0.5)]'
+                    tunnelActive
+                      ? 'bg-[#c8102e] text-[#f4efe6] shadow-[0_0_22px_rgba(200,16,46,0.55)]'
                       : 'bg-[#f4efe6] text-[#09090b] hover:shadow-[0_6px_20px_rgba(244,239,230,0.2)]'
                   }`}
                   data-node-id="36:181"
                 >
-                  <span>{tunnelOn ? 'Tunnel Active 💨🏎️' : 'Turn on Tunnel 💨🏎️'}</span>
+                  <span>
+                    {tunnelActive ? 'Tunnel Live · Stop 💨🏎️' : 'Turn on Tunnel 💨🏎️'}
+                  </span>
                 </motion.button>
               </div>
             </SpotlightSurface>
@@ -298,15 +311,20 @@ export function Chapter01Systems() {
             </SpotlightSurface>
           </TelemetryReveal>
 
-          {/* Card 3: Vehicle and Systems Metrics */}
+          {/* Card 3: Interactive CFD Aero Wind Tunnel Simulator */}
           <TelemetryReveal delay={0.18} className="h-full md:col-span-2 lg:col-span-1">
             <SpotlightSurface
-              className="hover-lift-card flex h-full flex-col overflow-hidden rounded-[16px] border border-[#2c2a31] bg-[#121216] lg:min-h-[630px]"
-              glowColor="rgba(255, 71, 76, 0.14)"
+              className={`hover-lift-card flex h-full flex-col overflow-hidden rounded-[16px] border transition-colors duration-300 lg:min-h-[630px] ${
+                tunnelActive
+                  ? 'border-[#ff474c]/80 bg-[#121216] shadow-[0_0_32px_rgba(200,16,46,0.28)]'
+                  : 'border-[#2c2a31] bg-[#121216]'
+              }`}
+              glowColor="rgba(255, 71, 76, 0.16)"
             >
-              {/* F1 Chassis Blueprint with Wind Tunnel SVG Overlay */}
+              {/* Interactive CFD Wind Tunnel Chamber */}
               <div
-                className="relative aspect-[394/322] w-full overflow-hidden"
+                onClick={toggleTunnel}
+                className="group/tunnel relative aspect-[394/322] w-full cursor-pointer overflow-hidden"
                 data-node-id="28:147"
               >
                 <img
@@ -317,127 +335,178 @@ export function Chapter01Systems() {
                   src="/assets/f1-chassis-blueprint.png"
                 />
 
-                {/* Animated Wind-Tunnel Streamlines Overlay */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 394 322"
-                  className={`pointer-events-none absolute inset-0 size-full transition-opacity duration-300 ${
-                    aeroActive ? 'opacity-100' : 'opacity-30'
-                  }`}
-                  fill="none"
-                >
-                  {[
-                    'M 18 76 C 95 54, 165 44, 240 56 C 300 66, 348 54, 386 64',
-                    'M 12 112 C 110 96, 175 104, 252 94 C 312 86, 355 98, 386 92',
-                    'M 18 192 C 95 206, 168 188, 252 196 C 318 202, 355 186, 386 196',
-                    'M 22 246 C 102 224, 172 220, 248 228 C 308 234, 346 218, 386 226',
-                  ].map((d, idx) => (
-                    <path
-                      key={idx}
-                      d={d}
-                      stroke={idx % 2 === 0 ? '#ff474c' : '#f4efe6'}
-                      strokeOpacity={aeroActive ? 0.88 : 0.35}
-                      strokeWidth={aeroActive ? 1.8 : 1.1}
-                      strokeDasharray="18 14"
-                      style={
-                        shouldReduce || !inView
-                          ? undefined
-                          : {
-                              animation: `windStream ${
-                                simRunning ? 0.85 : tunnelOn ? 1.3 : 2.8
-                              }s linear infinite`,
-                              animationDelay: `${idx * 0.22}s`,
-                            }
-                      }
-                    />
-                  ))}
-                </svg>
+                {/* Real-Time Canvas CFD Particle Wind Tunnel (reacts to mouse smoke probe & sliders) */}
+                <WindTunnelCanvas
+                  active={tunnelActive}
+                  windSpeed={windSpeed}
+                  wingAngle={wingAngle}
+                  density={streamDensity}
+                  drsOpen={drsOpen}
+                  inView={inView}
+                  reducedMotion={Boolean(shouldReduce)}
+                />
 
-                {aeroActive && (
-                  <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-[#ff474c]/60 bg-[#09090b]/80 px-2.5 py-1 backdrop-blur-xs">
-                    <span className="loop-anim animate-telemetry-pulse h-1.5 w-1.5 rounded-full bg-[#ff474c]" />
+                {/* HUD Overlay Badges */}
+                <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 rounded-full border border-[#f2ede526] bg-[#09090b]/85 px-2.5 py-1 backdrop-blur-xs">
+                    <span
+                      className={`loop-anim animate-telemetry-pulse h-1.5 w-1.5 rounded-full ${
+                        tunnelActive ? 'bg-[#53d68c]' : 'bg-[#ff474c]'
+                      }`}
+                    />
                     <span className="font-mono text-[9px] uppercase tracking-wider text-[#f4efe6]">
-                      {simRunning ? 'SIMULATION ACTIVE' : 'TUNNEL FLOW'}
+                      {tunnelActive ? `CFD LIVE · MACH ${machVal}` : 'HOVER PROBE · CLICK TO LAUNCH'}
                     </span>
                   </div>
-                )}
+                  <div className="rounded-full border border-[#ff474c]/45 bg-[#09090b]/85 px-2.5 py-1 font-mono text-[9px] text-[#ff666b]">
+                    DF {downforceN} N
+                  </div>
+                </div>
               </div>
 
               <div className="h-px w-full bg-[#2c2a31]" data-node-id="28:148" />
 
-              {/* Telemetry Readout */}
+              {/* Interactive Aero Tuning Controls */}
               <div
-                className="relative z-10 flex flex-1 flex-col justify-between gap-[12px] p-[20px]"
+                className="relative z-10 flex flex-1 flex-col justify-between gap-[11px] p-[20px]"
                 data-node-id="28:149"
               >
-                <div className="flex flex-col gap-[12px]">
-                  <p
-                    className="font-mono text-[12px] font-normal leading-[16px] text-[#ff666b]"
-                    data-node-id="28:150"
-                  >
-                    {`VEHICLE & SYSTEMS METRICS`}
-                  </p>
+                <div className="flex flex-col gap-[11px]">
+                  <div className="flex items-center justify-between">
+                    <p
+                      className="font-mono text-[12px] font-normal leading-[16px] text-[#ff666b]"
+                      data-node-id="28:150"
+                    >
+                      {`VEHICLE & SYSTEMS METRICS`}
+                    </p>
+                    <span className="font-mono text-[9px] uppercase tracking-wider text-[#beb6a8]/70">
+                      DRAG TO TUNE
+                    </span>
+                  </div>
 
-                  {VEHICLE_METRICS.map((metric, idx) => {
-                    const live = getMetricDisplay(metric.id);
-                    return (
-                      <div key={metric.id} className="flex w-full flex-col gap-[4px]">
-                        <div className="flex w-full items-center justify-between font-mono font-normal">
-                          <p className="text-[12px] leading-[16px] text-[#beb6a8]">
-                            {metric.label}
-                          </p>
-                          <p className="text-[15px] leading-[20px] text-[#f4efe6]">
-                            {aeroActive || !drsOpen ? (
-                              <span className="tabular-nums">{live.text}</span>
-                            ) : (
-                              <>
-                                <CountUpMetric
-                                  value={metric.numericValue}
-                                  decimals={metric.id === 'rear-wing' ? 0 : 1}
-                                  suffix={metric.unit}
-                                  durationMs={850 + idx * 140}
-                                />
-                              </>
-                            )}
-                          </p>
-                        </div>
-                        <div className="h-[4px] w-full overflow-hidden rounded-[2px] bg-[#343139]">
-                          <motion.div
-                            className="h-full rounded-[2px] bg-[#ff666b]"
-                            initial={{ width: '0%' }}
-                            whileInView={{ width: `${live.fill}%` }}
-                            animate={{ width: `${live.fill}%` }}
-                            viewport={{ once: true, amount: 0.4 }}
-                            transition={{
-                              duration: 0.75,
-                              delay: idx * 0.08,
-                              ease: TELEMETRY_EASE,
-                            }}
-                          />
-                        </div>
+                  {/* Interactive Metric 1: Wind Speed */}
+                  <div className="flex w-full flex-col gap-[4px]">
+                    <div className="flex w-full items-center justify-between font-mono font-normal">
+                      <label htmlFor="tunnel-wind" className="text-[12px] leading-[16px] text-[#beb6a8]">
+                        WIND SPEED
+                      </label>
+                      <span className="text-[15px] leading-[20px] tabular-nums text-[#f4efe6]">
+                        {windSpeed.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="relative flex h-[12px] items-center">
+                      <div className="h-[4px] w-full overflow-hidden rounded-[2px] bg-[#343139]">
+                        <div
+                          className="h-full w-full origin-left rounded-[2px] bg-[#ff666b] transition-transform duration-100"
+                          style={{ transform: `scaleX(${windSpeed / 100})` }}
+                        />
                       </div>
-                    );
-                  })}
+                      <input
+                        id="tunnel-wind"
+                        type="range"
+                        min={20}
+                        max={100}
+                        step={0.5}
+                        value={windSpeed}
+                        onChange={(e) => {
+                          setWindSpeed(Number(e.target.value));
+                          setTunnelActive(true);
+                        }}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        aria-label="Wind speed percentage"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Interactive Metric 2: Rear Wing Angle */}
+                  <div className="flex w-full flex-col gap-[4px]">
+                    <div className="flex w-full items-center justify-between font-mono font-normal">
+                      <label htmlFor="tunnel-wing" className="text-[12px] leading-[16px] text-[#beb6a8]">
+                        REAR WING ANGLE
+                      </label>
+                      <span className="text-[15px] leading-[20px] tabular-nums text-[#f4efe6]">
+                        {wingAngle} °
+                      </span>
+                    </div>
+                    <div className="relative flex h-[12px] items-center">
+                      <div className="h-[4px] w-full overflow-hidden rounded-[2px] bg-[#343139]">
+                        <div
+                          className="h-full w-full origin-left rounded-[2px] bg-[#ff666b] transition-transform duration-100"
+                          style={{ transform: `scaleX(${Math.min(1, wingAngle / 32)})` }}
+                        />
+                      </div>
+                      <input
+                        id="tunnel-wing"
+                        type="range"
+                        min={4}
+                        max={32}
+                        step={1}
+                        value={wingAngle}
+                        onChange={(e) => {
+                          const angle = Number(e.target.value);
+                          setWingAngle(angle);
+                          setDrsOpen(angle <= 14);
+                          setTunnelActive(true);
+                        }}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        aria-label="Rear wing angle in degrees"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Interactive Metric 3: Streamline Density */}
+                  <div className="flex w-full flex-col gap-[4px]">
+                    <div className="flex w-full items-center justify-between font-mono font-normal">
+                      <label htmlFor="tunnel-density" className="text-[12px] leading-[16px] text-[#beb6a8]">
+                        STREAMLINE DENSITY
+                      </label>
+                      <span className="text-[15px] leading-[20px] tabular-nums text-[#f4efe6]">
+                        {streamDensity.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="relative flex h-[12px] items-center">
+                      <div className="h-[4px] w-full overflow-hidden rounded-[2px] bg-[#343139]">
+                        <div
+                          className="h-full w-full origin-left rounded-[2px] bg-[#ff666b] transition-transform duration-100"
+                          style={{ transform: `scaleX(${streamDensity / 100})` }}
+                        />
+                      </div>
+                      <input
+                        id="tunnel-density"
+                        type="range"
+                        min={30}
+                        max={100}
+                        step={0.5}
+                        value={streamDensity}
+                        onChange={(e) => {
+                          setStreamDensity(Number(e.target.value));
+                          setTunnelActive(true);
+                        }}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                        aria-label="Streamline density percentage"
+                      />
+                    </div>
+                  </div>
 
                   <div className="my-0.5 h-px w-full bg-[#343139]" data-node-id="28:169" />
 
-                  {/* DRS Chip (interactive toggle matching Figma pill geometry) */}
+                  {/* DRS Chip */}
                   <div className="flex items-center justify-between">
                     <button
                       type="button"
-                      onClick={() => setDrsOpen((prev) => !prev)}
+                      onClick={toggleDrs}
                       aria-pressed={drsOpen}
                       className={`telemetry-btn inline-flex h-[28px] cursor-pointer items-center gap-2 rounded-[8px] border px-[10px] font-roboto-mono text-[15px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 ${
                         drsOpen
                           ? 'border-[#53d68c] bg-[#17392d] text-[#edf2f4] shadow-[0_0_8px_rgba(83,214,140,0.42)]'
-                          : 'border-[#52232c] bg-[#1a1a20] text-[#beb6a8]'
+                          : 'border-[#ff666b]/55 bg-[#2a151b] text-[#f4efe6]'
                       }`}
                       data-node-id="36:231"
                     >
-                      <span>{drsOpen ? 'DRS: ON' : 'DRS: OFF'}</span>
+                      <span>{drsOpen ? 'DRS: ON' : 'DRS: DOWNFORCE'}</span>
                     </button>
-                    <span className="font-mono text-[10px] text-[#beb6a8]/70">
-                      {simRunning ? 'MACH 0.28 // AERO PEAK' : 'TAP TO TOGGLE'}
+                    <span className="font-mono text-[10px] text-[#beb6a8]/75">
+                      {drsOpen ? 'LOW DRAG SLOT' : 'MAX VORTEX'}
                     </span>
                   </div>
                 </div>
@@ -445,14 +514,14 @@ export function Chapter01Systems() {
                 {/* Run Wind Simulation Button */}
                 <motion.button
                   type="button"
-                  onClick={triggerSimulation}
+                  onClick={toggleTunnel}
                   whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-                  aria-pressed={simRunning}
+                  aria-pressed={tunnelActive}
                   className={`telemetry-btn flex h-[34px] w-full cursor-pointer items-center gap-[8px] rounded-[4px] border px-[10px] font-roboto-mono text-[15px] font-medium text-[#edf2f4] ${
-                    simRunning
-                      ? 'border-[#ff666b] bg-[#c8102e]/85 shadow-[0_0_16px_rgba(255,83,81,0.65)]'
+                    tunnelActive
+                      ? 'border-[#53d68c] bg-[#17392d] shadow-[0_0_14px_rgba(83,214,140,0.45)]'
                       : 'border-[#ff5351] bg-[#4a252b] shadow-[0_0_8px_rgba(255,83,81,0.46)] hover:bg-[#5c2a32]'
                   }`}
                   data-node-id="36:218"
@@ -461,12 +530,12 @@ export function Chapter01Systems() {
                     alt=""
                     decoding="async"
                     className={`h-[10px] w-[9px] shrink-0 transition-transform duration-200 ${
-                      simRunning ? 'scale-110' : ''
+                      tunnelActive ? 'scale-110' : ''
                     }`}
                     src="/assets/icon-run-play.svg"
                   />
                   <span className="truncate">
-                    {simRunning ? 'Simulation Running · Stop' : 'Run the Wind Simulation'}
+                    {tunnelActive ? 'Wind Tunnel Active · Stop' : 'Run the Wind Simulation'}
                   </span>
                 </motion.button>
               </div>

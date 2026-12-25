@@ -7,38 +7,59 @@ import {
   TelemetryText,
   useOffscreenPause,
 } from './MotionPrimitives';
+import { LapCelebration, type LapCelebrationEvent } from './LapCelebration';
 
 /* Initial arc distance along CIRCUIT_TRACK_PATH placing Car 01 at (368.79, 239.062) */
 const INITIAL_ARC_OFFSET = 235.2;
-const TRAIL_SAMPLES = 18;
+const TRAIL_SAMPLES = 22;
+const APEX_RATIOS = [0.22, 0.52, 0.82] as const;
 
 export function Chapter05TrackTelemetry() {
   const { ref: loopRef, inView } = useOffscreenPause<HTMLElement>();
   const shouldReduce = useReducedMotion();
 
   const [engineOn, setEngineOn] = useState(false);
-  const [speedLevel, setSpeedLevel] = useState(6); // Matches 6 lit segments in Figma
+  const [drsOpen, setDrsOpen] = useState(false);
+  const [speedLevel, setSpeedLevel] = useState(6); // Matches 6 lit segments in Figma default
   const [steerState, setSteerState] = useState<'idle' | 'forward' | 'reverse'>('idle');
   const [liveKmh, setLiveKmh] = useState(0);
+  const [lapCount, setLapCount] = useState(1);
+  const [activeSector, setActiveSector] = useState<number>(1);
+  const [apexCoords, setApexCoords] = useState<Array<{ x: number; y: number }>>([]);
+  const [celebration, setCelebration] = useState<LapCelebrationEvent | null>(null);
 
   const trackPathRef = useRef<SVGPathElement | null>(null);
   const carGroupRef = useRef<SVGGElement | null>(null);
+  const drsGlowRef = useRef<SVGRectElement | null>(null);
   const trailPathRef = useRef<SVGPathElement | null>(null);
   const trailGradRef = useRef<SVGLinearGradientElement | null>(null);
 
   const progressRef = useRef<number>(INITIAL_ARC_OFFSET);
+  const distanceCoveredRef = useRef<number>(0);
+  const completedLapsRef = useRef<number>(0);
+  const lapStartTimeRef = useRef<number>(0);
+  const peakLapSpeedRef = useRef<number>(0);
   const totalLenRef = useRef<number>(1700);
-  const driveDirRef = useRef<number>(0); // 1 = forward, -1 = reverse, 0 = idle
-  const speedLevelRef = useRef<number>(speedLevel);
-  const engineOnRef = useRef<boolean>(engineOn);
+  const velocityRef = useRef<number>(0); // px/sec along track spline (+ forward, - reverse)
+  const targetDirRef = useRef<number>(0); // 1 = drive forward, -1 = reverse, 0 = idle
+  const holdStartRef = useRef<number>(0);
+  const holdActiveRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    speedLevelRef.current = speedLevel;
-  }, [speedLevel]);
+  const engineOnRef = useRef<boolean>(engineOn);
+  const drsOpenRef = useRef<boolean>(drsOpen);
+  const speedLevelRef = useRef<number>(speedLevel);
 
   useEffect(() => {
     engineOnRef.current = engineOn;
   }, [engineOn]);
+
+  useEffect(() => {
+    drsOpenRef.current = drsOpen;
+  }, [drsOpen]);
+
+  useEffect(() => {
+    speedLevelRef.current = speedLevel;
+  }, [speedLevel]);
 
   const updateCarPose = useCallback((distance: number) => {
     const path = trackPathRef.current;
@@ -53,7 +74,6 @@ export function Chapter05TrackTelemetry() {
     const ahead = path.getPointAtLength((wrapped + 4) % len);
     const angleDeg = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI;
 
-    /* Map path coordinates (587.109x278.438 at +66.094, +73.125) to 842x448 canvas */
     const cx = 66.09375 + pt.x;
     const cy = 73.125 + pt.y;
     carGroup.setAttribute(
@@ -62,20 +82,22 @@ export function Chapter05TrackTelemetry() {
     );
 
     if (trailPath) {
+      const speedRatio = Math.min(Math.abs(velocityRef.current) / 480, 1);
       const trailSpan = engineOnRef.current
-        ? 145 + speedLevelRef.current * 14
+        ? 110 + speedRatio * 180 + (drsOpenRef.current ? 75 : 0)
         : 225;
+      const isReversing = velocityRef.current < -10;
       const pts: string[] = [];
       let startX = cx;
       let startY = cy;
       let endX = cx;
       let endY = cy;
+
       for (let i = 0; i <= TRAIL_SAMPLES; i++) {
         const ratio = i / TRAIL_SAMPLES;
-        const d =
-          driveDirRef.current < 0
-            ? (wrapped + trailSpan * (1 - ratio)) % len
-            : ((wrapped - trailSpan * (1 - ratio)) % len + len) % len;
+        const d = isReversing
+          ? (wrapped + trailSpan * (1 - ratio)) % len
+          : ((wrapped - trailSpan * (1 - ratio)) % len + len) % len;
         const p = path.getPointAtLength(d);
         const px = 66.09375 + p.x;
         const py = 73.125 + p.y;
@@ -99,82 +121,184 @@ export function Chapter05TrackTelemetry() {
     }
   }, []);
 
-  /* Initialize exact Figma resting position on mount */
+  /* Initialize exact Figma resting position + compute the 3 Apex Node coordinates */
   useEffect(() => {
     updateCarPose(INITIAL_ARC_OFFSET);
+    const path = trackPathRef.current;
+    if (path) {
+      const len = path.getTotalLength();
+      totalLenRef.current = len;
+      setApexCoords(
+        APEX_RATIOS.map((r) => {
+          const p = path.getPointAtLength(len * r);
+          return { x: 66.09375 + p.x, y: 73.125 + p.y };
+        })
+      );
+    }
   }, [updateCarPose]);
 
-  /* Continuous GPU-smooth RAF driving loop while engine is running or steering */
+  /* True F1 Momentum + DRS Physics Loop */
   useEffect(() => {
-    if (!engineOn && steerState === 'idle') {
+    if (!engineOn && Math.abs(velocityRef.current) < 1) {
       setLiveKmh(0);
+      setSpeedLevel(6);
       return;
     }
 
     let raf = 0;
     let lastTime = performance.now();
-    let kmhTicker = 0;
+    let hudTicker = 0;
 
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      const baseSpeed = 95 + speedLevelRef.current * 36;
-      const dir =
-        driveDirRef.current !== 0
-          ? driveDirRef.current
-          : engineOnRef.current
-            ? 1
-            : 0;
+      const maxForwardSpeed = drsOpenRef.current ? 495 : 325;
+      const maxReverseSpeed = -185;
 
-      if (dir !== 0) {
-        progressRef.current += dir * baseSpeed * dt;
-        updateCarPose(progressRef.current);
-
-        kmhTicker += dt;
-        if (kmhTicker > 0.12) {
-          kmhTicker = 0;
-          const simulatedKmh = Math.round(
-            (driveDirRef.current < 0 ? 78 : 112 + speedLevelRef.current * 22) +
-              Math.sin(now / 180) * 4
-          );
-          setLiveKmh(simulatedKmh);
+      let targetVel = 0;
+      if (engineOnRef.current) {
+        if (targetDirRef.current > 0) {
+          targetVel = maxForwardSpeed;
+        } else if (targetDirRef.current < 0) {
+          targetVel = maxReverseSpeed;
+        } else {
+          targetVel = drsOpenRef.current ? 495 : 0;
         }
       }
 
-      raf = requestAnimationFrame(tick);
+      /* Smooth acceleration vs braking vs aerodynamic coasting */
+      const accelRate =
+        targetVel !== 0
+          ? drsOpenRef.current
+            ? 420
+            : 270
+          : 150;
+      const diff = targetVel - velocityRef.current;
+      const step = Math.sign(diff) * Math.min(Math.abs(diff), accelRate * dt);
+      velocityRef.current += step;
+
+      if (Math.abs(velocityRef.current) > 0.5) {
+        if (lapStartTimeRef.current === 0) {
+          lapStartTimeRef.current = now;
+        }
+        const deltaDist = velocityRef.current * dt;
+        progressRef.current += deltaDist;
+        if (deltaDist > 0) {
+          distanceCoveredRef.current += deltaDist;
+        }
+        updateCarPose(progressRef.current);
+      }
+
+      hudTicker += dt;
+      if (hudTicker >= 0.09) {
+        hudTicker = 0;
+        const speedNorm = Math.min(Math.abs(velocityRef.current) / 495, 1);
+        const kmh = Math.round(speedNorm * 342);
+        setLiveKmh(kmh);
+        if (kmh > peakLapSpeedRef.current) {
+          peakLapSpeedRef.current = kmh;
+        }
+
+        /* Map speed smoothly to the 10-segment telemetry meter (idle shows 6 when parked) */
+        if (Math.abs(velocityRef.current) < 4 && !drsOpenRef.current) {
+          setSpeedLevel(6);
+        } else {
+          const bars = Math.max(1, Math.min(10, Math.round(speedNorm * 10)));
+          setSpeedLevel(bars);
+        }
+
+        const len = totalLenRef.current || 1700;
+        const wrapped = ((progressRef.current % len) + len) % len;
+        const ratio = wrapped / len;
+        const nextSector = ratio < 0.34 ? 1 : ratio < 0.67 ? 2 : 3;
+        setActiveSector(nextSector);
+
+        const finishedCount = Math.floor(distanceCoveredRef.current / len);
+        if (finishedCount > completedLapsRef.current) {
+          completedLapsRef.current = finishedCount;
+          const elapsedSec = Math.max(
+            2.1,
+            (now - (lapStartTimeRef.current || now)) / 1000
+          ).toFixed(2);
+          lapStartTimeRef.current = now;
+          setCelebration({
+            id: now,
+            lapNumber: finishedCount,
+            lapTimeSec: elapsedSec,
+            topSpeedKmh: Math.max(peakLapSpeedRef.current, kmh, 240),
+          });
+          peakLapSpeedRef.current = kmh;
+        }
+        setLapCount(finishedCount + 1);
+      }
+
+      const keepRunning =
+        engineOnRef.current || Math.abs(velocityRef.current) > 0.8;
+      if (keepRunning) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        velocityRef.current = 0;
+        setLiveKmh(0);
+        setSpeedLevel(6);
+      }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [engineOn, steerState, updateCarPose]);
+  }, [engineOn, steerState, drsOpen, updateCarPose]);
 
-  const startDirection = useCallback((dir: 'forward' | 'reverse') => {
-    setEngineOn(true);
-    setSteerState(dir);
-    driveDirRef.current = dir === 'forward' ? 1 : -1;
-  }, []);
-
-  const stopDirection = useCallback(() => {
-    setSteerState('idle');
-    driveDirRef.current = engineOnRef.current ? 1 : 0;
-  }, []);
-
-  const handleToggleEngine = () => {
+  const handleToggleEngine = useCallback(() => {
     setEngineOn((prev) => {
       const next = !prev;
-      driveDirRef.current = next ? 1 : 0;
-      if (!next) setSteerState('idle');
+      if (next) {
+        /* Start Car ignites and engages smooth warm-up cruise if idle */
+        targetDirRef.current = 1;
+        setSteerState('forward');
+      } else {
+        targetDirRef.current = 0;
+        setDrsOpen(false);
+        setSteerState('idle');
+      }
       return next;
     });
-  };
+  }, []);
 
-  const handleIncreaseSpeed = () => {
+  const handleDirectionPointerDown = (dir: 'forward' | 'reverse') => {
+    holdStartRef.current = performance.now();
+    holdActiveRef.current = true;
     setEngineOn(true);
-    setSpeedLevel((prev) => (prev >= 10 ? 4 : prev + 1));
+    if (dir === 'reverse') setDrsOpen(false);
+    targetDirRef.current = dir === 'forward' ? 1 : -1;
+    setSteerState(dir);
   };
 
-  /* Keyboard steering support when user interacts with telemetry section */
+  const handleDirectionPointerUp = (dir: 'forward' | 'reverse') => {
+    if (!holdActiveRef.current) return;
+    holdActiveRef.current = false;
+    const heldMs = performance.now() - holdStartRef.current;
+
+    /* Quick click (<220ms): toggle cruise in that direction; long hold (>220ms): coast on release */
+    if (heldMs >= 220) {
+      targetDirRef.current = 0;
+      setSteerState('idle');
+    } else if (steerState === dir && Math.abs(velocityRef.current) > 35) {
+      /* Already cruising in same dir before this tap? Keep cruising smoothly */
+      targetDirRef.current = dir === 'forward' ? 1 : -1;
+    }
+  };
+
+  const handleToggleDrs = useCallback(() => {
+    setEngineOn(true);
+    setDrsOpen((prev) => {
+      const next = !prev;
+      targetDirRef.current = 1;
+      setSteerState('forward');
+      return next;
+    });
+  }, []);
+
+  /* Keyboard shortcuts while section is visible */
   useEffect(() => {
     if (!inView) return;
 
@@ -183,15 +307,19 @@ export function Chapter05TrackTelemetry() {
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
       if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
-        if (engineOnRef.current) {
-          e.preventDefault();
-          startDirection('forward');
-        }
+        e.preventDefault();
+        setEngineOn(true);
+        targetDirRef.current = 1;
+        setSteerState('forward');
       } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
-        if (engineOnRef.current) {
-          e.preventDefault();
-          startDirection('reverse');
-        }
+        e.preventDefault();
+        setEngineOn(true);
+        setDrsOpen(false);
+        targetDirRef.current = -1;
+        setSteerState('reverse');
+      } else if (e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        handleToggleDrs();
       }
     };
 
@@ -204,7 +332,10 @@ export function Chapter05TrackTelemetry() {
         e.key === 'S' ||
         e.key === 'ArrowDown'
       ) {
-        if (engineOnRef.current) stopDirection();
+        if (!drsOpenRef.current) {
+          targetDirRef.current = 0;
+          setSteerState('idle');
+        }
       }
     };
 
@@ -214,16 +345,18 @@ export function Chapter05TrackTelemetry() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [inView, startDirection, stopDirection]);
+  }, [inView, handleToggleDrs]);
 
   return (
-    <section
-      id="play"
-      ref={loopRef}
-      data-offscreen={!inView ? 'true' : 'false'}
-      className="relative w-full overflow-hidden bg-[#0a0a0b]"
-      data-node-id="5:81"
-    >
+    <>
+      <LapCelebration event={celebration} onDismiss={() => setCelebration(null)} />
+      <section
+        id="play"
+        ref={loopRef}
+        data-offscreen={!inView ? 'true' : 'false'}
+        className="relative w-full overflow-hidden bg-[#0a0a0b]"
+        data-node-id="5:81"
+      >
       {/* Ambient Red Glows */}
       <div
         aria-hidden="true"
@@ -283,7 +416,11 @@ export function Chapter05TrackTelemetry() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.45, delay: 0.14, ease: TELEMETRY_EASE }}
-              className="flex h-[26px] items-center gap-[8px] rounded-[13px] border border-[#f54845] bg-gradient-to-r from-[#e62f29] to-[#b01b1f] px-[10px] drop-shadow-[0_0_7.5px_rgba(238,45,40,0.47)]"
+              className={`flex h-[26px] items-center gap-[8px] rounded-[13px] border px-[10px] transition-colors ${
+                drsOpen
+                  ? 'border-[#53d68c] bg-gradient-to-r from-[#166246] to-[#0f3d2d] drop-shadow-[0_0_9px_rgba(83,214,140,0.45)]'
+                  : 'border-[#f54845] bg-gradient-to-r from-[#e62f29] to-[#b01b1f] drop-shadow-[0_0_7.5px_rgba(238,45,40,0.47)]'
+              }`}
               data-node-id="59:63"
             >
               <img
@@ -293,11 +430,11 @@ export function Chapter05TrackTelemetry() {
                 src="/assets/telemetry-live-indicator.svg"
               />
               <p
-                className="font-mono text-[11px] font-normal leading-[14px] whitespace-nowrap text-[#fff5ee]"
+                className="font-mono text-[11px] font-normal leading-[14px] whitespace-nowrap text-[#fff5ee] tabular-nums"
                 data-node-id="59:65"
               >
                 {engineOn
-                  ? `LIVE STINT // ${liveKmh} KM/H`
+                  ? `${liveKmh} KM/H // LAP 0${lapCount}${drsOpen ? ' · DRS' : ''}`
                   : `LIVE STINT // TELEMETRY`}
               </p>
             </motion.div>
@@ -309,7 +446,9 @@ export function Chapter05TrackTelemetry() {
               data-node-id="59:66"
             >
               {engineOn
-                ? `TRACK MATRIX // CAR 01 ON CIRCUIT · GEAR ${speedLevel}/10 · TELEMETRY: LIVE`
+                ? `TRACK MATRIX // SECTOR 0${activeSector} ACTIVE · GEAR ${speedLevel}/10 · ${
+                    drsOpen ? 'DRS FLAP OPEN' : 'STANDARD AERO'
+                  }`
                 : `TRACK MATRIX // 3 APEX NODES CONNECTED - TELEMETRY: ACTIVE`}
             </p>
           </TelemetryReveal>
@@ -320,10 +459,20 @@ export function Chapter05TrackTelemetry() {
           className="mt-2 flex w-full flex-col items-center gap-[28px] lg:flex-row lg:items-center"
           data-node-id="59:67"
         >
-          {/* Circuit Map (aspect-locked 842:448 canvas so all Figma vector coordinates scale cleanly) */}
+          {/* Interactive Clickable Circuit Map */}
           <TelemetryReveal delay={0.1} className="w-full flex-1">
             <div
-              className="relative aspect-[842/448] w-full max-w-[842px]"
+              role="button"
+              tabIndex={0}
+              aria-label="Interactive F1 Circuit Map — click to start or toggle DRS"
+              onClick={() => (engineOn ? handleToggleDrs() : handleToggleEngine())}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  engineOn ? handleToggleDrs() : handleToggleEngine();
+                }
+              }}
+              className="relative aspect-[842/448] w-full max-w-[842px] cursor-pointer select-none"
               data-node-id="59:68"
             >
               {/* Red bloom on circuit rails */}
@@ -358,7 +507,7 @@ export function Chapter05TrackTelemetry() {
                 src="/assets/track-pit-lane.svg"
               />
 
-              {/* Dynamic Spline Overlay: Velocity Trail + Car 01 */}
+              {/* Dynamic Spline Overlay: 3 Apex Checkpoints + Velocity Trail + Car 01 */}
               <svg
                 viewBox="0 0 842 448"
                 className="pointer-events-none absolute inset-0 size-full overflow-visible"
@@ -374,8 +523,16 @@ export function Chapter05TrackTelemetry() {
                     y2="312.19"
                   >
                     <stop offset="0%" stopColor="#811311" stopOpacity="0" />
-                    <stop offset="46%" stopColor="#a42020" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#ff4740" stopOpacity="0.95" />
+                    <stop
+                      offset="46%"
+                      stopColor={drsOpen ? '#ff474c' : '#a42020'}
+                      stopOpacity={drsOpen ? 0.52 : 0.35}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={drsOpen ? '#ff7c76' : '#ff4740'}
+                      stopOpacity="0.98"
+                    />
                   </linearGradient>
                   <filter id="carTrailGlow" x="-20%" y="-20%" width="140%" height="140%">
                     <feGaussianBlur stdDeviation="4" result="blur" />
@@ -391,19 +548,50 @@ export function Chapter05TrackTelemetry() {
                   <path ref={trackPathRef} d={CIRCUIT_TRACK_PATH} fill="none" stroke="none" />
                 </g>
 
+                {/* 3 Live Apex Sector Nodes */}
+                {apexCoords.map((pt, idx) => {
+                  const sectorNum = idx + 1;
+                  const isCurrent = engineOn && activeSector === sectorNum;
+                  return (
+                    <g key={sectorNum} transform={`translate(${pt.x}, ${pt.y})`}>
+                      <circle
+                        r={isCurrent ? 10 : 6}
+                        fill={isCurrent ? 'rgba(83,214,140,0.22)' : 'rgba(200,16,46,0.16)'}
+                      />
+                      <circle
+                        r={3.2}
+                        fill={isCurrent ? '#53d68c' : '#ff474c'}
+                        opacity={isCurrent ? 1 : 0.65}
+                      />
+                    </g>
+                  );
+                })}
+
                 {/* Dynamic Curved Velocity Trail */}
                 <path
                   ref={trailPathRef}
                   d="M 168.75 312.18 L 405.7 312.18"
                   fill="none"
                   stroke="url(#carTrailGrad)"
-                  strokeWidth={engineOn ? 14 : 16}
+                  strokeWidth={drsOpen ? 20 : 16}
                   strokeLinecap="round"
                   filter="url(#carTrailGlow)"
                 />
 
                 {/* Animated Car 01 SVG Sprite centered at its wheelbase */}
                 <g ref={carGroupRef} transform="translate(434.88, 312.19)">
+                  {drsOpen && (
+                    <rect
+                      ref={drsGlowRef}
+                      x="-54"
+                      y="-18"
+                      width="16"
+                      height="36"
+                      rx="6"
+                      fill="#53d68c"
+                      opacity="0.32"
+                    />
+                  )}
                   <image
                     href="/assets/track-car-01.svg"
                     x="-48"
@@ -423,7 +611,7 @@ export function Chapter05TrackTelemetry() {
                   className="font-mono text-[9px] font-normal leading-[13px] text-[#beb6a8] sm:text-[10px]"
                   data-node-id="59:98"
                 >
-                  CAR 01
+                  {engineOn ? `CAR 01 · ${liveKmh} KM/H` : 'CAR 01'}
                 </p>
               </div>
             </div>
@@ -483,7 +671,7 @@ export function Chapter05TrackTelemetry() {
                   aria-pressed={engineOn}
                   className={`telemetry-btn flex h-[45px] w-fit cursor-pointer items-center gap-[10px] rounded-[7px] border-[1.2px] px-[12px] text-left drop-shadow-[0_0_5.5px_rgba(215,43,37,0.3)] ${
                     engineOn
-                      ? 'border-[#ff666b] bg-gradient-to-r from-[#881c20] to-[#491817]'
+                      ? 'border-[#53d68c] bg-gradient-to-r from-[#17392d] to-[#11261e]'
                       : 'border-[#e23e38] bg-gradient-to-r from-[#491817] to-[#2e1316] hover:from-[#5d1d1c]'
                   }`}
                   data-node-id="59:109"
@@ -518,10 +706,11 @@ export function Chapter05TrackTelemetry() {
                 <div className="flex items-center gap-[16px]" data-node-id="59:120">
                   <button
                     type="button"
-                    onPointerDown={() => startDirection('reverse')}
-                    onPointerUp={stopDirection}
-                    onPointerLeave={stopDirection}
-                    onClick={() => startDirection('reverse')}
+                    onPointerDown={() => handleDirectionPointerDown('reverse')}
+                    onPointerUp={() => handleDirectionPointerUp('reverse')}
+                    onPointerLeave={() => {
+                      if (holdActiveRef.current) handleDirectionPointerUp('reverse');
+                    }}
                     className={`telemetry-btn flex h-[40px] cursor-pointer items-center justify-center rounded-[6px] border px-[10px] font-mono text-[9.5px] leading-[11px] transition-colors ${
                       steerState === 'reverse'
                         ? 'border-[#e23e38] bg-[#3b181b] text-[#f4efe6]'
@@ -533,10 +722,11 @@ export function Chapter05TrackTelemetry() {
                   </button>
                   <button
                     type="button"
-                    onPointerDown={() => startDirection('forward')}
-                    onPointerUp={stopDirection}
-                    onPointerLeave={stopDirection}
-                    onClick={() => startDirection('forward')}
+                    onPointerDown={() => handleDirectionPointerDown('forward')}
+                    onPointerUp={() => handleDirectionPointerUp('forward')}
+                    onPointerLeave={() => {
+                      if (holdActiveRef.current) handleDirectionPointerUp('forward');
+                    }}
                     className={`telemetry-btn flex h-[40px] cursor-pointer items-center justify-center rounded-[6px] border px-[11px] font-mono text-[9.5px] leading-[11px] transition-colors ${
                       steerState === 'forward'
                         ? 'border-[#e23e38] bg-[#3b181b] text-[#f4efe6]'
@@ -551,7 +741,7 @@ export function Chapter05TrackTelemetry() {
 
               <div className="h-px w-full bg-[#34292c]" data-node-id="59:134" />
 
-              {/* Speed Controls */}
+              {/* Speed Control -> Renamed to DRS */}
               <div className="flex flex-col gap-[8px]" data-node-id="59:135">
                 <p
                   className="font-mono text-[12px] font-normal leading-[16px] text-[#f4efe6]"
@@ -562,9 +752,14 @@ export function Chapter05TrackTelemetry() {
 
                 <motion.button
                   type="button"
-                  onClick={handleIncreaseSpeed}
+                  onClick={handleToggleDrs}
                   whileTap={{ scale: 0.97 }}
-                  className="telemetry-btn flex h-[45px] w-fit cursor-pointer items-center gap-[10px] rounded-[5px] border-[1.2px] border-[#e23e38] bg-gradient-to-r from-[#491817] to-[#2e1316] px-[12px] text-left drop-shadow-[0_0_5.5px_rgba(215,43,37,0.3)] hover:from-[#5d1d1c]"
+                  aria-pressed={drsOpen}
+                  className={`telemetry-btn flex h-[45px] w-fit cursor-pointer items-center gap-[10px] rounded-[5px] border-[1.2px] px-[12px] text-left transition-[border-color,background-color,box-shadow] duration-200 ${
+                    drsOpen
+                      ? 'border-[#53d68c] bg-gradient-to-r from-[#17392d] to-[#0f261e] shadow-[0_0_14px_rgba(83,214,140,0.4)]'
+                      : 'border-[#e23e38] bg-gradient-to-r from-[#491817] to-[#2e1316] drop-shadow-[0_0_5.5px_rgba(215,43,37,0.3)] hover:from-[#5d1d1c]'
+                  }`}
                   data-node-id="59:137"
                 >
                   <img
@@ -574,11 +769,11 @@ export function Chapter05TrackTelemetry() {
                     src="/assets/icon-boost-chevrons.svg"
                   />
                   <div className="flex flex-col gap-[2px] font-mono">
-                    <p className="text-[12px] leading-[15px] text-[#f4efe6]">
-                      INCREASE SPEED
+                    <p className="text-[12px] font-bold leading-[15px] text-[#f4efe6]">
+                      {drsOpen ? 'DRS · OPEN' : 'DRS'}
                     </p>
                     <p className="text-[10px] leading-[12px] text-[#beb6a8]">
-                      ACCELERATE / BOOST
+                      {drsOpen ? 'MAX VELOCITY BOOST' : 'ACTIVATE / BOOST'}
                     </p>
                   </div>
                 </motion.button>
@@ -598,8 +793,8 @@ export function Chapter05TrackTelemetry() {
                       '#ff4742',
                       '#ff5d47',
                       '#ff734f',
-                      '#ff885e',
-                      '#ffaba0',
+                      '#53d68c',
+                      '#7bf0ab',
                     ].map((activeColor, idx) => {
                       const lit = idx < speedLevel;
                       return (
@@ -622,19 +817,26 @@ export function Chapter05TrackTelemetry() {
                     })}
                   </div>
                   <p
-                    className="font-mono text-[10px] font-normal leading-[12px] whitespace-nowrap text-[#beb6a8]"
+                    className={`font-mono text-[10px] font-normal leading-[12px] whitespace-nowrap ${
+                      drsOpen ? 'text-[#53d68c]' : 'text-[#beb6a8]'
+                    }`}
                     data-node-id="59:157"
                   >
-                    + ACCELERATE
+                    + DRS
                   </p>
                 </div>
               </div>
 
               <div className="h-px w-full bg-[#34292c]" data-node-id="59:159" />
+
+              <p className="font-mono text-[9.5px] leading-tight text-[#beb6a8]/75">
+                KEYS: [W/↑] DRIVE · [S/↓] REV · [D] DRS · CLICK TRACK
+              </p>
             </div>
           </TelemetryReveal>
         </div>
       </div>
     </section>
+    </>
   );
 }

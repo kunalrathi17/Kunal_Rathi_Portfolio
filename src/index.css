@@ -59,6 +59,13 @@ body {
   margin: 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  html.f1-cursor-active,
+  html.f1-cursor-active * {
+    cursor: none !important;
+  }
+}
+
 /* Uniform Telemetry Keyframes (GPU-composited transform & opacity only) */
 @keyframes telemetryPulse {
   0%, 100% {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { type ProjectItem } from './data/portfolioData';
 import { HeaderRaceControl } from './components/HeaderRaceControl';
@@ -10,23 +10,38 @@ import { Chapter03RaceResults } from './components/Chapter03RaceResults';
 import { Chapter05TrackTelemetry } from './components/Chapter05TrackTelemetry';
 import { Chapter06TeamRadio } from './components/Chapter06TeamRadio';
 import { FooterPitWall } from './components/FooterPitWall';
-import { RaceScrollProgress, TelemetryCursor } from './components/MotionPrimitives';
+import { F1Cursor } from './components/F1Cursor';
+import { GarageIntroOverlay } from './components/GarageIntroOverlay';
+import { RaceScrollProgress } from './components/MotionPrimitives';
 import { CvSuperLicenseModal, ProjectInspectModal } from './components/TelemetryModals';
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+
+  const handleGarageEnter = useCallback(() => {
+    setIntroDone(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroDone(true);
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen w-full bg-[#09090b] text-[#f4efe6]">
+        <GarageIntroOverlay
+          onGarageEnter={handleGarageEnter}
+          onComplete={handleIntroComplete}
+        />
         <RaceScrollProgress />
-        <TelemetryCursor />
+        <F1Cursor />
 
         <HeaderRaceControl />
 
         <main>
-          <HeroPolePosition />
+          <HeroPolePosition introReady={introDone} />
           <Chapter01Systems />
           <Chapter02Dossier onOpenCvModal={() => setCvModalOpen(true)} />
           <Chapter04PowerUnit />

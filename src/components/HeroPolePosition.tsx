@@ -16,7 +16,11 @@ import {
   useOffscreenPause,
 } from './MotionPrimitives';
 
-export function HeroPolePosition() {
+interface HeroPolePositionProps {
+  introReady?: boolean;
+}
+
+export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { ref: loopRef, inView } = useOffscreenPause<HTMLDivElement>();
   const shouldReduce = useReducedMotion();
@@ -86,11 +90,11 @@ export function HeroPolePosition() {
             alt="Carbon black Formula 1 race car in dark studio lighting"
             decoding="async"
             loading="eager"
-            initial={{ opacity: 0, scale: 1.07 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.05, ease: DRAMATIC_EASE }}
+            initial={{ opacity: 0.9, scale: 1.14 }}
+            animate={introReady ? { opacity: 1, scale: 1 } : { opacity: 0.9, scale: 1.14 }}
+            transition={{ duration: 0.72, ease: DRAMATIC_EASE }}
             style={shouldReduce ? undefined : { y: carMouseY }}
-            className="size-full object-cover object-[70%_center] lg:object-center"
+            className="size-full object-cover object-[70%_center] will-change-transform lg:object-center"
             src="/assets/hero-f1-car.png"
           />
         </motion.div>
@@ -133,8 +137,8 @@ export function HeroPolePosition() {
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.05, ease: TELEMETRY_EASE }}
+            animate={introReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
+            transition={{ duration: 0.5, delay: 0.05, ease: TELEMETRY_EASE }}
             className="flex items-center gap-2.5"
           >
             <span className="loop-anim animate-telemetry-pulse inline-block h-[6px] w-[6px] rounded-full bg-[#c8102e] shadow-[0_0_8px_#ff474c]" />
@@ -155,11 +159,15 @@ export function HeroPolePosition() {
               <span key={word} className="inline-block overflow-hidden align-bottom">
                 <motion.span
                   className="inline-block"
-                  initial={{ opacity: 0, y: '0.6em', filter: 'blur(6px)' }}
-                  animate={{ opacity: 1, y: '0em', filter: 'blur(0px)' }}
+                  initial={{ opacity: 0, y: '0.5em' }}
+                  animate={
+                    introReady
+                      ? { opacity: 1, y: '0em' }
+                      : { opacity: 0, y: '0.5em' }
+                  }
                   transition={{
-                    duration: 0.65,
-                    delay: 0.1 + idx * 0.1,
+                    duration: 0.52,
+                    delay: 0.05 + idx * 0.07,
                     ease: DRAMATIC_EASE,
                   }}
                 >
@@ -172,9 +180,13 @@ export function HeroPolePosition() {
 
           {/* Instrument Serif Tagline */}
           <motion.p
-            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.65, delay: 0.24, ease: TELEMETRY_EASE }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={
+              introReady
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 10 }
+            }
+            transition={{ duration: 0.48, delay: 0.14, ease: TELEMETRY_EASE }}
             className="max-w-[540px] font-serif text-[24px] italic leading-[34px] text-[#f4efe6] sm:text-[30px] sm:leading-[42px]"
             data-node-id="4:25"
           >
@@ -188,8 +200,8 @@ export function HeroPolePosition() {
           {/* Editorial Bio Copy */}
           <motion.p
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.34, ease: TELEMETRY_EASE }}
+            animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{ duration: 0.5, delay: 0.25, ease: TELEMETRY_EASE }}
             className="max-w-[440px] font-sans text-[14px] font-normal leading-relaxed text-[#beb6a8]"
             data-node-id="4:26"
           >
@@ -200,8 +212,8 @@ export function HeroPolePosition() {
           {/* Action Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.42, ease: TELEMETRY_EASE }}
+            animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.45, delay: 0.32, ease: TELEMETRY_EASE }}
             className="flex flex-wrap items-start gap-[12px]"
             data-node-id="4:27"
           >
@@ -252,10 +264,14 @@ export function HeroPolePosition() {
               <motion.div
                 key={stat.label}
                 initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                animate={
+                  introReady
+                    ? { opacity: 1, y: 0, scale: 1 }
+                    : { opacity: 0, y: 18, scale: 0.97 }
+                }
                 transition={{
-                  duration: 0.55,
-                  delay: 0.48 + idx * 0.08,
+                  duration: 0.5,
+                  delay: 0.38 + idx * 0.08,
                   ease: TELEMETRY_EASE,
                 }}
               >
