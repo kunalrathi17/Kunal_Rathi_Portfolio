@@ -367,7 +367,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['React 19', 'Motion', 'Tailwind CSS v4', 'SVG Telemetry'],
     telemetryNote:
       'Interactive race-control dossier featuring live wind-tunnel streamlines and a spline-driven track telemetry simulator.',
-    liveUrl: 'https://kunalrathiportfolio-g2er.vercel.app/',
+    liveUrl: 'https://kunalrathiportfolio.vercel.app/',
     repoUrl: 'https://github.com/kunalrathi17/Kunal_Rathi_Portfolio',
   },
   {

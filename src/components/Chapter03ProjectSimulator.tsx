@@ -43,7 +43,7 @@ interface SimulatorSlideConfig {
 const SLIDES: SimulatorSlideConfig[] = [
   {
     id: 'campusvoice',
-    previewImage: '/assets/simulator/campusvoice-preview.png',
+    previewImage: '/assets/simulator/campusvoice-preview.webp',
     previewAlt: 'CampusVoice sign-in page with Google sign-in and Android app download',
     num: '01',
     headingTitle: 'CAMPUSVOICE — AI GRIEVANCE PLATFORM',
@@ -60,7 +60,7 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'pulsegrid',
-    previewImage: '/assets/simulator/pulsegrid-preview.png',
+    previewImage: '/assets/simulator/pulsegrid-preview.webp',
     previewAlt: 'PulseGrid team issue queue dashboard',
     num: '02',
     headingTitle: 'PULSEGRID — ISSUE TRACKING PLATFORM',
@@ -77,7 +77,7 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'linkvault',
-    previewImage: '/assets/simulator/linkvault-preview.png',
+    previewImage: '/assets/simulator/linkvault-preview.webp',
     previewAlt: 'LinkVault personal knowledge and link repository dashboard',
     num: '03',
     headingTitle: 'LINKVAULT — PERSONAL RESOURCE VAULT',
@@ -94,7 +94,7 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'f1-paddock',
-    previewImage: '/assets/simulator/f1-paddock-preview.png',
+    previewImage: '/assets/simulator/f1-paddock-preview.webp',
     previewAlt: 'Kunal Rathi F1 Paddock portfolio homepage',
     num: '04',
     headingTitle: 'F1 PADDOCK — PORTFOLIO',
