@@ -7,6 +7,7 @@ import { Chapter01Systems } from './components/Chapter01Systems';
 import { Chapter02Dossier } from './components/Chapter02Dossier';
 import { Chapter04PowerUnit } from './components/Chapter04PowerUnit';
 import { Chapter03RaceResults } from './components/Chapter03RaceResults';
+import { Chapter03ProjectSimulator } from './components/Chapter03ProjectSimulator';
 import { Chapter05TrackTelemetry } from './components/Chapter05TrackTelemetry';
 import { Chapter06TeamRadio } from './components/Chapter06TeamRadio';
 import { FooterPitWall } from './components/FooterPitWall';
@@ -48,6 +49,7 @@ export default function App() {
           <Chapter02Dossier onOpenCvModal={() => setCvModalOpen(true)} />
           <Chapter04PowerUnit />
           <Chapter03RaceResults onInspectProject={setSelectedProject} />
+          <Chapter03ProjectSimulator onInspectProject={setSelectedProject} />
           <Chapter05TrackTelemetry />
           <Chapter06TeamRadio />
         </main>
