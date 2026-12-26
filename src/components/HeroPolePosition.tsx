@@ -70,7 +70,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
       <div
         ref={loopRef}
         data-offscreen={!inView ? 'true' : 'false'}
-        className="relative mx-auto min-h-[540px] w-full max-w-[1440px] sm:min-h-[640px] lg:h-[760px]"
+        className="relative mx-auto w-full max-w-[1440px] sm:min-h-[580px] lg:h-[760px]"
       >
         {/* Full-bleed Hero F1 Car with Mouse Parallax + Scroll Depth */}
         <motion.div
@@ -132,7 +132,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
         {/* Hero Foreground Editorial Content */}
         <motion.div
           style={shouldReduce ? undefined : { y: contentScrollY }}
-          className="relative z-10 flex flex-col items-start gap-3.5 px-4 pb-8 pt-8 sm:gap-[20px] sm:px-10 sm:pb-16 sm:pt-16 lg:pl-[112px] lg:pt-[88px]"
+          className="relative z-10 flex flex-col items-start gap-3 px-4 pb-7 pt-6 sm:gap-[20px] sm:px-10 sm:pb-16 sm:pt-16 lg:pl-[112px] lg:pt-[88px]"
           data-node-id="4:22"
         >
           {/* Eyebrow */}
@@ -256,55 +256,86 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             </motion.button>
           </motion.div>
 
-          {/* 3 Telemetry StatCards: Sleek horizontal 3-col HUD bar on mobile, bento row on desktop */}
+          {/* 3 Telemetry StatCards: Balanced 2+1 mobile bento (no truncation/overlap), 3-col bento on tablet/desktop */}
           <div
-            className="grid w-full grid-cols-3 gap-2 pt-3 sm:max-w-[584px] sm:gap-[16px] sm:pt-[28px]"
+            className="grid w-full grid-cols-2 gap-2.5 pt-2 sm:max-w-[584px] sm:grid-cols-3 sm:gap-[16px] sm:pt-[28px]"
             data-node-id="4:32"
           >
-            {HERO_STATS.map((stat, idx) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                animate={
-                  introReady
-                    ? { opacity: 1, y: 0, scale: 1 }
-                    : { opacity: 0, y: 18, scale: 0.97 }
-                }
-                transition={{
-                  duration: 0.5,
-                  delay: 0.38 + idx * 0.08,
-                  ease: TELEMETRY_EASE,
-                }}
-              >
-                <SpotlightSurface
-                  className="hover-lift-card flex h-[86px] flex-col justify-between rounded-[10px] border border-[#f2ede526] p-2.5 transition-colors duration-200 hover:border-[#c8102e]/65 sm:h-[108px] sm:justify-start sm:gap-[4px] sm:rounded-[12px] sm:p-[16px]"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(43.65deg, rgba(200, 16, 46, 0) 3.97%, rgba(200, 16, 46, 0) 40.48%, rgba(200, 16, 46, 0.24) 83.33%), linear-gradient(90deg, rgb(18, 18, 22) 0%, rgb(18, 18, 22) 100%)',
+            {HERO_STATS.map((stat, idx) => {
+              const isMobileWideStrip = idx === 2;
+              return (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                  animate={
+                    introReady
+                      ? { opacity: 1, y: 0, scale: 1 }
+                      : { opacity: 0, y: 18, scale: 0.97 }
+                  }
+                  transition={{
+                    duration: 0.5,
+                    delay: 0.38 + idx * 0.08,
+                    ease: TELEMETRY_EASE,
                   }}
+                  className={isMobileWideStrip ? 'col-span-2 sm:col-span-1' : 'min-w-0'}
                 >
-                  <p className="relative z-10 truncate font-sans text-[8px] font-semibold uppercase leading-[11px] tracking-[0.7px] text-[#beb6a8] sm:text-[10px] sm:leading-[14px] sm:tracking-[1px]">
-                    {stat.label}
-                  </p>
-                  <p className="relative z-10 font-syne text-[23px] font-bold leading-[25px] tracking-[-0.02em] text-[#f4efe6] sm:text-[36px] sm:leading-[38px]">
-                    <CountUpMetric
-                      value={stat.numericValue}
-                      padZero={stat.padZero}
-                      durationMs={1050 + idx * 140}
-                      delayMs={680 + idx * 90}
-                      ready={introReady}
-                    />
-                  </p>
-                  <p
-                    className={`relative z-10 truncate font-mono text-[8.5px] leading-[11px] text-[#c8102e] sm:text-[11px] sm:leading-[14px] ${
-                      idx === 2 ? 'font-medium' : 'font-bold'
+                  <SpotlightSurface
+                    className={`hover-lift-card flex rounded-[10px] border border-[#f2ede526] transition-colors duration-200 hover:border-[#c8102e]/65 sm:h-auto sm:min-h-[108px] sm:flex-col sm:items-stretch sm:justify-start sm:gap-[4px] sm:rounded-[12px] sm:p-[16px] ${
+                      isMobileWideStrip
+                        ? 'min-h-[64px] flex-row items-center justify-between px-3.5 py-2.5'
+                        : 'min-h-[86px] flex-col justify-between p-3'
                     }`}
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(43.65deg, rgba(200, 16, 46, 0) 3.97%, rgba(200, 16, 46, 0) 40.48%, rgba(200, 16, 46, 0.24) 83.33%), linear-gradient(90deg, rgb(18, 18, 22) 0%, rgb(18, 18, 22) 100%)',
+                    }}
                   >
-                    {stat.caption}
-                  </p>
-                </SpotlightSurface>
-              </motion.div>
-            ))}
+                    {isMobileWideStrip ? (
+                      <>
+                        <div className="relative z-10 flex flex-col gap-0.5 sm:gap-[4px]">
+                          <p className="font-sans text-[9.5px] font-semibold uppercase leading-[12px] tracking-[0.8px] text-[#beb6a8] sm:text-[10px] sm:leading-[14px] sm:tracking-[1px]">
+                            {stat.label}
+                          </p>
+                          <p className="font-mono text-[10.5px] font-medium leading-[13px] text-[#c8102e] sm:hidden">
+                            {stat.caption}
+                          </p>
+                        </div>
+                        <p className="relative z-10 font-syne text-[26px] font-bold leading-[28px] tracking-[-0.02em] text-[#f4efe6] sm:text-[36px] sm:leading-[38px]">
+                          <CountUpMetric
+                            value={stat.numericValue}
+                            padZero={stat.padZero}
+                            durationMs={1050 + idx * 140}
+                            delayMs={680 + idx * 90}
+                            ready={introReady}
+                          />
+                        </p>
+                        <p className="relative z-10 hidden font-mono text-[10.5px] font-medium leading-[14px] text-[#c8102e] sm:block md:text-[11px]">
+                          {stat.caption}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="relative z-10 font-sans text-[9.5px] font-semibold uppercase leading-[12px] tracking-[0.8px] text-[#beb6a8] sm:text-[10px] sm:leading-[14px] sm:tracking-[1px]">
+                          {stat.label}
+                        </p>
+                        <p className="relative z-10 font-syne text-[26px] font-bold leading-[28px] tracking-[-0.02em] text-[#f4efe6] sm:text-[36px] sm:leading-[38px]">
+                          <CountUpMetric
+                            value={stat.numericValue}
+                            padZero={stat.padZero}
+                            durationMs={1050 + idx * 140}
+                            delayMs={680 + idx * 90}
+                            ready={introReady}
+                          />
+                        </p>
+                        <p className="relative z-10 font-mono text-[9px] font-bold leading-[13px] text-[#c8102e] min-[380px]:text-[9.5px] sm:text-[10.5px] sm:leading-[14px] md:text-[11px]">
+                          {stat.caption}
+                        </p>
+                      </>
+                    )}
+                  </SpotlightSurface>
+                </motion.div>
+              );
+            })}
           </div>
         </motion.div>
       </div>

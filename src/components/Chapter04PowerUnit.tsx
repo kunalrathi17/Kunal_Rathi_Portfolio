@@ -15,14 +15,16 @@ import {
 function EngineeringBayCard({
   card,
   index,
+  className = '',
 }: {
   card: TechBayCard;
   index: number;
+  className?: string;
 }) {
   const [hovered, setHovered] = useState(false);
 
   return (
-      <motion.div
+    <motion.div
       initial={{ opacity: 0, y: 18, scale: 0.97 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 'some' }}
@@ -33,9 +35,9 @@ function EngineeringBayCard({
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className={`power-bay-card group relative flex-col justify-between overflow-hidden rounded-[11px] border-[0.8px] border-[#962932] p-3 lg:min-h-[219px] lg:rounded-[13px] lg:p-[18px] ${
-        card.isBlankBay ? 'hidden lg:flex' : 'flex min-h-[122px]'
-      }`}
+      className={`power-bay-card group relative h-full flex-col justify-between gap-2.5 overflow-hidden rounded-[11px] border-[0.8px] border-[#962932] p-3 lg:min-h-[219px] lg:rounded-[13px] lg:p-[18px] ${
+        card.isBlankBay ? 'hidden lg:flex' : 'flex min-h-[132px]'
+      } ${className}`}
       style={{
         backgroundImage:
           'linear-gradient(90deg, rgba(10, 32, 58, 0.15) 0%, rgba(10, 32, 58, 0.15) 100%), linear-gradient(90deg, rgb(18, 18, 22) 0%, rgb(18, 18, 22) 100%)',
@@ -62,11 +64,11 @@ function EngineeringBayCard({
             <p className="font-roboto-mono text-[14.5px] font-bold leading-[19px] text-[#faf7f2] transition-colors duration-150 group-hover:text-white sm:text-[18.5px] sm:leading-[23px]">
               {card.name}
             </p>
-            <p className="truncate font-roboto-mono text-[9px] font-normal leading-[13px] text-[#a6b1c0] sm:text-[10.2px] sm:leading-[15px]">
+            <p className="font-roboto-mono text-[9px] font-normal leading-[12.5px] text-[#a6b1c0] sm:text-[10.2px] sm:leading-[15px]">
               {card.role}
             </p>
           </div>
-          <p className="line-clamp-3 font-roboto text-[11px] font-normal leading-[15px] text-[#beb6a8] sm:line-clamp-none sm:text-[12.6px] sm:leading-[19.5px] sm:text-[#faf7f2]">
+          <p className="font-roboto text-[11px] font-normal leading-[15.5px] text-[#beb6a8] sm:text-[12.6px] sm:leading-[19.5px] sm:text-[#faf7f2]">
             {card.description}
           </p>
         </div>
@@ -264,24 +266,33 @@ export function Chapter04PowerUnit() {
           </div>
         </div>
 
-        {/* 2 Rows x 5 Spec Cards Grid: compact 2-column grid on mobile */}
-        <div className="flex w-full flex-col gap-2.5 sm:gap-[18px]" data-node-id="45:174">
-          <div
-            className="grid w-full grid-cols-2 gap-2.5 sm:gap-[18px] md:grid-cols-3 lg:grid-cols-5"
-            data-node-id="45:175"
-          >
-            {TECH_STACK_ROW_1.map((card, idx) => (
-              <EngineeringBayCard key={card.id} card={card} index={idx} />
-            ))}
+        {/* Unified sequential grid on mobile/tablet (zero mid-grid holes), original 2x5 bays on desktop */}
+        <div className="w-full" data-node-id="45:174">
+          <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-[18px] md:grid-cols-3 lg:hidden">
+            {[...TECH_STACK_ROW_1, ...TECH_STACK_ROW_2.filter((card) => !card.isBlankBay)].map(
+              (card, idx, all) => (
+                <EngineeringBayCard
+                  key={card.id}
+                  card={card}
+                  index={idx}
+                  className={idx === all.length - 1 ? 'col-span-2 md:col-span-1' : ''}
+                />
+              )
+            )}
           </div>
 
-          <div
-            className="grid w-full grid-cols-2 gap-2.5 sm:gap-[18px] md:grid-cols-3 lg:grid-cols-5"
-            data-node-id="45:286"
-          >
-            {TECH_STACK_ROW_2.map((card, idx) => (
-              <EngineeringBayCard key={card.id} card={card} index={idx + 5} />
-            ))}
+          <div className="hidden w-full flex-col gap-[18px] lg:flex">
+            <div className="grid w-full grid-cols-5 gap-[18px]" data-node-id="45:175">
+              {TECH_STACK_ROW_1.map((card, idx) => (
+                <EngineeringBayCard key={card.id} card={card} index={idx} />
+              ))}
+            </div>
+
+            <div className="grid w-full grid-cols-5 gap-[18px]" data-node-id="45:286">
+              {TECH_STACK_ROW_2.map((card, idx) => (
+                <EngineeringBayCard key={card.id} card={card} index={idx + 5} />
+              ))}
+            </div>
           </div>
         </div>
       </div>

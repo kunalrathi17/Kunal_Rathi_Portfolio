@@ -552,8 +552,10 @@ export function Chapter05TrackTelemetry() {
                 data-node-id="59:66"
               >
                 {engineOn
-                  ? `SILVERSTONE 1:10 // LAP 0${lapCount} · ${lapMeters}M / 589M · STEP G${speedStep}/10`
-                  : `SILVERSTONE 1:10 CIRCUIT (589.1 M) // REAL T = D / V · START AT G4`}
+                  ? `TRACK MATRIX // SECTOR 0${activeSector} ACTIVE · LAP 0${lapCount} · GEAR ${speedStep}/10 · ${
+                      drsOpen ? 'DRS FLAP OPEN' : 'STANDARD AERO'
+                    }`
+                  : `TRACK MATRIX // 3 APEX NODES CONNECTED - TELEMETRY: ACTIVE`}
               </p>
             </TelemetryReveal>
           </div>
