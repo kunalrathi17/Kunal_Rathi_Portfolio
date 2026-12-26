@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { CORE_SKILLS } from '../data/portfolioData';
 import {
@@ -9,10 +9,12 @@ import {
   useOffscreenPause,
 } from './MotionPrimitives';
 import { WindTunnelCanvas } from './WindTunnelCanvas';
+import { WindFullPageCanvas } from './WindFullPageCanvas';
 
 export function Chapter01Systems() {
   const [activeSkillId, setActiveSkillId] = useState<string>('frontend');
   const [tunnelActive, setTunnelActive] = useState<boolean>(false);
+  const [systemsStrictVisible, setSystemsStrictVisible] = useState<boolean>(true);
   const [drsOpen, setDrsOpen] = useState<boolean>(true);
   const [windSpeed, setWindSpeed] = useState<number>(96.4);
   const [wingAngle, setWingAngle] = useState<number>(10);
@@ -20,6 +22,24 @@ export function Chapter01Systems() {
 
   const { ref: loopRef, inView } = useOffscreenPause<HTMLElement>();
   const shouldReduce = useReducedMotion();
+
+  /* Immediately stop full-page & chamber wind simulation when scrolling out of #systems */
+  useEffect(() => {
+    const section = loopRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        setSystemsStrictVisible(visible);
+        if (!visible) {
+          setTunnelActive(false);
+        }
+      },
+      { rootMargin: '0px', threshold: 0.08 }
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, [loopRef]);
 
   const toggleTunnel = () => {
     setTunnelActive((prev) => {
@@ -52,13 +72,21 @@ export function Chapter01Systems() {
   const machVal = ((windSpeed / 100) * (drsOpen ? 0.29 : 0.25)).toFixed(2);
 
   return (
-    <section
-      id="systems"
-      ref={loopRef}
-      data-offscreen={!inView ? 'true' : 'false'}
-      className="relative w-full border-y border-[#f2ede514] bg-[#09090b]"
-      data-node-id="4:45"
-    >
+    <>
+      <WindFullPageCanvas
+        active={tunnelActive && systemsStrictVisible && !shouldReduce}
+        windSpeed={windSpeed}
+        wingAngle={wingAngle}
+        density={streamDensity}
+        drsOpen={drsOpen}
+      />
+      <section
+        id="systems"
+        ref={loopRef}
+        data-offscreen={!inView ? 'true' : 'false'}
+        className="relative w-full border-y border-[#f2ede514] bg-[#09090b]"
+        data-node-id="4:45"
+      >
       <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[32px] sm:px-10 sm:py-14 lg:px-[112px] lg:py-[80px]">
         {/* Chapter Heading */}
         <div className="flex w-full flex-col gap-[8px]" data-node-id="28:76">
@@ -84,7 +112,8 @@ export function Chapter01Systems() {
         >
           {/* Card 1: Driver Profile (Horizontal Pit-Pass header on mobile, tall card on desktop) */}
           <TelemetryReveal delay={0.05} className="h-full">
-            <SpotlightSurface
+            <div data-cfd-obstacle="true" className="h-full">
+              <SpotlightSurface
               className="hover-lift-card flex h-full flex-col justify-between gap-3.5 rounded-[14px] border border-[#653039] bg-[#121216] p-4 sm:gap-[16px] sm:rounded-[16px] sm:p-[20px] lg:min-h-[630px]"
               glowColor="rgba(200, 16, 46, 0.14)"
             >
@@ -195,11 +224,13 @@ export function Chapter01Systems() {
                 </motion.button>
               </div>
             </SpotlightSurface>
+            </div>
           </TelemetryReveal>
 
           {/* Card 2: Technical Specifications */}
           <TelemetryReveal delay={0.12} className="h-full">
-            <SpotlightSurface
+            <div data-cfd-obstacle="true" className="h-full">
+              <SpotlightSurface
               className="hover-lift-card flex h-full flex-col justify-between gap-3 rounded-[14px] border border-[#2c2a31] bg-[#121216] p-4 sm:gap-[10px] sm:rounded-[16px] sm:p-[20px] lg:min-h-[630px]"
               glowColor="rgba(200, 16, 46, 0.12)"
             >
@@ -323,11 +354,13 @@ export function Chapter01Systems() {
                 </div>
               </div>
             </SpotlightSurface>
+            </div>
           </TelemetryReveal>
 
           {/* Card 3: Interactive CFD Aero Wind Tunnel Simulator */}
           <TelemetryReveal delay={0.18} className="h-full md:col-span-2 lg:col-span-1">
-            <SpotlightSurface
+            <div data-cfd-obstacle="true" className="h-full">
+              <SpotlightSurface
               className={`hover-lift-card flex h-full flex-col overflow-hidden rounded-[16px] border transition-colors duration-300 lg:min-h-[630px] ${
                 tunnelActive
                   ? 'border-[#ff474c]/80 bg-[#121216] shadow-[0_0_32px_rgba(200,16,46,0.28)]'
@@ -554,9 +587,11 @@ export function Chapter01Systems() {
                 </motion.button>
               </div>
             </SpotlightSurface>
+            </div>
           </TelemetryReveal>
         </div>
       </div>
     </section>
+    </>
   );
 }

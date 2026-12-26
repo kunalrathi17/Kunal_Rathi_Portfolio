@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   SILVERSTONE_GUIDE_ARCS_PATH,
   SILVERSTONE_GUIDE_RAYS_PATH,
-  SILVERSTONE_LENGTH_METERS,
   SILVERSTONE_PIT_PATH,
   SILVERSTONE_PIT_TICKS_PATH,
   SILVERSTONE_TRACK_PATH,
@@ -16,21 +15,21 @@ import {
 } from './MotionPrimitives';
 import { LapCelebration, type LapCelebrationEvent } from './LapCelebration';
 
-/* Real 10-step F1 speed ladder (km/h targets: Pit/Crawl -> DRS Overdrive) */
-const STEP_TARGETS_KMH = [92, 124, 156, 188, 218, 246, 272, 296, 318, 346] as const;
+/* Real 10-step speed ladder: linear +10 m/s (+36 km/h) per gear from G4 onward so speed leaps visibly on DRS */
+const STEP_TARGETS_KMH = [54, 86, 118, 144, 180, 216, 252, 288, 324, 360] as const;
+const SILVERSTONE_TEST_TRACK_M = 589.1; // True 1:10 scale of Silverstone GP (5,891 m) -> T = Distance / Speed matches exact real seconds!
 const TRAIL_SAMPLES = 22;
 const APEX_RATIOS = [0.32, 0.61, 0.88] as const;
 const CURVATURE_SAMPLES = 120;
 
-function formatRaceStopwatch(totalSeconds: number): string {
+function formatRealSeconds(totalSeconds: number): string {
   const safe = Math.max(0, totalSeconds);
-  const mins = Math.floor(safe / 60);
-  const rem = safe - mins * 60;
-  const wholeSecs = Math.floor(rem);
-  const hundredths = Math.floor((rem - wholeSecs) * 100);
-  return `${String(mins).padStart(2, '0')}:${String(wholeSecs).padStart(2, '0')}.${String(
-    hundredths
-  ).padStart(2, '0')}`;
+  if (safe >= 60) {
+    const mins = Math.floor(safe / 60);
+    const rem = safe - mins * 60;
+    return `${mins}m ${rem.toFixed(2).padStart(5, '0')}s`;
+  }
+  return `${safe.toFixed(2)}s`;
 }
 
 export function Chapter05TrackTelemetry() {
@@ -39,10 +38,11 @@ export function Chapter05TrackTelemetry() {
 
   const [engineOn, setEngineOn] = useState(false);
   const [drsOpen, setDrsOpen] = useState(false);
-  const [speedStep, setSpeedStep] = useState<number>(6); // 1..10 discrete speed steps
+  const [speedStep, setSpeedStep] = useState<number>(4); // Starts at G4 per telemetry spec
   const [steerState, setSteerState] = useState<'idle' | 'forward' | 'reverse'>('idle');
   const [liveKmh, setLiveKmh] = useState(0);
-  const [lapClock, setLapClock] = useState('00:00.00');
+  const [lapMeters, setLapMeters] = useState(0);
+  const [lapClock, setLapClock] = useState('0.00s');
   const [lapCount, setLapCount] = useState(1);
   const [activeSector, setActiveSector] = useState<number>(1);
   const [apexCoords, setApexCoords] = useState<Array<{ x: number; y: number }>>([]);
@@ -57,7 +57,7 @@ export function Chapter05TrackTelemetry() {
   const progressRef = useRef<number>(0);
   const distanceCoveredRef = useRef<number>(0);
   const completedLapsRef = useRef<number>(0);
-  const simulatedLapSecRef = useRef<number>(0);
+  const realLapSecRef = useRef<number>(0);
   const peakLapSpeedRef = useRef<number>(0);
   const totalLenRef = useRef<number>(1820);
   const curvatureRef = useRef<number[]>([]);
@@ -66,11 +66,11 @@ export function Chapter05TrackTelemetry() {
   const targetDirRef = useRef<number>(0);
   const holdStartRef = useRef<number>(0);
   const holdActiveRef = useRef<boolean>(false);
+  const playSectionVisibleRef = useRef<boolean>(true);
 
   const engineOnRef = useRef<boolean>(engineOn);
   const drsOpenRef = useRef<boolean>(drsOpen);
   const speedStepRef = useRef<number>(speedStep);
-  const preDrsStepRef = useRef<number>(6);
 
   useEffect(() => {
     engineOnRef.current = engineOn;
@@ -103,10 +103,10 @@ export function Chapter05TrackTelemetry() {
     );
 
     if (trailPath) {
-      const speedRatio = Math.min(Math.abs(simKmhRef.current) / 346, 1);
+      const speedRatio = Math.min(Math.abs(simKmhRef.current) / 360, 1);
       const trailSpan = engineOnRef.current
-        ? 95 + speedRatio * 170 + (drsOpenRef.current ? 75 : 0)
-        : 165;
+        ? 58 + speedRatio * 290 + (drsOpenRef.current ? 85 : 0)
+        : 135;
       const isReversing = velocityPxRef.current < -8;
       const pts: string[] = [];
       let startX = pt.x;
@@ -165,8 +165,8 @@ export function Chapter05TrackTelemetry() {
       const a2 = Math.atan2(pNext.y - pCur.y, pNext.x - pCur.x);
       let dAng = Math.abs(a2 - a1);
       if (dAng > Math.PI) dAng = Math.PI * 2 - dAng;
-      /* Map corner angle into realistic speed factor [0.64 .. 1.00] */
-      const penalty = Math.max(0.64, Math.min(1.0, 1.0 - dAng * 0.42));
+      /* Tight corner braking realism: straightaways 100%, sharp corners slow to ~58% */
+      const penalty = Math.max(0.58, Math.min(1.0, 1.0 - dAng * 0.48));
       profile.push(penalty);
     }
     curvatureRef.current = profile;
@@ -181,7 +181,36 @@ export function Chapter05TrackTelemetry() {
     updateCarPose(0);
   }, [updateCarPose]);
 
-  /* Realistic Curvature + Speed-Step + Silverstone Distance Time Physics Loop */
+  /* Stop the Silverstone Track Car immediately when scrolling out of #play */
+  useEffect(() => {
+    const section = loopRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const activeNow = entry.isIntersecting;
+        playSectionVisibleRef.current = activeNow;
+        if (!activeNow) {
+          engineOnRef.current = false;
+          drsOpenRef.current = false;
+          targetDirRef.current = 0;
+          velocityPxRef.current = 0;
+          simKmhRef.current = 0;
+          setEngineOn(false);
+          setDrsOpen(false);
+          setSteerState('idle');
+          setLiveKmh(0);
+          setSpeedStep(4);
+        }
+      },
+      { rootMargin: '0px', threshold: 0.08 }
+    );
+
+    io.observe(section);
+    return () => io.disconnect();
+  }, [loopRef]);
+
+  /* Realistic Curvature + Speed-Step + Real Wall-Clock Seconds Physics Loop */
   useEffect(() => {
     if (!engineOn && Math.abs(velocityPxRef.current) < 1) {
       setLiveKmh(0);
@@ -193,6 +222,13 @@ export function Chapter05TrackTelemetry() {
     let hudTicker = 0;
 
     const tick = (now: number) => {
+      if (!playSectionVisibleRef.current) {
+        velocityPxRef.current = 0;
+        simKmhRef.current = 0;
+        setLiveKmh(0);
+        return;
+      }
+
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
@@ -202,7 +238,7 @@ export function Chapter05TrackTelemetry() {
       const cornerFactor = curvatureRef.current[sampleIdx] ?? 1.0;
 
       const stepIdx = Math.max(0, Math.min(9, speedStepRef.current - 1));
-      const baseTargetKmh = drsOpenRef.current ? 346 : STEP_TARGETS_KMH[stepIdx];
+      const baseTargetKmh = STEP_TARGETS_KMH[stepIdx];
       const maxReverseKmh = 128;
 
       let targetKmh = 0;
@@ -212,43 +248,41 @@ export function Chapter05TrackTelemetry() {
         } else if (targetDirRef.current < 0) {
           targetKmh = -maxReverseKmh * 0.75;
         } else {
-          targetKmh = drsOpenRef.current ? 346 * Math.max(cornerFactor, 0.78) : 0;
+          targetKmh = 0;
         }
       }
 
-      /* Asymmetric throttle climb vs realistic F1 trail braking */
+      /* Snappy throttle response so pressing DRS visibly punches speed forward right away */
       const diffKmh = targetKmh - simKmhRef.current;
       const accelKmhRate =
         diffKmh > 0
-          ? drsOpenRef.current
-            ? 240
-            : 145
+          ? 360
           : targetKmh === 0
-            ? 110
-            : 290;
+            ? 140
+            : 320;
       simKmhRef.current +=
         Math.sign(diffKmh) * Math.min(Math.abs(diffKmh), accelKmhRate * dt);
 
-      /* Visual track traversal speed proportional to actual speed km/h */
-      const visualPxPerSec = (simKmhRef.current / 346) * 265;
-      velocityPxRef.current = visualPxPerSec;
+      /* First-principles physics integration: Δd(m) = v(m/s) * dt -> Δpx = Δd(m) * (trackLenPx / 589.1m) */
+      const speedMps = simKmhRef.current / 3.6;
+      const deltaMeters = speedMps * dt;
+      const pxPerMeter = len / SILVERSTONE_TEST_TRACK_M;
+      const deltaDist = deltaMeters * pxPerMeter;
+      velocityPxRef.current = speedMps * pxPerMeter;
 
-      if (Math.abs(visualPxPerSec) > 0.5) {
-        const deltaDist = visualPxPerSec * dt;
+      if (Math.abs(deltaDist) > 0.05) {
         progressRef.current += deltaDist;
 
         if (deltaDist > 0) {
           distanceCoveredRef.current += deltaDist;
-          /* Exact Silverstone 5.891 km distance-over-velocity time integration */
-          const metersMoved = (deltaDist / len) * SILVERSTONE_LENGTH_METERS;
-          const speedMps = Math.max(12, Math.abs(simKmhRef.current) / 3.6);
-          simulatedLapSecRef.current += metersMoved / speedMps;
+          /* Real wall-clock active driving seconds (100% matches real physical T = D / v_avg) */
+          realLapSecRef.current += dt;
         }
         updateCarPose(progressRef.current);
       }
 
       hudTicker += dt;
-      if (hudTicker >= 0.06) {
+      if (hudTicker >= 0.05) {
         hudTicker = 0;
         const kmh = Math.round(Math.abs(simKmhRef.current));
         setLiveKmh(kmh);
@@ -256,7 +290,9 @@ export function Chapter05TrackTelemetry() {
           peakLapSpeedRef.current = kmh;
         }
 
-        const formattedClock = formatRaceStopwatch(simulatedLapSecRef.current);
+        const lapPxProgress = distanceCoveredRef.current % len;
+        setLapMeters(Math.round((lapPxProgress / len) * SILVERSTONE_TEST_TRACK_M));
+        const formattedClock = formatRealSeconds(realLapSecRef.current);
         setLapClock(formattedClock);
 
         const nextRatio = wrapped / len;
@@ -265,13 +301,13 @@ export function Chapter05TrackTelemetry() {
         const finishedCount = Math.floor(distanceCoveredRef.current / len);
         if (finishedCount > completedLapsRef.current) {
           completedLapsRef.current = finishedCount;
-          const lapFormatted = formatRaceStopwatch(simulatedLapSecRef.current);
-          simulatedLapSecRef.current = 0;
+          const lapFormatted = formatRealSeconds(realLapSecRef.current);
+          realLapSecRef.current = 0;
           setCelebration({
             id: now,
             lapNumber: finishedCount,
             lapTimeFormatted: lapFormatted,
-            topSpeedKmh: Math.max(peakLapSpeedRef.current, kmh, 190),
+            topSpeedKmh: Math.max(peakLapSpeedRef.current, kmh, 180),
           });
           peakLapSpeedRef.current = kmh;
         }
@@ -297,12 +333,17 @@ export function Chapter05TrackTelemetry() {
     setEngineOn((prev) => {
       const next = !prev;
       if (next) {
+        /* Always start cleanly at G4 (Step 4) */
+        speedStepRef.current = 4;
+        setSpeedStep(4);
+        setDrsOpen(false);
         targetDirRef.current = 1;
         setSteerState('forward');
       } else {
         targetDirRef.current = 0;
         setDrsOpen(false);
         setSteerState('idle');
+        setSpeedStep(4);
       }
       return next;
     });
@@ -311,7 +352,13 @@ export function Chapter05TrackTelemetry() {
   const handleDirectionPointerDown = (dir: 'forward' | 'reverse') => {
     holdStartRef.current = performance.now();
     holdActiveRef.current = true;
-    setEngineOn(true);
+    setEngineOn((wasOn) => {
+      if (!wasOn) {
+        speedStepRef.current = 4;
+        setSpeedStep(4);
+      }
+      return true;
+    });
     if (dir === 'reverse') setDrsOpen(false);
     targetDirRef.current = dir === 'forward' ? 1 : -1;
     setSteerState(dir);
@@ -331,11 +378,9 @@ export function Chapter05TrackTelemetry() {
 
   const selectSpeedStep = useCallback((nextStep: number) => {
     const clamped = Math.max(1, Math.min(10, nextStep));
+    speedStepRef.current = clamped;
     setSpeedStep(clamped);
-    setDrsOpen(clamped === 10);
-    if (clamped < 10) {
-      preDrsStepRef.current = clamped;
-    }
+    setDrsOpen(clamped >= 5);
     setEngineOn(true);
     if (targetDirRef.current <= 0) {
       targetDirRef.current = 1;
@@ -350,20 +395,21 @@ export function Chapter05TrackTelemetry() {
     [selectSpeedStep]
   );
 
+  /* Pressing DRS starts at G4 if off, or steps up +1 each press (G4 -> G5 -> ... -> G10) */
   const handleToggleDrs = useCallback(() => {
-    setEngineOn(true);
-    setDrsOpen((prev) => {
-      const next = !prev;
-      if (next) {
-        if (speedStepRef.current < 10) preDrsStepRef.current = speedStepRef.current;
-        setSpeedStep(10);
-      } else {
-        setSpeedStep(Math.min(9, preDrsStepRef.current || 6));
-      }
-      targetDirRef.current = 1;
-      setSteerState('forward');
-      return next;
-    });
+    if (!engineOnRef.current) {
+      speedStepRef.current = 4;
+      setSpeedStep(4);
+      setEngineOn(true);
+      setDrsOpen(true);
+    } else {
+      const nextStep = Math.min(10, speedStepRef.current + 1);
+      speedStepRef.current = nextStep;
+      setSpeedStep(nextStep);
+      setDrsOpen(true);
+    }
+    targetDirRef.current = 1;
+    setSteerState('forward');
   }, []);
 
   /* Keyboard shortcuts while section is visible */
@@ -494,8 +540,8 @@ export function Chapter05TrackTelemetry() {
                   data-node-id="59:65"
                 >
                   {engineOn
-                    ? `${liveKmh} KM/H · ${lapClock} · LAP 0${lapCount}`
-                    : `SILVERSTONE GP · 5.891 KM`}
+                    ? `${liveKmh} KM/H (${(liveKmh / 3.6).toFixed(1)} M/S) · ${lapClock}`
+                    : `SILVERSTONE GP · 589.1M (1:10)`}
                 </p>
               </motion.div>
             </div>
@@ -506,10 +552,8 @@ export function Chapter05TrackTelemetry() {
                 data-node-id="59:66"
               >
                 {engineOn
-                  ? `SILVERSTONE GP // SECTOR 0${activeSector} · STEP ${speedStep}/10 (${targetStepKmh} KM/H) · ${
-                      drsOpen ? 'DRS OPEN' : 'STANDARD AERO'
-                    }`
-                  : `SILVERSTONE GP MATRIX // 3 APEX SECTORS CONNECTED - READY`}
+                  ? `SILVERSTONE 1:10 // LAP 0${lapCount} · ${lapMeters}M / 589M · STEP G${speedStep}/10`
+                  : `SILVERSTONE 1:10 CIRCUIT (589.1 M) // REAL T = D / V · START AT G4`}
               </p>
             </TelemetryReveal>
           </div>
@@ -913,15 +957,37 @@ export function Chapter05TrackTelemetry() {
                         className="size-[18px] shrink-0"
                         src="/assets/icon-boost-chevrons.svg"
                       />
-                      <div className="font-mono">
+                  <div className="font-mono">
                         <p className="text-[11.5px] font-bold leading-[14px] text-[#f4efe6]">
-                          {drsOpen ? 'DRS · OPEN' : 'DRS BOOST'}
+                          {speedStep >= 10
+                            ? 'DRS · MAX'
+                            : drsOpen
+                              ? `DRS · STEP +`
+                              : 'DRS'}
                         </p>
                         <p className="text-[9.5px] leading-[11px] text-[#beb6a8]">
-                          {drsOpen ? 'MAX 346 KM/H' : 'STEP 10 OVERDRIVE'}
+                          {speedStep >= 10
+                            ? '360 KM/H (100 M/S)'
+                            : `TAP BOOST G${speedStep}->G${speedStep + 1}`}
                         </p>
                       </div>
                     </motion.button>
+                  </div>
+
+                  {/* Real-Time Lap Distance Progress Bar (0m -> 589.1m) */}
+                  <div className="flex flex-col gap-1 pt-0.5">
+                    <div className="flex items-center justify-between font-mono text-[9.5px] tabular-nums text-[#beb6a8]">
+                      <span>LAP DISTANCE PROGRESS</span>
+                      <span className="text-[#f4efe6]">{lapMeters}m / 589m</span>
+                    </div>
+                    <div className="h-[4px] w-full overflow-hidden rounded-full bg-[#24161a]">
+                      <div
+                        className="h-full w-full origin-left bg-gradient-to-r from-[#c8102e] via-[#ff474c] to-[#53d68c]"
+                        style={{
+                          transform: `scaleX(${Math.min(1, lapMeters / SILVERSTONE_TEST_TRACK_M)})`,
+                        }}
+                      />
+                    </div>
                   </div>
 
                   {/* Interactive Clickable 10-Step Speed LED Meter */}

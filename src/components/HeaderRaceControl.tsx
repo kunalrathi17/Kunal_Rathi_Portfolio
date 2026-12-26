@@ -68,24 +68,19 @@ export function HeaderRaceControl() {
           data-node-id="4:4"
         >
           <img
-            alt="KR17 Constructor Emblem"
+            alt="KR17 Logo"
             decoding="async"
             loading="eager"
-            className="size-[30px] shrink-0 transition-transform duration-200 group-hover:scale-105"
+            className="h-[30px] w-[30px] shrink-0 rounded-[6px] transition-transform duration-200 group-hover:scale-105"
             src="/kr17-logo.svg"
             data-node-id="4:5"
           />
-          <div className="flex items-center gap-1.5" data-node-id="4:6">
-            <span className="hidden rounded-[4px] bg-[#c8102e] px-[6px] py-[2px] font-mono text-[10.5px] font-bold leading-normal text-[#f4efe6] sm:inline-block">
-              KR17
-            </span>
-            <span
-              className="font-syne text-[14.5px] font-bold leading-normal whitespace-nowrap text-[#f4efe6] transition-colors duration-150 group-hover:text-white sm:text-[15px]"
-              data-node-id="4:7"
-            >
-              Kunal Rathi
-            </span>
-          </div>
+          <span
+            className="font-syne text-[14.5px] font-bold leading-normal whitespace-nowrap text-[#f4efe6] transition-colors duration-150 group-hover:text-white sm:text-[15px]"
+            data-node-id="4:7"
+          >
+            Kunal Rathi
+          </span>
         </a>
 
         {/* Desktop Race Control Navigation */}

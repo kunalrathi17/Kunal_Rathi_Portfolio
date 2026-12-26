@@ -9,44 +9,41 @@ const TRAIL_COUNT = 8;
 
 export function F1AeroRoamer({ active }: F1AeroRoamerProps) {
   const shouldReduce = useReducedMotion();
-  const boundsRef = useRef<HTMLDivElement | null>(null);
   const carRef = useRef<HTMLDivElement | null>(null);
   const trailRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   useEffect(() => {
     if (!active || shouldReduce || typeof window === 'undefined') return;
 
-    const bounds = boundsRef.current;
     const car = carRef.current;
-    if (!bounds || !car) return;
+    if (!car) return;
 
     const pickRandomTarget = (curX: number, curY: number) => {
-      const w = bounds.clientWidth || 1000;
-      const h = bounds.clientHeight || 600;
-      const mx = Math.max(48, w * 0.06);
-      const my = Math.max(54, h * 0.09);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const mx = Math.max(54, vw * 0.06);
+      const my = Math.max(72, vh * 0.09);
 
-      let tx = mx + Math.random() * Math.max(80, w - mx * 2);
-      let ty = my + Math.random() * Math.max(80, h - my * 2);
+      let tx = mx + Math.random() * Math.max(100, vw - mx * 2);
+      let ty = my + Math.random() * Math.max(100, vh - my * 2);
 
-      /* Encourage wide, relaxed exploring across the hero stage */
       for (let attempt = 0; attempt < 4; attempt++) {
-        if (Math.hypot(tx - curX, ty - curY) >= Math.min(w, h) * 0.3) break;
-        tx = mx + Math.random() * Math.max(80, w - mx * 2);
-        ty = my + Math.random() * Math.max(80, h - my * 2);
+        if (Math.hypot(tx - curX, ty - curY) >= Math.min(vw, vh) * 0.28) break;
+        tx = mx + Math.random() * Math.max(100, vw - mx * 2);
+        ty = my + Math.random() * Math.max(100, vh - my * 2);
       }
 
-      const speed = 74 + Math.random() * 92;
-      const dwellDuration = 2.4 + Math.random() * 3.4;
+      const speed = 76 + Math.random() * 94;
+      const dwellDuration = 2.4 + Math.random() * 3.2;
       return { tx, ty, speed, dwellDuration };
     };
 
-    const initW = bounds.clientWidth || 1000;
-    const initH = bounds.clientHeight || 600;
-    let x = initW * (0.58 + Math.random() * 0.25);
-    let y = initH * (0.18 + Math.random() * 0.25);
-    let headingRad = Math.PI * (0.8 + Math.random() * 0.45);
-    let speed = 92;
+    const initVw = window.innerWidth;
+    const initVh = window.innerHeight;
+    let x = initVw * (0.68 + Math.random() * 0.16);
+    let y = initVh * (0.2 + Math.random() * 0.25);
+    let headingRad = Math.PI * (0.78 + Math.random() * 0.45);
+    let speed = 94;
     let legAge = 0;
     let leg = pickRandomTarget(x, y);
 
@@ -65,23 +62,23 @@ export function F1AeroRoamer({ active }: F1AeroRoamerProps) {
       legAge += dt;
       wanderSeed += dt;
 
-      const w = bounds.clientWidth || 1000;
-      const h = bounds.clientHeight || 600;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
 
-      if (Math.hypot(leg.tx - x, leg.ty - y) < 82 || legAge > leg.dwellDuration) {
+      if (Math.hypot(leg.tx - x, leg.ty - y) < 88 || legAge > leg.dwellDuration) {
         leg = pickRandomTarget(x, y);
         legAge = 0;
       }
 
       const casualSway =
-        0.26 * Math.sin(wanderSeed * 1.1) + 0.15 * Math.cos(wanderSeed * 0.63);
+        0.25 * Math.sin(wanderSeed * 1.12) + 0.15 * Math.cos(wanderSeed * 0.65);
       const desiredRad = Math.atan2(leg.ty - y, leg.tx - x) + casualSway;
 
       let diff = desiredRad - headingRad;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
 
-      const maxTurn = (1.6 - (speed / 220) * 0.42) * dt;
+      const maxTurn = (1.62 - (speed / 220) * 0.44) * dt;
       headingRad += Math.max(-maxTurn, Math.min(maxTurn, diff * Math.min(1, dt * 3.1)));
 
       const turnBrake = Math.abs(diff) > 0.7 ? 0.76 : 1;
@@ -91,19 +88,19 @@ export function F1AeroRoamer({ active }: F1AeroRoamerProps) {
       x += Math.cos(headingRad) * speed * dt;
       y += Math.sin(headingRad) * speed * dt;
 
-      const pad = 40;
+      const pad = 42;
       if (x < pad) {
         x = pad;
         leg = pickRandomTarget(x, y);
-      } else if (x > w - pad) {
-        x = w - pad;
+      } else if (x > vw - pad) {
+        x = vw - pad;
         leg = pickRandomTarget(x, y);
       }
-      if (y < pad) {
-        y = pad;
+      if (y < pad + 18) {
+        y = pad + 18;
         leg = pickRandomTarget(x, y);
-      } else if (y > h - pad) {
-        y = h - pad;
+      } else if (y > vh - pad) {
+        y = vh - pad;
         leg = pickRandomTarget(x, y);
       }
 
@@ -156,9 +153,8 @@ export function F1AeroRoamer({ active }: F1AeroRoamerProps) {
 
   return (
     <div
-      ref={boundsRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-[7] overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-[55] overflow-hidden"
     >
       {/* Pure Racing-Crimson & Cream DRS Exhaust Wake Trail */}
       {Array.from({ length: TRAIL_COUNT }, (_, idx) => (

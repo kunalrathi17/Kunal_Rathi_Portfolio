@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
   motion,
   useMotionValue,
@@ -8,7 +8,6 @@ import {
   useTransform,
 } from 'motion/react';
 import { HERO_STATS } from '../data/portfolioData';
-import { F1AeroRoamer } from './F1AeroRoamer';
 import {
   CountUpMetric,
   DRAMATIC_EASE,
@@ -24,21 +23,7 @@ interface HeroPolePositionProps {
 export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { ref: loopRef, inView } = useOffscreenPause<HTMLDivElement>();
-  const [heroStrictInView, setHeroStrictInView] = useState(true);
   const shouldReduce = useReducedMotion();
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setHeroStrictInView(entry.isIntersecting);
-      },
-      { rootMargin: '0px', threshold: 0.15 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -143,9 +128,6 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090bf5] via-[#09090ba6] via-55% to-[#09090b26] max-lg:bg-gradient-to-t max-lg:from-[#09090b] max-lg:via-[#09090bd9] max-lg:to-[#09090b45]"
           data-node-id="4:21"
         />
-
-        {/* Hero-Scoped Casually Roaming F1 Car (stops immediately when leaving Hero) */}
-        <F1AeroRoamer active={introReady && heroStrictInView} />
 
         {/* Hero Foreground Editorial Content */}
         <motion.div
