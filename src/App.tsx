@@ -31,7 +31,7 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       <div className="min-h-screen w-full bg-[#09090b] text-[#f4efe6]">
         <GarageIntroOverlay
           onGarageEnter={handleGarageEnter}

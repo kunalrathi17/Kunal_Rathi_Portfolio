@@ -9,7 +9,6 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from 'motion/react';
@@ -59,7 +58,6 @@ export function RaceScrollProgress() {
 }
 
 export function TelemetryCursor() {
-  const shouldReduce = useReducedMotion();
   const [enabled, setEnabled] = useState(false);
 
   const rawX = useMotionValue(-200);
@@ -75,7 +73,7 @@ export function TelemetryCursor() {
   const auraY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.8 });
 
   useEffect(() => {
-    if (shouldReduce || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
     if (!mq.matches) return;
     setEnabled(true);
@@ -105,7 +103,7 @@ export function TelemetryCursor() {
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseleave', onLeave);
     };
-  }, [shouldReduce, rawX, rawY, ringScale, auraOpacity]);
+  }, [rawX, rawY, ringScale, auraOpacity]);
 
   if (!enabled) return null;
 
@@ -249,7 +247,6 @@ export function CountUpMetric({
 }: CountUpMetricProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
-  const shouldReduce = useReducedMotion();
 
   const formatZero = () => {
     const formatted = decimals > 0 ? (0).toFixed(decimals) : '0';
@@ -261,15 +258,9 @@ export function CountUpMetric({
     return `${padZero && value < 10 ? `0${formatted}` : formatted}${suffix}`;
   };
 
-  const [display, setDisplay] = useState<string>(() =>
-    shouldReduce ? formatFinal() : formatZero()
-  );
+  const [display, setDisplay] = useState<string>(() => formatZero());
 
   useEffect(() => {
-    if (shouldReduce) {
-      setDisplay(formatFinal());
-      return;
-    }
     if (!inView || !ready) {
       setDisplay(formatZero());
       return;
@@ -309,7 +300,7 @@ export function CountUpMetric({
       if (delayTimer) window.clearTimeout(delayTimer);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [inView, ready, shouldReduce, value, padZero, decimals, suffix, durationMs, delayMs]);
+  }, [inView, ready, value, padZero, decimals, suffix, durationMs, delayMs]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>

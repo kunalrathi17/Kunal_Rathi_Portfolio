@@ -298,19 +298,3 @@ section {
 [data-offscreen="true"].loop-anim {
   animation-play-state: paused !important;
 }
-
-/* Respect reduced motion cleanly without hiding feedback */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .animate-telemetry-pulse,
-  .animate-ambient-drift,
-  .animate-sparkle-glint,
-  .animate-dash-flow,
-  .flag-strip-wave,
-  .loop-anim {
-    animation-play-state: paused !important;
-    animation: none !important;
-  }
-}

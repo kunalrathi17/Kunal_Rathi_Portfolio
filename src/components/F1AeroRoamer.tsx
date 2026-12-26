@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'motion/react';
 
 interface F1AeroRoamerProps {
   active: boolean;
@@ -8,12 +7,11 @@ interface F1AeroRoamerProps {
 const TRAIL_COUNT = 8;
 
 export function F1AeroRoamer({ active }: F1AeroRoamerProps) {
-  const shouldReduce = useReducedMotion();
   const carRef = useRef<HTMLDivElement | null>(null);
   const trailRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   useEffect(() => {
-    if (!active || shouldReduce || typeof window === 'undefined') return;
+    if (!active || typeof window === 'undefined') return;
 
     const car = carRef.current;
     if (!car) return;
@@ -147,9 +145,9 @@ export function F1AeroRoamer({ active }: F1AeroRoamerProps) {
       document.removeEventListener('visibilitychange', onVisibility);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [active, shouldReduce]);
+  }, [active]);
 
-  if (!active || shouldReduce) return null;
+  if (!active) return null;
 
   return (
     <div

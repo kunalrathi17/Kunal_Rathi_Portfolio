@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -23,7 +22,6 @@ interface HeroPolePositionProps {
 export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { ref: loopRef, inView } = useOffscreenPause<HTMLDivElement>();
-  const shouldReduce = useReducedMotion();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -40,7 +38,6 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
   const carMouseY = useSpring(mouseY, { stiffness: 120, damping: 22 });
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (shouldReduce) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
@@ -75,15 +72,11 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
         {/* Full-bleed Hero F1 Car with Mouse Parallax + Scroll Depth */}
         <motion.div
           className="pointer-events-none absolute inset-0"
-          style={
-            shouldReduce
-              ? undefined
-              : {
-                  y: carScrollY,
-                  scale: carScrollScale,
-                  x: carMouseX,
-                }
-          }
+          style={{
+            y: carScrollY,
+            scale: carScrollScale,
+            x: carMouseX,
+          }}
           data-node-id="4:20"
         >
           <motion.img
@@ -94,7 +87,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             initial={{ opacity: 0.9, scale: 1.14 }}
             animate={introReady ? { opacity: 1, scale: 1 } : { opacity: 0.9, scale: 1.14 }}
             transition={{ duration: 0.72, ease: DRAMATIC_EASE }}
-            style={shouldReduce ? undefined : { y: carMouseY }}
+            style={{ y: carMouseY }}
             className="size-full object-cover object-[72%_25%] will-change-transform lg:object-center"
             src="/assets/hero-f1-car.webp"
           />
@@ -107,12 +100,12 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
         >
           <motion.div
             className="loop-anim absolute left-[-20%] top-[44%] h-[1px] w-[55%] bg-gradient-to-r from-transparent via-[#ff474c]/55 to-transparent"
-            animate={shouldReduce || !inView ? undefined : { x: ['0%', '220%'] }}
+            animate={!inView ? undefined : { x: ['0%', '220%'] }}
             transition={{ duration: 5.5, repeat: Infinity, ease: 'linear', repeatDelay: 2.2 }}
           />
           <motion.div
             className="loop-anim absolute left-[-25%] top-[68%] h-[1px] w-[40%] bg-gradient-to-r from-transparent via-[#c8102e]/65 to-transparent"
-            animate={shouldReduce || !inView ? undefined : { x: ['0%', '260%'] }}
+            animate={!inView ? undefined : { x: ['0%', '260%'] }}
             transition={{
               duration: 4.4,
               delay: 1.8,
@@ -131,7 +124,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
 
         {/* Hero Foreground Editorial Content */}
         <motion.div
-          style={shouldReduce ? undefined : { y: contentScrollY }}
+          style={{ y: contentScrollY }}
           className="relative z-10 flex flex-col items-start gap-3 px-4 pb-7 pt-6 sm:gap-[20px] sm:px-10 sm:pb-16 sm:pt-16 lg:pl-[112px] lg:pt-[88px]"
           data-node-id="4:22"
         >

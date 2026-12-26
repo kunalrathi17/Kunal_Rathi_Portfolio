@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { DRAMATIC_EASE, TELEMETRY_EASE } from './MotionPrimitives';
 
 type IntroPhase = 'lights' | 'name' | 'monogram' | 'slit' | 'garage' | 'done';
@@ -13,17 +13,11 @@ export function GarageIntroOverlay({
   onGarageEnter,
   onComplete,
 }: GarageIntroOverlayProps) {
-  const shouldReduce = useReducedMotion();
   const [litCount, setLitCount] = useState(0);
   const [lightsOut, setLightsOut] = useState(false);
-  const [phase, setPhase] = useState<IntroPhase>(shouldReduce ? 'done' : 'lights');
+  const [phase, setPhase] = useState<IntroPhase>('lights');
 
   useEffect(() => {
-    if (shouldReduce) {
-      onGarageEnter();
-      onComplete();
-      return;
-    }
 
     /* Pre-decode WebP assets during race lights so reveals and scrolling have 0ms decode hitch */
     const preloadAssets = [
@@ -87,7 +81,7 @@ export function GarageIntroOverlay({
     return () => {
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [shouldReduce, onGarageEnter, onComplete]);
+  }, [onGarageEnter, onComplete]);
 
   const handleSkip = (e: React.MouseEvent) => {
     e.stopPropagation();
