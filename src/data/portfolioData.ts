@@ -373,9 +373,10 @@ export const PROJECTS: ProjectItem[] = [
   {
     pos: '5',
     title: 'E-Summit Website',
+    liveUrl: 'https://esummit.iiitn.in/team',
     summary:
       'Parallelized release pipeline and zero-downtime migration runner cutting 14m builds under 2m.',
-    status: 'Coming Soon',
+    status: 'Live',
     stack: ['React', 'CI/CD', 'Vercel Edge', 'Tailwind CSS'],
     telemetryNote:
       'High-throughput campus flagship event site engineered for smooth scroll transitions and rapid asset delivery.',
