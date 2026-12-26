@@ -14,6 +14,7 @@ import {
   useOffscreenPause,
 } from './MotionPrimitives';
 import { LapCelebration, type LapCelebrationEvent } from './LapCelebration';
+import { raceAudio } from '../utils/raceAudio';
 
 /* Real 10-step speed ladder: linear +10 m/s (+36 km/h) per gear from G4 onward so speed leaps visibly on DRS */
 const STEP_TARGETS_KMH = [54, 86, 118, 144, 180, 216, 252, 288, 324, 360] as const;
@@ -201,19 +202,24 @@ export function Chapter05TrackTelemetry() {
           setSteerState('idle');
           setLiveKmh(0);
           setSpeedStep(4);
+          raceAudio.updateEngineTelemetry(false, 0, 4, false);
         }
       },
       { rootMargin: '0px', threshold: 0.08 }
     );
 
     io.observe(section);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      raceAudio.updateEngineTelemetry(false, 0, 4, false);
+    };
   }, [loopRef]);
 
   /* Realistic Curvature + Speed-Step + Real Wall-Clock Seconds Physics Loop */
   useEffect(() => {
     if (!engineOn && Math.abs(velocityPxRef.current) < 1) {
       setLiveKmh(0);
+      raceAudio.updateEngineTelemetry(false, 0, speedStepRef.current, drsOpenRef.current);
       return;
     }
 
@@ -226,6 +232,7 @@ export function Chapter05TrackTelemetry() {
         velocityPxRef.current = 0;
         simKmhRef.current = 0;
         setLiveKmh(0);
+        raceAudio.updateEngineTelemetry(false, 0, 4, false);
         return;
       }
 
@@ -286,6 +293,12 @@ export function Chapter05TrackTelemetry() {
         hudTicker = 0;
         const kmh = Math.round(Math.abs(simKmhRef.current));
         setLiveKmh(kmh);
+        raceAudio.updateEngineTelemetry(
+          engineOnRef.current || kmh > 3,
+          kmh,
+          speedStepRef.current,
+          drsOpenRef.current
+        );
         if (kmh > peakLapSpeedRef.current) {
           peakLapSpeedRef.current = kmh;
         }
@@ -303,6 +316,7 @@ export function Chapter05TrackTelemetry() {
           completedLapsRef.current = finishedCount;
           const lapFormatted = formatRealSeconds(realLapSecRef.current);
           realLapSecRef.current = 0;
+          raceAudio.playLapCelebration();
           setCelebration({
             id: now,
             lapNumber: finishedCount,
@@ -322,6 +336,7 @@ export function Chapter05TrackTelemetry() {
         velocityPxRef.current = 0;
         simKmhRef.current = 0;
         setLiveKmh(0);
+        raceAudio.updateEngineTelemetry(false, 0, speedStepRef.current, drsOpenRef.current);
       }
     };
 
@@ -339,11 +354,14 @@ export function Chapter05TrackTelemetry() {
         setDrsOpen(false);
         targetDirRef.current = 1;
         setSteerState('forward');
+        raceAudio.unlock().then(() => raceAudio.playEngineIgnition());
       } else {
         targetDirRef.current = 0;
         setDrsOpen(false);
         setSteerState('idle');
         setSpeedStep(4);
+        raceAudio.playTelemetryClick();
+        raceAudio.updateEngineTelemetry(false, 0, 4, false);
       }
       return next;
     });
@@ -352,6 +370,11 @@ export function Chapter05TrackTelemetry() {
   const handleDirectionPointerDown = (dir: 'forward' | 'reverse') => {
     holdStartRef.current = performance.now();
     holdActiveRef.current = true;
+    const wasOff = !engineOnRef.current;
+    raceAudio.unlock().then(() => {
+      if (wasOff) raceAudio.playEngineIgnition();
+      else raceAudio.playGearShift(dir === 'forward' ? 'up' : 'down', speedStepRef.current);
+    });
     setEngineOn((wasOn) => {
       if (!wasOn) {
         speedStepRef.current = 4;
@@ -377,6 +400,7 @@ export function Chapter05TrackTelemetry() {
   };
 
   const selectSpeedStep = useCallback((nextStep: number) => {
+    const prevStep = speedStepRef.current;
     const clamped = Math.max(1, Math.min(10, nextStep));
     speedStepRef.current = clamped;
     setSpeedStep(clamped);
@@ -386,6 +410,9 @@ export function Chapter05TrackTelemetry() {
       targetDirRef.current = 1;
       setSteerState('forward');
     }
+    raceAudio.unlock().then(() => {
+      raceAudio.playGearShift(clamped >= prevStep ? 'up' : 'down', clamped);
+    });
   }, []);
 
   const handleStepSpeed = useCallback(
@@ -402,11 +429,19 @@ export function Chapter05TrackTelemetry() {
       setSpeedStep(4);
       setEngineOn(true);
       setDrsOpen(true);
+      raceAudio.unlock().then(() => {
+        raceAudio.playEngineIgnition();
+        raceAudio.playDrsToggle(true);
+      });
     } else {
       const nextStep = Math.min(10, speedStepRef.current + 1);
       speedStepRef.current = nextStep;
       setSpeedStep(nextStep);
       setDrsOpen(true);
+      raceAudio.unlock().then(() => {
+        raceAudio.playDrsToggle(true);
+        raceAudio.playGearShift('up', nextStep);
+      });
     }
     targetDirRef.current = 1;
     setSteerState('forward');
@@ -422,15 +457,24 @@ export function Chapter05TrackTelemetry() {
 
       if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') {
         e.preventDefault();
+        const wasOff = !engineOnRef.current;
         setEngineOn(true);
         targetDirRef.current = 1;
         setSteerState('forward');
+        raceAudio.unlock().then(() => {
+          if (wasOff) raceAudio.playEngineIgnition();
+        });
       } else if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') {
         e.preventDefault();
+        const wasOff = !engineOnRef.current;
         setEngineOn(true);
         setDrsOpen(false);
         targetDirRef.current = -1;
         setSteerState('reverse');
+        raceAudio.unlock().then(() => {
+          if (wasOff) raceAudio.playEngineIgnition();
+          else raceAudio.playGearShift('down', speedStepRef.current);
+        });
       } else if (e.key === 'd' || e.key === 'D') {
         e.preventDefault();
         handleToggleDrs();

@@ -137,7 +137,7 @@ export function HeaderRaceControl() {
         </nav>
 
         {/* Right F1 Pill + Mobile Toggle */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <a
             href="#play"
             onClick={(e) => {

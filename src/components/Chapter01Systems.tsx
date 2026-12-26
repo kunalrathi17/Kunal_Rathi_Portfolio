@@ -10,6 +10,7 @@ import {
 } from './MotionPrimitives';
 import { WindTunnelCanvas } from './WindTunnelCanvas';
 import { WindFullPageCanvas } from './WindFullPageCanvas';
+import { raceAudio } from '../utils/raceAudio';
 
 export function Chapter01Systems() {
   const [activeSkillId, setActiveSkillId] = useState<string>('frontend');
@@ -41,22 +42,37 @@ export function Chapter01Systems() {
     return () => io.disconnect();
   }, [loopRef]);
 
+  /* Live CFD turbine + airflow audio synced to wind sliders & strict visibility */
+  useEffect(() => {
+    const audioRunning = tunnelActive && systemsStrictVisible;
+    raceAudio.setWindTunnelAudio(audioRunning, windSpeed, wingAngle, drsOpen);
+  }, [tunnelActive, systemsStrictVisible, windSpeed, wingAngle, drsOpen]);
+
+  useEffect(() => {
+    return () => {
+      raceAudio.setWindTunnelAudio(false, 96, 10, true);
+    };
+  }, []);
+
   const toggleTunnel = () => {
-    setTunnelActive((prev) => {
-      const next = !prev;
-      if (next) {
-        setWindSpeed((s) => (s < 96 ? 98.4 : s));
-        setStreamDensity((d) => (d < 95 ? 99 : d));
-      } else {
-        setWindSpeed(96.4);
-        setWingAngle(drsOpen ? 10 : 22);
-        setStreamDensity(97.5);
-      }
-      return next;
-    });
+    const next = !tunnelActive;
+    const nextWindSpeed = next ? (windSpeed < 96 ? 98.4 : windSpeed) : 96.4;
+    const nextWingAngle = next ? wingAngle : drsOpen ? 10 : 22;
+    raceAudio.unlock();
+    raceAudio.setWindTunnelAudio(next && systemsStrictVisible, nextWindSpeed, nextWingAngle, drsOpen);
+    setTunnelActive(next);
+    if (next) {
+      setWindSpeed((s) => (s < 96 ? 98.4 : s));
+      setStreamDensity((d) => (d < 95 ? 99 : d));
+    } else {
+      setWindSpeed(96.4);
+      setWingAngle(drsOpen ? 10 : 22);
+      setStreamDensity(97.5);
+    }
   };
 
   const toggleDrs = () => {
+    raceAudio.unlock();
     setDrsOpen((prev) => {
       const next = !prev;
       setWingAngle(next ? 10 : 24);

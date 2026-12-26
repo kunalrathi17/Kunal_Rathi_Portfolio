@@ -45,12 +45,14 @@ export function GarageIntroOverlay({
 
     const timers: number[] = [];
 
-    /* 0.00s - 1.85s: 5 Red Race Lights Ignition */
-    timers.push(window.setTimeout(() => setLitCount(1), 160));
-    timers.push(window.setTimeout(() => setLitCount(2), 480));
-    timers.push(window.setTimeout(() => setLitCount(3), 800));
-    timers.push(window.setTimeout(() => setLitCount(4), 1120));
-    timers.push(window.setTimeout(() => setLitCount(5), 1440));
+    /* 0.00s - 1.82s: 5 Red Race Lights Ignition (synced to /audio/intro.mp3) */
+    [160, 480, 800, 1120, 1440].forEach((ms, idx) => {
+      timers.push(
+        window.setTimeout(() => {
+          setLitCount(idx + 1);
+        }, ms)
+      );
+    });
 
     /* 1.82s: LIGHTS OUT -> Kinetic Name Reveal */
     timers.push(
@@ -87,7 +89,8 @@ export function GarageIntroOverlay({
     };
   }, [shouldReduce, onGarageEnter, onComplete]);
 
-  const handleSkip = () => {
+  const handleSkip = (e: React.MouseEvent) => {
+    e.stopPropagation();
     setPhase('done');
     onGarageEnter();
     onComplete();
