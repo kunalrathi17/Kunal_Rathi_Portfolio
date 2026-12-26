@@ -1,0 +1,42 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="krBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191922"/>
+      <stop offset="55%" stop-color="#0B0B0F"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="krRed" x1="12" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF474C"/>
+      <stop offset="52%" stop-color="#C8102E"/>
+      <stop offset="100%" stop-color="#7A091B"/>
+    </linearGradient>
+    <linearGradient id="krBlade" x1="6" y1="14" x2="58" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4EFE6"/>
+      <stop offset="100%" stop-color="#BEB6A8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Chamfered F1 Aero Chassis Crest -->
+  <path d="M12 4H52L60 12V48L48 60H12L4 52V16L12 4Z" fill="url(#krBg)" stroke="#2E2D36" stroke-width="1.8"/>
+
+  <!-- Inner Racing Crimson Diagonal Aero Wing Trim -->
+  <path d="M7 18L16 8H54L57 12V15L18 15L9 25V18Z" fill="url(#krRed)"/>
+  <path d="M57 44L47 56H12L8 52V49H44L54 39V44Z" fill="url(#krRed)" opacity="0.9"/>
+
+  <!-- Speed Split Slash -->
+  <path d="M40 16L25 48H20L35 16H40Z" fill="#FF474C" opacity="0.22"/>
+
+  <!-- Sculpted Sharp Vector "KR" (Italic Aero Stencil) -->
+  <!-- K -->
+  <path d="M14 21H19.5L17.5 31L26 21H32.5L22.5 32.5L28.5 43H22.5L17.5 33.5L15.8 43H10.5L14 21Z" fill="url(#krBlade)"/>
+  <!-- R -->
+  <path d="M32 21H42.5C46 21 48 23.2 47.4 26.8C46.9 29.7 45 31.6 42.2 32.2L45.5 43H39.8L37 32.8H35.3L33.6 43H28.3L32 21ZM36.2 28.6H39.8C41.4 28.6 42.2 27.8 42.4 26.7C42.6 25.5 41.9 24.9 40.3 24.9H36.8L36.2 28.6Z" fill="url(#krBlade)"/>
+
+  <!-- Racing "17" Precision Telemetry Number Dock Bottom-Right -->
+  <rect x="33" y="34" width="23" height="15" rx="3" fill="#09090B" stroke="#FF474C" stroke-width="1.2"/>
+  <path d="M38.5 38H41.2V45.5H38.8V40.2L37.2 41V39L38.5 38ZM43.5 38H52V39.8L47.8 45.5H45.2L49.1 40H43.5V38Z" fill="#FF474C"/>
+
+  <!-- Top Telemetry Paddock Accent Dots -->
+  <circle cx="13" cy="11.5" r="1.5" fill="#F4EFE6"/>
+  <circle cx="49" cy="11.5" r="1.5" fill="#53D68C"/>
+</svg>

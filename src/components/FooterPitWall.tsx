@@ -66,10 +66,10 @@ export function FooterPitWall() {
       <div
         ref={loopRef}
         data-offscreen={!inView ? 'true' : 'false'}
-        className="relative mx-auto flex min-h-[380px] max-w-[1440px] flex-col justify-between sm:min-h-[430px] lg:h-[472px]"
+        className="relative mx-auto flex max-w-[1440px] flex-col justify-between sm:min-h-[430px] lg:h-[472px]"
       >
         {/* Top Row: Closing Quote + Pit-Wall Status & Contact Coordinates */}
-        <div className="relative z-10 flex flex-col justify-between gap-7 px-5 pt-12 sm:px-10 md:flex-row md:items-start lg:px-[73px] lg:pt-[68px]">
+        <div className="relative z-10 flex flex-col justify-between gap-5 px-4 pt-9 sm:gap-7 sm:px-10 sm:pt-12 md:flex-row md:items-start lg:px-[73px] lg:pt-[68px]">
           <TelemetryReveal className="max-w-[560px]">
             <p
               className="font-serif text-[22px] italic leading-snug text-[#f4efe6] sm:text-[26px] lg:text-[28px]"
@@ -114,14 +114,14 @@ export function FooterPitWall() {
             </div>
 
             {/* Interactive Quick Paddock Pills + Back to Grid */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap sm:items-center">
               {QUICK_LINKS.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="telemetry-btn rounded-full border border-[#f2ede51c] bg-[#121216] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f4efe6]"
+                  className="telemetry-btn rounded-full border border-[#f2ede51c] bg-[#121216] px-3 py-1.5 text-center font-mono text-[10px] uppercase tracking-wider text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f4efe6] sm:py-1"
                 >
                   {item.label} ↗
                 </a>
@@ -132,7 +132,7 @@ export function FooterPitWall() {
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-                className="telemetry-btn cursor-pointer rounded-full border border-[#c8102e]/60 bg-[#2a1216] px-3.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#f4efe6] hover:bg-[#c8102e]"
+                className="telemetry-btn cursor-pointer rounded-full border border-[#c8102e]/60 bg-[#2a1216] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#f4efe6] hover:bg-[#c8102e] sm:py-1"
               >
                 Back to Grid ↑
               </motion.button>
@@ -158,7 +158,7 @@ export function FooterPitWall() {
 
           {/* Track & F1 Car Artwork */}
           <div
-            className="pointer-events-none relative z-[2] -mt-14 h-[95px] w-full sm:-mt-20 sm:h-[130px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[153px]"
+            className="pointer-events-none relative z-[2] -mt-11 h-[76px] w-full sm:-mt-20 sm:h-[130px] lg:absolute lg:inset-x-0 lg:bottom-0 lg:mt-0 lg:h-[153px]"
             data-node-id="51:76"
           >
             <img

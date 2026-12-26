@@ -48,6 +48,7 @@ html {
   scroll-behavior: smooth;
   background-color: #09090b;
   color: #f4efe6;
+  color-scheme: dark;
   overflow-x: clip;
 }
 
@@ -263,30 +264,17 @@ section {
   contain: layout style;
 }
 
-@keyframes aeroWingFlutterTop {
+@keyframes flagStripWave {
   0%, 100% {
-    transform: rotate(-10deg) scaleY(1);
+    transform: translateY(-2.4px) scaleY(1);
   }
   50% {
-    transform: rotate(14deg) scaleY(0.45);
+    transform: translateY(2.4px) scaleY(0.95);
   }
 }
 
-@keyframes aeroWingFlutterBottom {
-  0%, 100% {
-    transform: rotate(10deg) scaleY(1);
-  }
-  50% {
-    transform: rotate(-14deg) scaleY(0.45);
-  }
-}
-
-.aero-wing-top {
-  animation: aeroWingFlutterTop 190ms ease-in-out infinite;
-}
-
-.aero-wing-bottom {
-  animation: aeroWingFlutterBottom 190ms ease-in-out infinite;
+.flag-strip-wave {
+  animation: flagStripWave 540ms ease-in-out infinite;
 }
 
 /* Pause continuous animations when offscreen */
@@ -304,8 +292,7 @@ section {
   .animate-ambient-drift,
   .animate-sparkle-glint,
   .animate-dash-flow,
-  .aero-wing-top,
-  .aero-wing-bottom,
+  .flag-strip-wave,
   .loop-anim {
     animation-play-state: paused !important;
     animation: none !important;

@@ -42,13 +42,13 @@ function ContactCard({
       onClick={handleCopy}
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{
         duration: 0.45,
         delay: index * 0.055,
         ease: TELEMETRY_EASE,
       }}
-      className={`contact-card telemetry-btn group relative flex min-h-[152px] flex-col justify-between gap-[10px] rounded-[12px] bg-[#faf7f2] px-[18px] py-[16px] ${
+      className={`contact-card telemetry-btn group relative flex min-h-[104px] flex-col justify-between gap-2 rounded-[10px] bg-[#faf7f2] p-3 md:min-h-[152px] md:gap-[10px] md:rounded-[12px] md:px-[18px] md:py-[16px] ${
         channel.isFeatured
           ? 'border-[1.35px] border-[#222838] drop-shadow-[0_6px_8px_rgba(51,40,31,0.13)]'
           : 'border border-[#d9d0c5]'
@@ -59,14 +59,14 @@ function ContactCard({
         alt=""
         aria-hidden="true"
         decoding="async"
-        className="corner-mark-icon pointer-events-none absolute right-[9.3px] top-[10px] size-[14px] opacity-80"
+        className="corner-mark-icon pointer-events-none absolute right-[8px] top-[8px] size-[11px] opacity-80 md:right-[9.3px] md:top-[10px] md:size-[14px]"
         src="/assets/contact-corner-mark.svg"
       />
 
       {/* Channel Identifier */}
-      <div className="flex w-full items-center gap-[12px]">
+      <div className="flex w-full items-center gap-2 pr-3 md:gap-[12px]">
         <div
-          className={`relative size-[32px] shrink-0 overflow-hidden ${
+          className={`relative size-[26px] shrink-0 overflow-hidden md:size-[32px] ${
             channel.isGithubCrop ? 'rounded-[16px]' : 'rounded-[7px]'
           }`}
           style={{ background: channel.iconBg }}
@@ -76,32 +76,32 @@ function ContactCard({
             decoding="async"
             className={
               channel.isGithubCrop
-                ? 'absolute left-[-5.28px] top-[-5.28px] size-[42.56px] max-w-none'
+                ? 'absolute left-[-4.2px] top-[-4.2px] size-[34.5px] max-w-none md:left-[-5.28px] md:top-[-5.28px] md:size-[42.56px]'
                 : 'size-full object-contain'
             }
             src={channel.iconSrc}
           />
         </div>
-        <p className="font-mono text-[11px] font-normal leading-[16px] tracking-[0.12px] text-[#c8102e] sm:text-[12.5px]">
+        <p className="truncate font-mono text-[8.5px] font-normal leading-[12px] tracking-[0.1px] text-[#c8102e] md:text-[12.5px] md:leading-[16px]">
           {channel.category}
         </p>
       </div>
 
       {/* Channel Details */}
-      <div className="flex w-full flex-col gap-[4px]">
-        <p className="font-syne text-[20px] font-bold leading-[26px] tracking-[-0.32px] text-[#111116] sm:text-[22px]">
+      <div className="flex w-full flex-col gap-1 md:gap-[4px]">
+        <p className="font-syne text-[15.5px] font-bold leading-[20px] tracking-[-0.32px] text-[#111116] md:text-[22px] md:leading-[26px]">
           {channel.name}
         </p>
         <div className="h-px w-full bg-[#d9d0c5] transition-colors duration-200 group-hover:bg-[#c8102e]/35" />
-        <div className="flex w-full items-center justify-between gap-[8px] pt-0.5">
-          <p className="truncate font-mono text-[13px] font-normal leading-[20px] text-[#111116] sm:text-[14.25px]">
+        <div className="flex w-full items-center justify-between gap-1.5 pt-0.5 md:gap-[8px]">
+          <p className="truncate font-mono text-[10.5px] font-normal leading-[16px] text-[#111116] md:text-[14.25px] md:leading-[20px]">
             {channel.address}
           </p>
           <img
             alt=""
             aria-hidden="true"
             decoding="async"
-            className="outbound-arrow-icon size-[16px] shrink-0"
+            className="outbound-arrow-icon size-[13px] shrink-0 md:size-[16px]"
             src={channel.arrowSrc}
           />
         </div>
@@ -131,9 +131,9 @@ export function Chapter06TeamRadio() {
       className="relative w-full overflow-hidden bg-[#f4efe6]"
       data-node-id="5:105"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-[26px] px-5 pt-14 pb-10 sm:px-10 lg:px-[112px] lg:pt-[76px] lg:pb-[38px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[26px] sm:px-10 sm:pt-14 sm:pb-10 lg:px-[112px] lg:pt-[76px] lg:pb-[38px]">
         {/* Race Control Introduction */}
-        <div className="flex w-full flex-col gap-[32px] lg:gap-[45px]" data-node-id="55:77">
+        <div className="flex w-full flex-col gap-4 sm:gap-[32px] lg:gap-[45px]" data-node-id="55:77">
           <div className="flex flex-col items-start gap-[8px]" data-node-id="55:78">
             <TelemetryReveal yOffset={10}>
               <p
@@ -244,30 +244,19 @@ export function Chapter06TeamRadio() {
             src="/assets/contact-lower-circuit.svg"
           />
 
-          <div className="relative z-10 flex flex-col gap-[18px]">
-            <div className="grid grid-cols-1 gap-[18px] md:grid-cols-3" data-node-id="55:157">
-              {CONTACT_CHANNELS_ROW_1.map((ch, idx) => (
-                <ContactCard
-                  key={ch.id}
-                  channel={ch}
-                  index={idx}
-                  onCardHover={setRadioHot}
-                  onCopySuccess={handleCopyToast}
-                />
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-[18px] md:grid-cols-3" data-node-id="55:208">
-              {CONTACT_CHANNELS_ROW_2.map((ch, idx) => (
-                <ContactCard
-                  key={ch.id}
-                  channel={ch}
-                  index={idx + 3}
-                  onCardHover={setRadioHot}
-                  onCopySuccess={handleCopyToast}
-                />
-              ))}
-            </div>
+          <div
+            className="relative z-10 grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-[18px]"
+            data-node-id="55:157"
+          >
+            {[...CONTACT_CHANNELS_ROW_1, ...CONTACT_CHANNELS_ROW_2].map((ch, idx) => (
+              <ContactCard
+                key={ch.id}
+                channel={ch}
+                index={idx}
+                onCardHover={setRadioHot}
+                onCopySuccess={handleCopyToast}
+              />
+            ))}
           </div>
         </div>
       </div>

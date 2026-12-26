@@ -157,7 +157,7 @@ export function TelemetryReveal({
     <motion.div
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.56, delay, ease: TELEMETRY_EASE }}
       className={className}
       style={style}
@@ -193,7 +193,7 @@ export function TelemetryText({
       initial="hidden"
       {...(immediate
         ? { animate: 'visible' }
-        : { whileInView: 'visible', viewport: { once: true, amount: 0.25 } })}
+        : { whileInView: 'visible', viewport: { once: true, amount: 'some' } })}
       variants={{
         hidden: {},
         visible: {
@@ -233,6 +233,8 @@ interface CountUpMetricProps {
   suffix?: string;
   className?: string;
   durationMs?: number;
+  delayMs?: number;
+  ready?: boolean;
 }
 
 export function CountUpMetric({
@@ -242,46 +244,72 @@ export function CountUpMetric({
   suffix = '',
   className = '',
   durationMs = 950,
+  delayMs = 0,
+  ready = true,
 }: CountUpMetricProps) {
   const ref = useRef<HTMLSpanElement | null>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const shouldReduce = useReducedMotion();
-  const [display, setDisplay] = useState<string>(() => {
+
+  const formatZero = () => {
+    const formatted = decimals > 0 ? (0).toFixed(decimals) : '0';
+    return `${padZero ? `0${formatted}` : formatted}${suffix}`;
+  };
+
+  const formatFinal = () => {
     const formatted = decimals > 0 ? value.toFixed(decimals) : String(value);
     return `${padZero && value < 10 ? `0${formatted}` : formatted}${suffix}`;
-  });
+  };
+
+  const [display, setDisplay] = useState<string>(() =>
+    shouldReduce ? formatFinal() : formatZero()
+  );
 
   useEffect(() => {
-    if (!inView || shouldReduce) {
-      const formatted = decimals > 0 ? value.toFixed(decimals) : String(value);
-      setDisplay(`${padZero && value < 10 ? `0${formatted}` : formatted}${suffix}`);
+    if (shouldReduce) {
+      setDisplay(formatFinal());
+      return;
+    }
+    if (!inView || !ready) {
+      setDisplay(formatZero());
       return;
     }
 
     let raf = 0;
-    const start = performance.now();
+    let delayTimer = 0;
 
-    const step = (now: number) => {
-      const progress = Math.min((now - start) / durationMs, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const current = value * eased;
-      if (decimals > 0) {
-        setDisplay(`${current.toFixed(decimals)}${suffix}`);
-      } else {
-        const rounded = Math.round(current);
-        setDisplay(`${padZero && rounded < 10 ? `0${rounded}` : rounded}${suffix}`);
-      }
-      if (progress < 1) {
-        raf = requestAnimationFrame(step);
-      } else {
-        const formatted = decimals > 0 ? value.toFixed(decimals) : String(value);
-        setDisplay(`${padZero && value < 10 ? `0${formatted}` : formatted}${suffix}`);
-      }
+    const startCount = () => {
+      const start = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / durationMs, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = value * eased;
+        if (decimals > 0) {
+          setDisplay(`${current.toFixed(decimals)}${suffix}`);
+        } else {
+          const rounded = Math.round(current);
+          setDisplay(`${padZero && rounded < 10 ? `0${rounded}` : rounded}${suffix}`);
+        }
+        if (progress < 1) {
+          raf = requestAnimationFrame(step);
+        } else {
+          setDisplay(formatFinal());
+        }
+      };
+      raf = requestAnimationFrame(step);
     };
 
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, shouldReduce, value, padZero, decimals, suffix, durationMs]);
+    if (delayMs > 0) {
+      delayTimer = window.setTimeout(startCount, delayMs);
+    } else {
+      startCount();
+    }
+
+    return () => {
+      if (delayTimer) window.clearTimeout(delayTimer);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [inView, ready, shouldReduce, value, padZero, decimals, suffix, durationMs, delayMs]);
 
   return (
     <span ref={ref} className={`tabular-nums ${className}`}>

@@ -59,7 +59,7 @@ export function Chapter01Systems() {
       className="relative w-full border-y border-[#f2ede514] bg-[#09090b]"
       data-node-id="4:45"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-[32px] px-5 py-14 sm:px-10 lg:px-[112px] lg:py-[80px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[32px] sm:px-10 sm:py-14 lg:px-[112px] lg:py-[80px]">
         {/* Chapter Heading */}
         <div className="flex w-full flex-col gap-[8px]" data-node-id="28:76">
           <TelemetryReveal yOffset={10}>
@@ -79,69 +79,83 @@ export function Chapter01Systems() {
 
         {/* 3-Column Bento Deck */}
         <div
-          className="grid w-full grid-cols-1 gap-[24px] md:grid-cols-2 lg:grid-cols-[356fr_414fr_396fr]"
+          className="grid w-full grid-cols-1 gap-4 sm:gap-[24px] md:grid-cols-2 lg:grid-cols-[356fr_414fr_396fr]"
           data-node-id="28:79"
         >
-          {/* Card 1: Driver Profile */}
+          {/* Card 1: Driver Profile (Horizontal Pit-Pass header on mobile, tall card on desktop) */}
           <TelemetryReveal delay={0.05} className="h-full">
             <SpotlightSurface
-              className="hover-lift-card flex h-full flex-col justify-between gap-[16px] rounded-[16px] border border-[#653039] bg-[#121216] p-[20px] lg:min-h-[630px]"
+              className="hover-lift-card flex h-full flex-col justify-between gap-3.5 rounded-[14px] border border-[#653039] bg-[#121216] p-4 sm:gap-[16px] sm:rounded-[16px] sm:p-[20px] lg:min-h-[630px]"
               glowColor="rgba(200, 16, 46, 0.14)"
             >
-              <div className="relative z-10 flex flex-col gap-[16px]">
-                {/* Portrait Container */}
-                <div
-                  className="group/portrait relative aspect-[315/305] w-full overflow-hidden rounded-[10px] bg-[#0d0d11]"
-                  data-node-id="28:81"
-                >
-                  <img
-                    alt="Portrait of Kunal Rathi"
-                    decoding="async"
-                    loading="eager"
-                    className="pointer-events-none absolute left-[-36.55%] top-[-61.37%] h-[210%] w-[168.41%] max-w-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portrait:scale-[1.03]"
-                    src="/assets/kunal-portrait.webp"
-                  />
-                  {/* Aerodynamic Tunnel Scan Overlay when active */}
-                  <AnimatePresence>
-                    {tunnelActive && (
-                      <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#c8102e]/12 via-transparent to-[#09090b]/45"
-                      >
-                        {!shouldReduce && (
-                          <motion.div
-                            className="loop-anim absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#ff474c]/85 to-transparent shadow-[0_0_12px_#ff474c]"
-                            animate={inView ? { y: [0, 290, 0] } : undefined}
-                            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
-                          />
-                        )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+              <div className="relative z-10 flex flex-col gap-3.5 sm:gap-[16px]">
+                {/* Mobile Horizontal Header / Desktop Tall Portrait */}
+                <div className="flex flex-row items-center gap-3.5 sm:flex-col sm:items-stretch sm:gap-[16px]">
+                  <div
+                    className="group/portrait relative size-[88px] shrink-0 overflow-hidden rounded-[10px] bg-[#0d0d11] sm:aspect-[315/305] sm:h-auto sm:w-full"
+                    data-node-id="28:81"
+                  >
+                    <img
+                      alt="Portrait of Kunal Rathi"
+                      decoding="async"
+                      loading="eager"
+                      className="pointer-events-none absolute left-[-36.55%] top-[-61.37%] h-[210%] w-[168.41%] max-w-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portrait:scale-[1.03]"
+                      src="/assets/kunal-portrait.webp"
+                    />
+                    <AnimatePresence>
+                      {tunnelActive && (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#c8102e]/12 via-transparent to-[#09090b]/45"
+                        >
+                          {!shouldReduce && (
+                            <motion.div
+                              className="loop-anim absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#ff474c]/85 to-transparent shadow-[0_0_12px_#ff474c]"
+                              animate={inView ? { y: [0, 290, 0] } : undefined}
+                              transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                            />
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
 
-                {/* Driver Identity */}
-                <div className="flex flex-col gap-[4px]" data-node-id="28:85">
-                  <p
-                    className="font-syne text-[25px] font-bold leading-[32px] text-[#f4efe6] sm:text-[27px]"
-                    data-node-id="28:86"
-                  >
-                    KUNAL RATHI
-                  </p>
-                  <p
-                    className="font-sans text-[14px] font-normal leading-[20px] text-[#beb6a8]"
-                    data-node-id="28:87"
-                  >
-                    Computer Science Undergrad | IIIT Nagpur
-                  </p>
+                  {/* Driver Identity */}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1" data-node-id="28:85">
+                    <p
+                      className="font-syne text-[20px] font-bold leading-tight text-[#f4efe6] sm:text-[27px] sm:leading-[32px]"
+                      data-node-id="28:86"
+                    >
+                      KUNAL RATHI
+                    </p>
+                    <p
+                      className="font-sans text-[12px] font-normal leading-snug text-[#beb6a8] sm:text-[14px] sm:leading-[20px]"
+                      data-node-id="28:87"
+                    >
+                      Computer Science Undergrad | IIIT Nagpur
+                    </p>
+                    {/* Inline Tunnel Trigger on Mobile */}
+                    <button
+                      type="button"
+                      onClick={toggleTunnel}
+                      aria-pressed={tunnelActive}
+                      className={`telemetry-btn mt-1.5 inline-flex w-fit cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 font-sans text-[11.5px] font-medium whitespace-nowrap sm:hidden ${
+                        tunnelActive
+                          ? 'bg-[#c8102e] text-[#f4efe6] shadow-[0_0_14px_rgba(200,16,46,0.5)]'
+                          : 'bg-[#f4efe6] text-[#09090b]'
+                      }`}
+                    >
+                      {tunnelActive ? 'Tunnel Live · Stop 💨' : 'Turn on Tunnel 💨'}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="h-px w-full bg-[#343139]" data-node-id="28:88" />
 
                 {/* Biography */}
-                <div className="flex flex-col gap-[8px] text-[14px]" data-node-id="28:89">
+                <div className="flex flex-col gap-1.5 text-[13px] sm:gap-[8px] sm:text-[14px]" data-node-id="28:89">
                   <p
                     className="font-mono font-extrabold leading-normal text-[#c8102e]"
                     data-node-id="28:90"
@@ -149,7 +163,7 @@ export function Chapter01Systems() {
                     {`// DRIVER LOG`}
                   </p>
                   <p
-                    className="font-sans font-normal leading-[20px] text-[#beb6a8]"
+                    className="font-sans font-normal leading-[19px] text-[#beb6a8] sm:leading-[20px]"
                     data-node-id="28:91"
                   >
                     Specializing in full-stack architecture, systems engineering, and AI
@@ -159,8 +173,8 @@ export function Chapter01Systems() {
                 </div>
               </div>
 
-              {/* Tunnel Launcher Button inside Card 1 */}
-              <div className="relative z-10 pt-2">
+              {/* Tunnel Launcher Button on Desktop/Tablet */}
+              <div className="relative z-10 hidden pt-2 sm:block">
                 <motion.button
                   type="button"
                   onClick={toggleTunnel}
@@ -186,7 +200,7 @@ export function Chapter01Systems() {
           {/* Card 2: Technical Specifications */}
           <TelemetryReveal delay={0.12} className="h-full">
             <SpotlightSurface
-              className="hover-lift-card flex h-full flex-col justify-between gap-[10px] rounded-[16px] border border-[#2c2a31] bg-[#121216] p-[20px] lg:min-h-[630px]"
+              className="hover-lift-card flex h-full flex-col justify-between gap-3 rounded-[14px] border border-[#2c2a31] bg-[#121216] p-4 sm:gap-[10px] sm:rounded-[16px] sm:p-[20px] lg:min-h-[630px]"
               glowColor="rgba(200, 16, 46, 0.12)"
             >
               <div className="relative z-10 flex flex-col gap-[8px]" data-node-id="28:94">
@@ -368,7 +382,7 @@ export function Chapter01Systems() {
 
               {/* Interactive Aero Tuning Controls */}
               <div
-                className="relative z-10 flex flex-1 flex-col justify-between gap-[11px] p-[20px]"
+                className="relative z-10 flex flex-1 flex-col justify-between gap-2.5 p-4 sm:gap-[11px] sm:p-[20px]"
                 data-node-id="28:149"
               >
                 <div className="flex flex-col gap-[11px]">

@@ -64,26 +64,28 @@ export function HeaderRaceControl() {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="telemetry-btn group flex shrink-0 items-center gap-[12px]"
+          className="telemetry-btn group flex shrink-0 items-center gap-[10px]"
           data-node-id="4:4"
         >
-          <span
-            className="flex items-start overflow-hidden rounded-[4px] bg-[#c8102e] px-[8px] py-[4px] transition-transform duration-200 group-hover:scale-105"
+          <img
+            alt="KR17 Constructor Emblem"
+            decoding="async"
+            loading="eager"
+            className="size-[30px] shrink-0 transition-transform duration-200 group-hover:scale-105"
+            src="/kr17-logo.svg"
             data-node-id="4:5"
-          >
-            <span
-              className="font-mono text-[12px] font-medium leading-normal text-[#f4efe6]"
-              data-node-id="4:6"
-            >
+          />
+          <div className="flex items-center gap-1.5" data-node-id="4:6">
+            <span className="hidden rounded-[4px] bg-[#c8102e] px-[6px] py-[2px] font-mono text-[10.5px] font-bold leading-normal text-[#f4efe6] sm:inline-block">
               KR17
             </span>
-          </span>
-          <span
-            className="font-syne text-[15px] font-bold leading-normal whitespace-nowrap text-[#f4efe6] transition-colors duration-150 group-hover:text-white"
-            data-node-id="4:7"
-          >
-            Kunal Rathi
-          </span>
+            <span
+              className="font-syne text-[14.5px] font-bold leading-normal whitespace-nowrap text-[#f4efe6] transition-colors duration-150 group-hover:text-white sm:text-[15px]"
+              data-node-id="4:7"
+            >
+              Kunal Rathi
+            </span>
+          </div>
         </a>
 
         {/* Desktop Race Control Navigation */}
@@ -140,7 +142,7 @@ export function HeaderRaceControl() {
         </nav>
 
         {/* Right F1 Pill + Mobile Toggle */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <a
             href="#play"
             onClick={(e) => {
@@ -148,12 +150,12 @@ export function HeaderRaceControl() {
               scrollToSection('play');
             }}
             aria-label="Jump to Track Telemetry"
-            className="telemetry-btn relative flex h-[30px] w-[74px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4efe6] px-[20px] py-[10px] hover:shadow-[0_0_14px_rgba(200,16,46,0.4)]"
+            className="telemetry-btn relative flex h-[26px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f4efe6] px-2 hover:shadow-[0_0_14px_rgba(200,16,46,0.4)] sm:h-[30px] sm:w-[74px] sm:px-[20px] sm:py-[10px]"
             data-node-id="4:17"
           >
             <div className="flex flex-none items-center justify-center" data-node-id="36:194">
               <div className="-scale-y-100 flex-none">
-                <div className="relative h-[30px] w-[164px]">
+                <div className="relative h-[22px] w-[120px] sm:h-[30px] sm:w-[164px]">
                   <img
                     alt="Formula 1 badge"
                     decoding="async"

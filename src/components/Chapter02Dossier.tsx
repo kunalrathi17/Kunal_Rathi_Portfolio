@@ -37,7 +37,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
       className="relative w-full bg-[#09090b]"
       data-node-id="4:78"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-[40px] px-5 py-14 sm:px-10 lg:px-[112px] lg:py-[80px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[40px] sm:px-10 sm:py-14 lg:px-[112px] lg:py-[80px]">
         {/* Section Header */}
         <div className="flex flex-col items-start gap-[8px]" data-node-id="4:79">
           <TelemetryReveal yOffset={10}>
@@ -197,10 +197,10 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                   {/* Separator */}
                   <div className="my-[14px] h-[0.8px] w-full bg-[#2b2a31]" />
 
-                  {/* Credential Cards Grid */}
+                  {/* Credential Cards Grid: crisp horizontal swipe carousel on mobile, 3-col bento above 480px */}
                   <motion.div
                     layout
-                    className="grid grid-cols-1 gap-[10.3px] min-[480px]:grid-cols-3"
+                    className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 min-[480px]:grid min-[480px]:grid-cols-3 min-[480px]:gap-[10.3px] min-[480px]:overflow-visible min-[480px]:pb-0"
                     data-node-id="42:113"
                   >
                     <AnimatePresence mode="popLayout">
@@ -213,7 +213,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                           exit={{ opacity: 0, scale: 0.92, y: -6 }}
                           transition={{ duration: 0.24, ease: TELEMETRY_EASE }}
                           whileHover={shouldReduce ? undefined : { y: -3, scale: 1.018 }}
-                          className="group relative flex min-h-[134px] flex-col items-center overflow-hidden rounded-[12px] border border-[#35353f] px-[5px] pt-[7px] pb-[8px]"
+                          className="group relative flex min-h-[126px] w-[148px] shrink-0 snap-start flex-col items-center overflow-hidden rounded-[12px] border border-[#35353f] px-[5px] pt-[7px] pb-[8px] min-[480px]:min-h-[134px] min-[480px]:w-auto"
                           style={{
                             backgroundImage:
                               'linear-gradient(180deg, rgba(14, 16, 21, 0.4) 0%, rgba(17, 18, 25, 0.12) 100%), linear-gradient(90deg, rgb(26, 26, 32) 0%, rgb(26, 26, 32) 100%)',
@@ -322,7 +322,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
           {/* Right: Engineering Spec Sheet · Super License #17 */}
           <TelemetryReveal delay={0.14} className="w-full">
             <div
-              className="hover-lift-card flex w-full flex-col gap-[14px] rounded-[16px] bg-[#f4efe6] p-[22px] sm:p-[28px]"
+              className="hover-lift-card flex w-full flex-col gap-2.5 rounded-[14px] bg-[#f4efe6] p-4 sm:gap-[14px] sm:rounded-[16px] sm:p-[28px]"
               data-node-id="4:93"
             >
               <p
@@ -343,7 +343,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                   key={row.label}
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{
                     duration: 0.4,
                     delay: 0.08 + idx * 0.045,

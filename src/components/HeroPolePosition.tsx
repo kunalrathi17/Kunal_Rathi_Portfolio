@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionValue,
@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { HERO_STATS } from '../data/portfolioData';
+import { F1AeroRoamer } from './F1AeroRoamer';
 import {
   CountUpMetric,
   DRAMATIC_EASE,
@@ -23,7 +24,21 @@ interface HeroPolePositionProps {
 export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const { ref: loopRef, inView } = useOffscreenPause<HTMLDivElement>();
+  const [heroStrictInView, setHeroStrictInView] = useState(true);
   const shouldReduce = useReducedMotion();
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setHeroStrictInView(entry.isIntersecting);
+      },
+      { rootMargin: '0px', threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -70,7 +85,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
       <div
         ref={loopRef}
         data-offscreen={!inView ? 'true' : 'false'}
-        className="relative mx-auto min-h-[660px] w-full max-w-[1440px] lg:h-[760px]"
+        className="relative mx-auto min-h-[540px] w-full max-w-[1440px] sm:min-h-[640px] lg:h-[760px]"
       >
         {/* Full-bleed Hero F1 Car with Mouse Parallax + Scroll Depth */}
         <motion.div
@@ -95,7 +110,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             animate={introReady ? { opacity: 1, scale: 1 } : { opacity: 0.9, scale: 1.14 }}
             transition={{ duration: 0.72, ease: DRAMATIC_EASE }}
             style={shouldReduce ? undefined : { y: carMouseY }}
-            className="size-full object-cover object-[70%_center] will-change-transform lg:object-center"
+            className="size-full object-cover object-[72%_25%] will-change-transform lg:object-center"
             src="/assets/hero-f1-car.webp"
           />
         </motion.div>
@@ -125,14 +140,17 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
 
         {/* Left Editorial Legibility Scrim */}
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090bf5] via-[#09090ba6] via-55% to-[#09090b26] max-lg:bg-gradient-to-t max-lg:from-[#09090b] max-lg:via-[#09090bcc] max-lg:to-[#09090b55]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#09090bf5] via-[#09090ba6] via-55% to-[#09090b26] max-lg:bg-gradient-to-t max-lg:from-[#09090b] max-lg:via-[#09090bd9] max-lg:to-[#09090b45]"
           data-node-id="4:21"
         />
+
+        {/* Hero-Scoped Casually Roaming F1 Car (stops immediately when leaving Hero) */}
+        <F1AeroRoamer active={introReady && heroStrictInView} />
 
         {/* Hero Foreground Editorial Content */}
         <motion.div
           style={shouldReduce ? undefined : { y: contentScrollY }}
-          className="relative z-10 flex flex-col items-start gap-[20px] px-5 pb-16 pt-12 sm:px-10 sm:pt-16 lg:pl-[112px] lg:pt-[88px]"
+          className="relative z-10 flex flex-col items-start gap-3.5 px-4 pb-8 pt-8 sm:gap-[20px] sm:px-10 sm:pb-16 sm:pt-16 lg:pl-[112px] lg:pt-[88px]"
           data-node-id="4:22"
         >
           {/* Eyebrow */}
@@ -140,11 +158,11 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             initial={{ opacity: 0, x: -16 }}
             animate={introReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }}
             transition={{ duration: 0.5, delay: 0.05, ease: TELEMETRY_EASE }}
-            className="flex items-center gap-2.5"
+            className="flex items-center gap-2"
           >
             <span className="loop-anim animate-telemetry-pulse inline-block h-[6px] w-[6px] rounded-full bg-[#c8102e] shadow-[0_0_8px_#ff474c]" />
             <p
-              className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+              className="font-mono text-[11.5px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
               data-node-id="4:23"
             >
               Software Engineer | Car No. 17
@@ -153,7 +171,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
 
           {/* Main Display Headline */}
           <h1
-            className="font-syne text-[44px] font-bold leading-[1.06] text-[#f4efe6] sm:text-[60px] lg:text-[72px] lg:leading-normal"
+            className="font-syne text-[38px] font-bold leading-[1.04] text-[#f4efe6] sm:text-[60px] lg:text-[72px] lg:leading-normal"
             data-node-id="4:24"
           >
             {['Kunal', 'Rathi'].map((word, idx) => (
@@ -188,7 +206,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
                 : { opacity: 0, y: 10 }
             }
             transition={{ duration: 0.48, delay: 0.14, ease: TELEMETRY_EASE }}
-            className="max-w-[540px] font-serif text-[24px] italic leading-[34px] text-[#f4efe6] sm:text-[30px] sm:leading-[42px]"
+            className="max-w-[540px] font-serif text-[21px] italic leading-[28px] text-[#f4efe6] sm:text-[30px] sm:leading-[42px]"
             data-node-id="4:25"
           >
             <span>Building&ensp;</span>
@@ -203,19 +221,19 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
             transition={{ duration: 0.5, delay: 0.25, ease: TELEMETRY_EASE }}
-            className="max-w-[440px] font-sans text-[14px] font-normal leading-relaxed text-[#beb6a8]"
+            className="max-w-[440px] font-sans text-[13px] font-normal leading-relaxed text-[#beb6a8] sm:text-[14px]"
             data-node-id="4:26"
           >
             CSE undergrad at IIIT Nagpur building thoughtful software, solving hard problems, and
             turning ideas into clean execution.
           </motion.p>
 
-          {/* Action Buttons */}
+          {/* Action Buttons: Clean 2-col row on mobile, compact pills on desktop */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={introReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.45, delay: 0.32, ease: TELEMETRY_EASE }}
-            className="flex flex-wrap items-start gap-[12px]"
+            className="grid w-full grid-cols-2 gap-2.5 pt-1 sm:flex sm:w-auto sm:items-start sm:gap-[12px] sm:pt-0"
             data-node-id="4:27"
           >
             <motion.button
@@ -224,11 +242,11 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-              className="telemetry-btn group flex cursor-pointer items-center justify-center rounded-full bg-[#f4efe6] px-[20px] py-[10px] hover:shadow-[0_6px_22px_rgba(244,239,230,0.22)]"
+              className="telemetry-btn group flex cursor-pointer items-center justify-center rounded-full bg-[#f4efe6] px-4 py-2.5 hover:shadow-[0_6px_22px_rgba(244,239,230,0.22)] sm:px-[20px] sm:py-[10px]"
               data-node-id="4:28"
             >
               <span
-                className="font-sans text-[13px] font-medium leading-normal whitespace-nowrap text-[#09090b]"
+                className="font-sans text-[12.5px] font-medium leading-normal whitespace-nowrap text-[#09090b] sm:text-[13px]"
                 data-node-id="4:29"
               >
                 Explore work{' '}
@@ -244,11 +262,11 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
               whileHover={{ y: -2, scale: 1.02 }}
               whileTap={{ scale: 0.97 }}
               transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-              className="telemetry-btn flex cursor-pointer items-center justify-center rounded-full border border-[#f2ede514] bg-[#121216] px-[20px] py-[10px] hover:border-[#c8102e]/70 hover:shadow-[0_6px_24px_rgba(200,16,46,0.25)]"
+              className="telemetry-btn flex cursor-pointer items-center justify-center rounded-full border border-[#f2ede514] bg-[#121216] px-4 py-2.5 hover:border-[#c8102e]/70 hover:shadow-[0_6px_24px_rgba(200,16,46,0.25)] sm:px-[20px] sm:py-[10px]"
               data-node-id="4:30"
             >
               <span
-                className="font-sans text-[13px] font-medium leading-normal whitespace-nowrap text-[#f4efe6]"
+                className="font-sans text-[12.5px] font-medium leading-normal whitespace-nowrap text-[#f4efe6] sm:text-[13px]"
                 data-node-id="4:31"
               >
                 Race 🎮
@@ -256,9 +274,9 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             </motion.button>
           </motion.div>
 
-          {/* 3 Telemetry StatCards */}
+          {/* 3 Telemetry StatCards: Sleek horizontal 3-col HUD bar on mobile, bento row on desktop */}
           <div
-            className="grid w-full max-w-[584px] grid-cols-1 gap-[12px] pt-[16px] sm:grid-cols-3 sm:gap-[16px] sm:pt-[28px]"
+            className="grid w-full grid-cols-3 gap-2 pt-3 sm:max-w-[584px] sm:gap-[16px] sm:pt-[28px]"
             data-node-id="4:32"
           >
             {HERO_STATS.map((stat, idx) => (
@@ -277,24 +295,26 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
                 }}
               >
                 <SpotlightSurface
-                  className="hover-lift-card flex h-[108px] flex-col items-start gap-[4px] rounded-[12px] border border-[#f2ede526] p-[16px] transition-colors duration-200 hover:border-[#c8102e]/65"
+                  className="hover-lift-card flex h-[86px] flex-col justify-between rounded-[10px] border border-[#f2ede526] p-2.5 transition-colors duration-200 hover:border-[#c8102e]/65 sm:h-[108px] sm:justify-start sm:gap-[4px] sm:rounded-[12px] sm:p-[16px]"
                   style={{
                     backgroundImage:
                       'linear-gradient(43.65deg, rgba(200, 16, 46, 0) 3.97%, rgba(200, 16, 46, 0) 40.48%, rgba(200, 16, 46, 0.24) 83.33%), linear-gradient(90deg, rgb(18, 18, 22) 0%, rgb(18, 18, 22) 100%)',
                   }}
                 >
-                  <p className="relative z-10 font-sans text-[10px] font-semibold uppercase leading-[14px] tracking-[1px] text-[#beb6a8]">
+                  <p className="relative z-10 truncate font-sans text-[8px] font-semibold uppercase leading-[11px] tracking-[0.7px] text-[#beb6a8] sm:text-[10px] sm:leading-[14px] sm:tracking-[1px]">
                     {stat.label}
                   </p>
-                  <p className="relative z-10 font-syne text-[36px] font-bold leading-[38px] tracking-[-0.02em] text-[#f4efe6]">
+                  <p className="relative z-10 font-syne text-[23px] font-bold leading-[25px] tracking-[-0.02em] text-[#f4efe6] sm:text-[36px] sm:leading-[38px]">
                     <CountUpMetric
                       value={stat.numericValue}
                       padZero={stat.padZero}
-                      durationMs={900 + idx * 140}
+                      durationMs={1050 + idx * 140}
+                      delayMs={680 + idx * 90}
+                      ready={introReady}
                     />
                   </p>
                   <p
-                    className={`relative z-10 font-mono text-[11px] leading-[14px] text-[#c8102e] ${
+                    className={`relative z-10 truncate font-mono text-[8.5px] leading-[11px] text-[#c8102e] sm:text-[11px] sm:leading-[14px] ${
                       idx === 2 ? 'font-medium' : 'font-bold'
                     }`}
                   >

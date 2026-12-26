@@ -11,7 +11,6 @@ import { Chapter05TrackTelemetry } from './components/Chapter05TrackTelemetry';
 import { Chapter06TeamRadio } from './components/Chapter06TeamRadio';
 import { FooterPitWall } from './components/FooterPitWall';
 import { F1Cursor } from './components/F1Cursor';
-import { F1AeroRoamer } from './components/F1AeroRoamer';
 import { GarageIntroOverlay } from './components/GarageIntroOverlay';
 import { RaceScrollProgress } from './components/MotionPrimitives';
 import { CvSuperLicenseModal, ProjectInspectModal } from './components/TelemetryModals';
@@ -38,7 +37,6 @@ export default function App() {
         />
         <RaceScrollProgress />
         <F1Cursor />
-        <F1AeroRoamer active={introDone} />
 
         <HeaderRaceControl />
 

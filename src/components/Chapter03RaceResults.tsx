@@ -20,7 +20,7 @@ export function Chapter03RaceResults({
       className="relative w-full bg-[#09090b]"
       data-node-id="5:11"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-[15px] px-5 py-14 sm:px-10 lg:px-[112px] lg:py-[80px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-9 sm:gap-[15px] sm:px-10 sm:py-14 lg:px-[112px] lg:py-[80px]">
         <TelemetryReveal yOffset={10}>
           <p
             className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
@@ -57,7 +57,7 @@ export function Chapter03RaceResults({
                 onClick={() => onInspectProject(project)}
                 initial={{ opacity: 0, x: -18 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{
                   duration: 0.45,
                   delay: idx * 0.06,
@@ -66,7 +66,7 @@ export function Chapter03RaceResults({
                 className="w-full cursor-pointer text-left"
               >
                 <SpotlightSurface
-                  className="group flex min-h-[112px] w-full flex-col justify-between gap-4 border-b border-[#f2ede514] bg-[#121216] px-4 py-5 transition-colors duration-200 last:border-b-0 hover:bg-[#17171d] sm:flex-row sm:items-center sm:px-[24px] sm:py-[20px]"
+                  className="group flex w-full flex-col justify-between gap-2.5 border-b border-[#f2ede514] bg-[#121216] px-3.5 py-3.5 transition-colors duration-200 last:border-b-0 hover:bg-[#17171d] sm:min-h-[112px] sm:flex-row sm:items-center sm:gap-4 sm:px-[24px] sm:py-[20px]"
                   glowColor="rgba(200, 16, 46, 0.13)"
                 >
                   {/* Left Red Timing Line Sweep on Hover */}
@@ -75,32 +75,32 @@ export function Chapter03RaceResults({
                     className="pointer-events-none absolute inset-y-0 left-0 w-[3px] origin-center scale-y-0 bg-[#c8102e] transition-transform duration-200 group-hover:scale-y-100"
                   />
 
-                  <div className="relative z-10 flex items-start gap-[16px] sm:items-center">
+                  <div className="relative z-10 flex items-start gap-3 sm:items-center sm:gap-[16px]">
                     <motion.div
                       whileHover={{ scale: 1.08 }}
                       transition={{ duration: 0.15 }}
-                      className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-[#c8102e] shadow-[0_0_0_rgba(200,16,46,0)] transition-shadow duration-200 group-hover:shadow-[0_0_16px_rgba(200,16,46,0.55)]"
+                      className="flex size-[30px] shrink-0 items-center justify-center rounded-[7px] bg-[#c8102e] shadow-[0_0_0_rgba(200,16,46,0)] transition-shadow duration-200 group-hover:shadow-[0_0_16px_rgba(200,16,46,0.55)] sm:size-[36px] sm:rounded-[8px]"
                     >
-                      <span className="font-mono text-[14px] font-medium leading-normal text-[#f4efe6]">
+                      <span className="font-mono text-[12.5px] font-medium leading-normal text-[#f4efe6] sm:text-[14px]">
                         {project.pos}
                       </span>
                     </motion.div>
 
-                    <div className="flex min-w-0 flex-col gap-[4px]">
-                      <p className="font-syne text-[19px] font-bold leading-normal text-[#f4efe6] transition-colors duration-150 group-hover:text-white sm:text-[22px]">
+                    <div className="flex min-w-0 flex-col gap-0.5 sm:gap-[4px]">
+                      <p className="font-syne text-[17px] font-bold leading-snug text-[#f4efe6] transition-colors duration-150 group-hover:text-white sm:text-[22px] sm:leading-normal">
                         {project.title}
                       </p>
-                      <p className="max-w-[680px] font-sans text-[13.5px] font-normal leading-relaxed text-[#beb6a8] sm:text-[14px]">
+                      <p className="max-w-[680px] font-sans text-[12.5px] font-normal leading-snug text-[#beb6a8] sm:text-[14px] sm:leading-relaxed">
                         {project.summary}
                       </p>
                     </div>
                   </div>
 
-                  <div className="relative z-10 flex shrink-0 flex-row items-center justify-between gap-[12px] pl-[52px] sm:flex-col sm:items-end sm:gap-[4px] sm:pl-0">
-                    <p className="font-mono text-[13px] font-medium text-[#c8102e] sm:text-[14px]">
+                  <div className="relative z-10 flex shrink-0 flex-row items-center justify-between gap-[12px] pl-[42px] sm:flex-col sm:items-end sm:gap-[4px] sm:pl-0">
+                    <p className="font-mono text-[11.5px] font-medium text-[#c8102e] sm:text-[14px]">
                       {project.status}
                     </p>
-                    <p className="font-mono text-[12px] font-normal text-[#beb6a8] transition-colors duration-150 group-hover:text-[#f4efe6]">
+                    <p className="font-mono text-[11.5px] font-normal text-[#beb6a8] transition-colors duration-150 group-hover:text-[#f4efe6] sm:text-[12px]">
                       Inspect{' '}
                       <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
                         -&gt;
