@@ -334,18 +334,19 @@ export const PROJECTS: ProjectItem[] = [
     telemetryNote:
       'Semantic similarity clustering groups duplicate student issues into actionable administrative tickets with live resolution tracking.',
     liveUrl: 'https://campus-voice-phi.vercel.app',
-    repoUrl: 'https://github.com/kunalrathi17',
+    repoUrl: 'https://github.com/kunalrathi17/Campus-Voice',
   },
   {
     pos: '2',
     title: 'PulseGrid',
+    liveUrl: 'https://pulsegrid-umber.vercel.app/',
     summary:
       'AI-powered civic issue-intelligence platform with closed-loop citizen verification and clustering.',
     status: 'Production',
     stack: ['React', 'AI Clustering', 'Supabase', 'Geospatial Telemetry'],
     telemetryNote:
       'Geo-indexed citizen reports routed through duplicate-detection pipelines and verified on closure.',
-    repoUrl: 'https://github.com/kunalrathi17',
+    repoUrl: 'https://github.com/kunalrathi17/pulsegrid',
   },
   {
     pos: '3',
@@ -356,7 +357,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['TypeScript', 'Local Storage Index', 'Keyboard-First UI'],
     telemetryNote:
       'Sub-millisecond fuzzy search over tagged engineering bookmarks with offline persistence.',
-    repoUrl: 'https://github.com/kunalrathi17',
+    repoUrl: 'https://github.com/kunalrathi17/LinkVault',
   },
   {
     pos: '4',
@@ -366,18 +367,18 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['React 19', 'Motion', 'Tailwind CSS v4', 'SVG Telemetry'],
     telemetryNote:
       'Interactive race-control dossier featuring live wind-tunnel streamlines and a spline-driven track telemetry simulator.',
-    repoUrl: 'https://github.com/kunalrathi17',
+    liveUrl: 'https://kunalrathiportfolio-g2er.vercel.app/',
+    repoUrl: 'https://github.com/kunalrathi17/Kunal_Rathi_Portfolio',
   },
   {
     pos: '5',
     title: 'E-Summit Website',
     summary:
       'Parallelized release pipeline and zero-downtime migration runner cutting 14m builds under 2m.',
-    status: 'Work',
+    status: 'Coming Soon',
     stack: ['React', 'CI/CD', 'Vercel Edge', 'Tailwind CSS'],
     telemetryNote:
       'High-throughput campus flagship event site engineered for smooth scroll transitions and rapid asset delivery.',
-    repoUrl: 'https://github.com/kunalrathi17',
   },
 ];
 

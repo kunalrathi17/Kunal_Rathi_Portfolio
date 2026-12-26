@@ -9,7 +9,6 @@ import {
   useOffscreenPause,
 } from './MotionPrimitives';
 import {
-  CampusVoicePreview,
   ESummitPreview,
   F1PaddockPreview,
   LinkVaultPreview,
@@ -36,17 +35,22 @@ interface SimulatorSlideConfig {
   previewNaturalWidth: number;
   previewNaturalHeight: number;
   wellBg: string;
+  previewImage?: string;
+  previewAlt?: string;
+  comingSoon?: boolean;
 }
 
 const SLIDES: SimulatorSlideConfig[] = [
   {
     id: 'campusvoice',
+    previewImage: '/assets/simulator/campusvoice-preview.png',
+    previewAlt: 'CampusVoice sign-in page with Google sign-in and Android app download',
     num: '01',
     headingTitle: 'CAMPUSVOICE — AI GRIEVANCE PLATFORM',
     shortName: 'CAMPUSVOICE',
     activeSubtitle: 'CAR NO. 01 // GEMINI EMBEDDINGS + PGVECTOR AI',
-    restingCta: 'ACTIVE DEMO',
-    activeCta: 'ACTIVE DEMO',
+    restingCta: 'VIEW PROJECT',
+    activeCta: 'VIEW PROJECT',
     repoSlug: 'CAMPUSVOICE',
     latencyMs: 28,
     statusLabel: 'NOMINAL',
@@ -56,6 +60,8 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'pulsegrid',
+    previewImage: '/assets/simulator/pulsegrid-preview.png',
+    previewAlt: 'PulseGrid team issue queue dashboard',
     num: '02',
     headingTitle: 'PULSEGRID — ISSUE TRACKING PLATFORM',
     shortName: 'PULSEGRID',
@@ -71,6 +77,8 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'linkvault',
+    previewImage: '/assets/simulator/linkvault-preview.png',
+    previewAlt: 'LinkVault personal knowledge and link repository dashboard',
     num: '03',
     headingTitle: 'LINKVAULT — PERSONAL RESOURCE VAULT',
     shortName: 'LINKVAULT',
@@ -86,6 +94,8 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'f1-paddock',
+    previewImage: '/assets/simulator/f1-paddock-preview.png',
+    previewAlt: 'Kunal Rathi F1 Paddock portfolio homepage',
     num: '04',
     headingTitle: 'F1 PADDOCK — PORTFOLIO',
     shortName: 'F1 PADDOCK',
@@ -103,15 +113,16 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'e-summit',
+    comingSoon: true,
     num: '05',
     headingTitle: 'E-SUMMIT WEBSITE',
     shortName: 'E-SUMMIT',
     activeSubtitle: 'CAR NO. 05 // PARALLEL PIPELINE ENGINE',
     description:
       'Parallelized release pipeline and zero-downtime migration runner cutting 14m builds under 2m.',
-    tag: 'WORK',
-    restingCta: 'VIEW PROJECT',
-    activeCta: 'LAUNCH SIMULATION',
+    tag: 'COMING SOON',
+    restingCta: 'COMING SOON',
+    activeCta: 'COMING SOON',
     repoSlug: 'E-SUMMIT',
     latencyMs: 22,
     statusLabel: 'NOMINAL',
@@ -122,14 +133,12 @@ const SLIDES: SimulatorSlideConfig[] = [
 ];
 
 const SLIDE_COUNT = SLIDES.length;
-const DWELL_MS = 1300;
-const SLIDE_GLIDE_DURATION = 0.5;
+const DWELL_MS = 1000;
+const SLIDE_GLIDE_DURATION = 0.45;
 const RAIL_STOPS = [0.16, 0.338, 0.56, 0.78, 1];
 
 function renderSlidePreview(slideId: string, isActive: boolean) {
   switch (slideId) {
-    case 'campusvoice':
-      return <CampusVoicePreview isActive={isActive} />;
     case 'pulsegrid':
       return <PulseGridPreview isActive={isActive} />;
     case 'linkvault':
@@ -156,10 +165,21 @@ export function Chapter03ProjectSimulator({
   const [shiftNonce, setShiftNonce] = useState<number>(0);
   const [autoPlay, setAutoPlay] = useState<boolean>(true);
   const [cardHovered, setCardHovered] = useState<boolean>(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const suppressClickUntil = useRef(0);
   const [stageWidth, setStageWidth] = useState<number>(1440);
 
   /* Track previous signed delta per slide so offscreen wrap repositioning is instant */
   const prevDeltaMapRef = useRef<Record<number, number>>({});
+
+  useEffect(() => {
+    const update = () => setPageVisible(!document.hidden);
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -202,21 +222,24 @@ export function Chapter03ProjectSimulator({
     stepTo(activeIndex - 1, -1);
   }, [activeIndex, stepTo]);
 
-  /* Auto-advance strictly every 1.3s when section is visible and card isn't hovered */
+  /* Give every project a full reading interval after navigation or interaction. */
   useEffect(() => {
-    if (!autoPlay || !inView || cardHovered || shouldReduce) return;
+    if (!autoPlay || !inView || cardHovered || focusWithin || dragging || !pageVisible || shouldReduce) return;
     const id = window.setInterval(() => {
       setDirection(1);
       setShiftNonce((n) => n + 1);
       setActiveIndex((prev) => (prev + 1) % SLIDE_COUNT);
     }, DWELL_MS);
     return () => window.clearInterval(id);
-  }, [autoPlay, inView, cardHovered, shouldReduce]);
+  }, [autoPlay, inView, cardHovered, focusWithin, dragging, pageVisible, shouldReduce, activeIndex]);
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (info.offset.x < -40 || info.velocity.x < -260) {
+    setDragging(false);
+    suppressClickUntil.current = performance.now() + 350;
+    const projected = info.offset.x + info.velocity.x * 0.16;
+    if (projected < -55) {
       handleNext();
-    } else if (info.offset.x > 40 || info.velocity.x > 260) {
+    } else if (projected > 55) {
       handlePrev();
     }
   };
@@ -236,14 +259,13 @@ export function Chapter03ProjectSimulator({
 
   /* Refined, compact card proportions so slides look crisp and never bulky */
   const activeCardW = isDesktop
-    ? 456
+    ? 520
     : isTablet
       ? Math.min(430, stageWidth - 88)
       : Math.min(352, stageWidth - 32);
-  const sideCardW = isDesktop ? 388 : Math.round(activeCardW * 0.88);
   const spreadPx = isDesktop
     ? stageWidth >= 1280
-      ? 458
+      ? 540
       : Math.round(stageWidth * 0.41)
     : isTablet
       ? Math.round(stageWidth * 0.68)
@@ -259,6 +281,18 @@ export function Chapter03ProjectSimulator({
       data-offscreen={!inView ? 'true' : 'false'}
       tabIndex={0}
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => setCardHovered(true)}
+      onMouseLeave={() => setCardHovered(false)}
+      onFocusCapture={() => setFocusWithin(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocusWithin(false);
+      }}
+      onClickCapture={(e) => {
+        if (performance.now() < suppressClickUntil.current) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
       aria-label="Project Simulator Live Preview Carousel"
       className="relative w-full overflow-x-clip border-t border-[#f2ede514] bg-[#09090b] outline-none"
       data-node-id="69:113"
@@ -321,8 +355,7 @@ export function Chapter03ProjectSimulator({
         {/* 3D Paddock Carousel Stage (overflow-y-visible + generous headroom prevents any border/shadow clip) */}
         <div
           ref={stageRef}
-          className="relative mt-4 h-[358px] w-full overflow-x-clip overflow-y-visible sm:mt-5 sm:h-[382px] lg:mt-[22px] lg:h-[396px]"
-          style={{ perspective: '1600px' }}
+          className="relative mt-4 h-[358px] w-full overflow-x-clip overflow-y-visible sm:mt-5 sm:h-[382px] lg:mt-[22px] lg:h-[430px]"
           data-node-id="70:127"
         >
           {/* Ambient Paddock Stage Under-Glow & Horizon Line behind Cards */}
@@ -386,9 +419,12 @@ export function Chapter03ProjectSimulator({
           <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.08}
+            dragElastic={0.35}
+            dragMomentum={false}
+            dragTransition={{ bounceStiffness: 360, bounceDamping: 36 }}
+            onDragStart={() => setDragging(true)}
             onDragEnd={handleDragEnd}
-            style={{ touchAction: 'pan-y', transformStyle: 'preserve-3d' }}
+            style={{ touchAction: 'pan-y' }}
             className="relative z-20 size-full cursor-grab select-none active:cursor-grabbing"
           >
             {SLIDES.map((slide, idx) => {
@@ -401,43 +437,22 @@ export function Chapter03ProjectSimulator({
               prevDeltaMapRef.current[idx] = delta;
 
               const isActive = delta === 0;
-              const cardW = isActive ? activeCardW : sideCardW;
+              const cardW = activeCardW;
               const x = delta * spreadPx - cardW / 2;
               const y = isActive ? 14 : Math.abs(delta) === 1 ? 32 : 46;
-              const rotateY = shouldReduce
-                ? 0
-                : isDesktop
-                  ? delta * -13
-                  : isTablet
-                    ? delta * -10
-                    : delta * -6;
-              const scale = isActive
-                ? 1
-                : Math.abs(delta) === 1
-                  ? isDesktop
-                    ? 0.91
-                    : 0.86
-                  : 0.76;
-              /* Subtle positive depth separation cleanly contained inside stage headroom */
-              const zPx = shouldReduce
-                ? 2
-                : Math.max(2, (isDesktop ? 26 : 16) - Math.abs(delta) * (isDesktop ? 18 : 10));
+              // Preserve native raster sharpness: translate cards without scaling or perspective.
               const opacity = isActive
                 ? 1
                 : Math.abs(delta) === 1
                   ? isDesktop
-                    ? 0.66
+                    ? 0.88
                     : isTablet
                       ? 0.36
                       : 0
                   : 0;
               const zIndex = isActive ? 30 : Math.abs(delta) === 1 ? 20 : 5;
 
-              const previewWellH = isDesktop
-                ? isActive
-                  ? 198
-                  : 180
-                : 178;
+              const previewWellH = isDesktop ? 250 : 178;
               const availableWellW = cardW - 18;
               const rawScale = Math.min(
                 availableWellW / slide.previewNaturalWidth,
@@ -455,29 +470,24 @@ export function Chapter03ProjectSimulator({
                   animate={{
                     x,
                     y,
-                    z: zPx,
-                    scale,
-                    rotateY,
                     opacity,
                   }}
                   transition={
                     isTeleportWrap || shouldReduce
                       ? { duration: 0 }
                       : {
-                          duration: SLIDE_GLIDE_DURATION,
-                          ease: TELEMETRY_EASE,
+                          type: 'spring',
+                          stiffness: 240,
+                          damping: 32,
+                          mass: 0.85,
+                          opacity: { duration: 0.22 },
                         }
                   }
-                  onMouseEnter={() => {
-                    if (isActive) setCardHovered(true);
-                  }}
-                  onMouseLeave={() => {
-                    if (isActive) setCardHovered(false);
-                  }}
+                  aria-hidden={!isActive}
                   onClick={() => {
                     if (!isActive) stepTo(idx);
                   }}
-                  className={`absolute left-1/2 top-0 origin-center will-change-transform ${
+                  className={`absolute left-1/2 top-0 origin-center ${
                     isActive ? '' : 'cursor-pointer'
                   }`}
                   style={{
@@ -557,6 +567,44 @@ export function Chapter03ProjectSimulator({
                       }`}
                       style={{ height: previewWellH }}
                     >
+                      {slide.comingSoon ? (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#17131a] via-[#211017] to-[#121216] px-5 text-center">
+                          <span className="font-mono text-[10px] tracking-[0.24em] text-[#ff5068]">
+                            PROJECT STATUS
+                          </span>
+                          <span className="font-syne text-[25px] font-bold text-[#f8f8fa]">
+                            COMING SOON
+                          </span>
+                          <span className="font-mono text-[10px] text-[#a7a8b3]">
+                            THE NEXT CHAPTER IS ON ITS WAY
+                          </span>
+                        </div>
+                      ) : slide.previewImage ? (
+                        <a
+                          href={
+                            isActive
+                              ? matchingProject.liveUrl ?? matchingProject.repoUrl
+                              : undefined
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          tabIndex={isActive ? 0 : -1}
+                          aria-label={`Open ${matchingProject.title} project link`}
+                          onClick={(e) => {
+                            if (isActive) e.stopPropagation();
+                          }}
+                          className="flex h-full w-full items-center justify-center bg-[#f7f8f5]"
+                        >
+                          <img
+                            src={slide.previewImage}
+                            alt={slide.previewAlt ?? `${matchingProject.title} preview`}
+                            loading="eager"
+                            decoding="async"
+                            draggable={false}
+                            className="h-full w-full object-contain"
+                          />
+                        </a>
+                      ) : (
                       <div
                         className="shrink-0 origin-top pt-[12px]"
                         style={{
@@ -567,46 +615,36 @@ export function Chapter03ProjectSimulator({
                       >
                         {renderSlidePreview(slide.id, isActive)}
                       </div>
+                      )}
                     </div>
 
                     <div className="h-px w-full bg-[#2a2a31]" />
 
                     {/* Card Details Footer */}
                     <div className="relative z-10 flex w-full flex-col items-start gap-[7px] px-3.5 pb-3 pt-2.5 sm:px-[18px] sm:pb-[13px] sm:pt-[11px]">
-                      {isActive && (
                         <p className="w-full truncate font-mono text-[10px] font-normal leading-[14px] text-[#f8f8fa] sm:text-[11px]">
                           {slide.activeSubtitle}
                         </p>
-                      )}
-
-                      {!isActive && slide.description && (
-                        <p className="line-clamp-1 font-sans text-[10.5px] leading-[13.5px] text-[#a7a8b3]">
-                          {slide.description}
-                        </p>
-                      )}
-
-                      {slide.tag && !isActive && (
-                        <span className="rounded-[4px] bg-[#1a1a20] px-[6px] py-[2.5px] font-mono text-[9px] leading-[11px] text-[#a7a8b3]">
-                          {slide.tag}
-                        </span>
-                      )}
 
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
+                          disabled={slide.comingSoon}
+                          tabIndex={isActive ? 0 : -1}
                           onClick={(e) => {
                             e.stopPropagation();
+                            if (slide.comingSoon) return;
                             if (!isActive) {
                               stepTo(idx);
                             } else {
                               onInspectProject(matchingProject);
                             }
                           }}
-                          className={`telemetry-btn inline-flex cursor-pointer items-center gap-[7px] rounded-[7px] border px-[10px] py-[6px] font-mono text-[10.5px] leading-[13px] text-[#f8f8fa] ${
+                          className={`telemetry-btn inline-flex items-center gap-[7px] rounded-[7px] border px-[10px] py-[6px] font-mono text-[10.5px] leading-[13px] text-[#f8f8fa] ${
                             isActive
                               ? 'border-[#ec2946] bg-[#c8102e] shadow-[0px_3px_14px_0px_#ce183755] hover:bg-[#dc1436]'
                               : 'border-[#c8102e] bg-[#211014] shadow-[0px_1px_10px_0px_#ce183740]'
-                          }`}
+                          } ${slide.comingSoon ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
                         >
                           <span>{isActive ? slide.activeCta : slide.restingCta}</span>
                           {isActive && (
@@ -620,6 +658,11 @@ export function Chapter03ProjectSimulator({
                           )}
                         </button>
 
+                        {isActive && !slide.comingSoon && matchingProject.repoUrl && (
+                          <a href={matchingProject.repoUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} aria-label={`View ${matchingProject.title} GitHub repository`} className="telemetry-btn inline-flex items-center rounded-[7px] border border-[#2a2a31] bg-[#1a1a20] px-[9px] py-[6px] font-mono text-[10px] leading-[13px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f8f8fa]">
+                            GITHUB ↗
+                          </a>
+                        )}
                         {isActive && matchingProject.liveUrl && (
                           <a
                             href={matchingProject.liveUrl}
@@ -726,7 +769,11 @@ export function Chapter03ProjectSimulator({
 
             {/* Bottom Live Telemetry Readout (clean responsive wrapping on small screens) */}
             <p className="font-mono text-[9.5px] leading-[13px] text-[#a7a8b3] sm:text-[10px] lg:pl-[121px]">
-              {`LATENCY: ${activeSlide.latencyMs}ms  //  REPO: KUNALRATHI17/${activeSlide.repoSlug}  //  STATUS: ${activeSlide.statusLabel}`}
+              {PROJECTS[activeIndex]?.repoUrl ? (
+                <a href={PROJECTS[activeIndex].repoUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[#f4efe6]">
+                  REPO: {PROJECTS[activeIndex].repoUrl?.replace('https://github.com/', '')} ↗
+                </a>
+              ) : 'COMING SOON'}
             </p>
           </div>
 

@@ -51,10 +51,12 @@ export function Chapter03RaceResults({
             data-node-id="5:14"
           >
             {PROJECTS.map((project, idx) => (
-              <motion.button
+              <motion.div
                 key={project.pos}
-                type="button"
-                onClick={() => onInspectProject(project)}
+                onClick={(event) => {
+                  if ((event.target as Element).closest('a, button')) return;
+                  onInspectProject(project);
+                }}
                 initial={{ opacity: 0, x: -18 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 'some' }}
@@ -100,15 +102,23 @@ export function Chapter03RaceResults({
                     <p className="font-mono text-[11.5px] font-medium text-[#c8102e] sm:text-[14px]">
                       {project.status}
                     </p>
-                    <p className="font-mono text-[11.5px] font-normal text-[#beb6a8] transition-colors duration-150 group-hover:text-[#f4efe6] sm:text-[12px]">
+                    <button type="button" onClick={() => onInspectProject(project)} aria-label={`Inspect ${project.title}`} className="cursor-pointer font-mono text-[11.5px] font-normal text-[#beb6a8] transition-colors duration-150 hover:text-[#f4efe6] sm:text-[12px]">
                       Inspect{' '}
                       <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
                         -&gt;
                       </span>
-                    </p>
+                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      {project.liveUrl && (
+                        <a href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} live website`} className="telemetry-btn rounded border border-[#77363b] px-2.5 py-1.5 font-mono text-[11px] text-[#f4efe6] hover:border-[#ff474c]">Live ↗</a>
+                      )}
+                      {project.repoUrl && (
+                        <a href={project.repoUrl} target="_blank" rel="noreferrer" aria-label={`View ${project.title} GitHub repository`} className="telemetry-btn rounded border border-[#77363b] px-2.5 py-1.5 font-mono text-[11px] text-[#f4efe6] hover:border-[#ff474c]">GitHub ↗</a>
+                      )}
+                    </div>
                   </div>
                 </SpotlightSurface>
-              </motion.button>
+              </motion.div>
             ))}
           </div>
         </TelemetryReveal>

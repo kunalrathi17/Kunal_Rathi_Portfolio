@@ -191,7 +191,9 @@ export function CvSuperLicenseModal({ open, onClose }: CvModalProps) {
                       row.isRed ? 'text-[#c8102e]' : 'text-[#09090b]'
                     }`}
                   >
-                    {row.value}
+                    {row.href ? (
+                      <a href={row.href} target="_blank" rel="noreferrer" className="underline underline-offset-4">{row.value} ↗</a>
+                    ) : row.value}
                   </span>
                 </div>
               ))}
