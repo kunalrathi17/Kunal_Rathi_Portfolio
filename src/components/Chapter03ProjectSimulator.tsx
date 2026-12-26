@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  type PanInfo,
-} from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
 import { PROJECTS, type ProjectItem } from '../data/portfolioData';
 import {
+  SpotlightSurface,
   TELEMETRY_EASE,
   TelemetryReveal,
   TelemetryText,
@@ -50,7 +44,7 @@ const SLIDES: SimulatorSlideConfig[] = [
     num: '01',
     headingTitle: 'CAMPUSVOICE — AI GRIEVANCE PLATFORM',
     shortName: 'CAMPUSVOICE',
-    activeSubtitle: 'CAR NO. 01 // GEMINI EMBEDDINGS + PGVECTOR GRIEVANCE AI',
+    activeSubtitle: 'CAR NO. 01 // GEMINI EMBEDDINGS + PGVECTOR AI',
     restingCta: 'ACTIVE DEMO',
     activeCta: 'ACTIVE DEMO',
     repoSlug: 'CAMPUSVOICE',
@@ -80,7 +74,7 @@ const SLIDES: SimulatorSlideConfig[] = [
     num: '03',
     headingTitle: 'LINKVAULT — PERSONAL RESOURCE VAULT',
     shortName: 'LINKVAULT',
-    activeSubtitle: 'CAR NO. 03 // ZERO-DEPENDENCY LOCAL RESOURCE INDEX',
+    activeSubtitle: 'CAR NO. 03 // ZERO-LATENCY RESOURCE VAULT',
     restingCta: 'VIEW PROJECT',
     activeCta: 'LAUNCH SIMULATION',
     repoSlug: 'LINKVAULT',
@@ -112,7 +106,7 @@ const SLIDES: SimulatorSlideConfig[] = [
     num: '05',
     headingTitle: 'E-SUMMIT WEBSITE',
     shortName: 'E-SUMMIT',
-    activeSubtitle: 'CAR NO. 05 // PARALLEL PIPELINE & MIGRATION ENGINE',
+    activeSubtitle: 'CAR NO. 05 // PARALLEL PIPELINE ENGINE',
     description:
       'Parallelized release pipeline and zero-downtime migration runner cutting 14m builds under 2m.',
     tag: 'WORK',
@@ -127,7 +121,9 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
 ];
 
-const AUTO_PLAY_MS = 4800;
+const SLIDE_COUNT = SLIDES.length;
+const DWELL_MS = 1300;
+const SLIDE_GLIDE_DURATION = 0.5;
 const RAIL_STOPS = [0.16, 0.338, 0.56, 0.78, 1];
 
 function renderSlidePreview(slideId: string, isActive: boolean) {
@@ -154,22 +150,16 @@ export function Chapter03ProjectSimulator({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const shouldReduce = useReducedMotion();
 
-  /* Start centered on 02 // PULSEGRID (matches Figma layout frame 1:1 on load) */
+  /* Start centered on 02 // PULSEGRID matching Figma node 69:113 */
   const [activeIndex, setActiveIndex] = useState<number>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [shiftNonce, setShiftNonce] = useState<number>(0);
   const [autoPlay, setAutoPlay] = useState<boolean>(true);
-  const [stageHovered, setStageHovered] = useState<boolean>(false);
+  const [cardHovered, setCardHovered] = useState<boolean>(false);
   const [stageWidth, setStageWidth] = useState<number>(1440);
 
-  /* Track previous circular delta per slide to suppress wrap-around flying across center */
+  /* Track previous signed delta per slide so offscreen wrap repositioning is instant */
   const prevDeltaMapRef = useRef<Record<number, number>>({});
-
-  /* Subtle 3D tilt on active spotlight card */
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const activeTiltY = useSpring(pointerX, { stiffness: 260, damping: 24 });
-  const activeTiltX = useSpring(pointerY, { stiffness: 260, damping: 24 });
 
   useEffect(() => {
     const el = stageRef.current;
@@ -186,15 +176,14 @@ export function Chapter03ProjectSimulator({
 
   const stepTo = useCallback(
     (nextIdx: number, explicitDir?: 1 | -1) => {
-      const total = SLIDES.length;
-      const wrapped = ((nextIdx % total) + total) % total;
+      const wrapped = ((nextIdx % SLIDE_COUNT) + SLIDE_COUNT) % SLIDE_COUNT;
       if (wrapped === activeIndex) return;
 
       let dir: 1 | -1 = explicitDir ?? 1;
       if (!explicitDir) {
         let diff = wrapped - activeIndex;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
+        if (diff > SLIDE_COUNT / 2) diff -= SLIDE_COUNT;
+        if (diff < -SLIDE_COUNT / 2) diff += SLIDE_COUNT;
         dir = diff >= 0 ? 1 : -1;
       }
 
@@ -213,29 +202,26 @@ export function Chapter03ProjectSimulator({
     stepTo(activeIndex - 1, -1);
   }, [activeIndex, stepTo]);
 
-  /* Auto-Play only runs when section is in view and not hovered */
+  /* Auto-advance strictly every 1.3s when section is visible and card isn't hovered */
   useEffect(() => {
-    if (!autoPlay || !inView || stageHovered || shouldReduce) return;
+    if (!autoPlay || !inView || cardHovered || shouldReduce) return;
     const id = window.setInterval(() => {
       setDirection(1);
       setShiftNonce((n) => n + 1);
-      setActiveIndex((prev) => (prev + 1) % SLIDES.length);
-    }, AUTO_PLAY_MS);
+      setActiveIndex((prev) => (prev + 1) % SLIDE_COUNT);
+    }, DWELL_MS);
     return () => window.clearInterval(id);
-  }, [autoPlay, inView, stageHovered, shouldReduce]);
+  }, [autoPlay, inView, cardHovered, shouldReduce]);
 
-  const handleStageDragEnd = (
-    _: MouseEvent | TouchEvent | PointerEvent,
-    info: PanInfo
-  ) => {
-    if (info.offset.x < -42 || info.velocity.x < -300) {
+  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x < -40 || info.velocity.x < -260) {
       handleNext();
-    } else if (info.offset.x > 42 || info.velocity.x > 300) {
+    } else if (info.offset.x > 40 || info.velocity.x > 260) {
       handlePrev();
     }
   };
 
-  const handleSectionKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       handleNext();
@@ -245,38 +231,26 @@ export function Chapter03ProjectSimulator({
     }
   };
 
-  const handleActiveCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (shouldReduce || stageWidth < 768) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    pointerX.set(nx * 5);
-    pointerY.set(ny * -3.5);
-  };
-
-  const handleActiveCardLeave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
-
-  const isDesktopCoverflow = stageWidth >= 1024;
+  const isDesktop = stageWidth >= 1024;
   const isTablet = stageWidth >= 640 && stageWidth < 1024;
-  const activeCardW = isDesktopCoverflow
-    ? 536
+
+  /* Refined, compact card proportions so slides look crisp and never bulky */
+  const activeCardW = isDesktop
+    ? 456
     : isTablet
-      ? Math.min(520, stageWidth - 72)
-      : Math.min(420, stageWidth - 32);
-  const sideCardW = isDesktopCoverflow ? 444 : Math.round(activeCardW * 0.88);
-  const spread = isDesktopCoverflow
+      ? Math.min(430, stageWidth - 88)
+      : Math.min(352, stageWidth - 32);
+  const sideCardW = isDesktop ? 388 : Math.round(activeCardW * 0.88);
+  const spreadPx = isDesktop
     ? stageWidth >= 1280
-      ? 520
-      : Math.round(stageWidth * 0.43)
+      ? 458
+      : Math.round(stageWidth * 0.41)
     : isTablet
-      ? Math.round(stageWidth * 0.74)
-      : Math.round(stageWidth * 0.98);
+      ? Math.round(stageWidth * 0.68)
+      : Math.round(stageWidth * 0.96);
 
   const activeSlide = SLIDES[activeIndex];
-  const progressFraction = RAIL_STOPS[activeIndex] ?? (activeIndex + 1) / SLIDES.length;
+  const progressFraction = RAIL_STOPS[activeIndex] ?? (activeIndex + 1) / SLIDE_COUNT;
 
   return (
     <section
@@ -284,9 +258,9 @@ export function Chapter03ProjectSimulator({
       ref={sectionRef}
       data-offscreen={!inView ? 'true' : 'false'}
       tabIndex={0}
-      onKeyDown={handleSectionKeyDown}
+      onKeyDown={handleKeyDown}
       aria-label="Project Simulator Live Preview Carousel"
-      className="relative w-full overflow-hidden border-t border-[#f2ede514] bg-[#09090b] outline-none"
+      className="relative w-full overflow-x-clip border-t border-[#f2ede514] bg-[#09090b] outline-none"
       data-node-id="69:113"
     >
       {/* Ambient Upper-Right & Lower-Left Crimson Glows */}
@@ -295,28 +269,28 @@ export function Chapter03ProjectSimulator({
         className="pointer-events-none absolute inset-0 mx-auto max-w-[1440px] overflow-hidden"
       >
         <div
-          className="absolute -top-[187px] right-[-43px] h-[530px] w-[560px] rounded-full opacity-95"
+          className="absolute -top-[187px] right-[-43px] h-[500px] w-[520px] rounded-full opacity-90"
           data-node-id="70:102"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(128,18,34,0.24) 0%, rgba(128,18,34,0.1008) 45%, rgba(128,18,34,0) 72%)',
+              'radial-gradient(ellipse at center, rgba(128,18,34,0.22) 0%, rgba(128,18,34,0.09) 45%, rgba(128,18,34,0) 72%)',
           }}
         />
         <div
-          className="absolute left-[-215px] top-[586px] h-[475px] w-[575px] rounded-full opacity-95"
+          className="absolute left-[-215px] top-[460px] h-[440px] w-[540px] rounded-full opacity-90"
           data-node-id="70:103"
           style={{
             background:
-              'radial-gradient(ellipse at center, rgba(121,18,33,0.27) 0%, rgba(121,18,33,0.1134) 45%, rgba(121,18,33,0) 72%)',
+              'radial-gradient(ellipse at center, rgba(121,18,33,0.24) 0%, rgba(121,18,33,0.10) 45%, rgba(121,18,33,0) 72%)',
           }}
         />
       </div>
 
-      {/* Section Container */}
-      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col pt-9 pb-10 sm:pt-14 sm:pb-16 lg:pt-[88px] lg:pb-[74px]">
+      {/* Main Container */}
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col pt-9 pb-10 sm:pt-12 sm:pb-14 lg:pt-[54px] lg:pb-[54px]">
         {/* Header Block */}
         <div
-          className="flex flex-col gap-2 px-4 sm:gap-[12px] sm:px-10 lg:px-[82px]"
+          className="flex flex-col gap-2 px-4 sm:gap-[10px] sm:px-10 lg:px-[82px]"
           data-node-id="70:104"
         >
           <TelemetryReveal yOffset={10}>
@@ -330,12 +304,12 @@ export function Chapter03ProjectSimulator({
 
           <TelemetryText
             text="PROJECT PREVIEWS // LIVE SIMULATION"
-            className="font-syne text-[26px] font-bold leading-[1.12] text-[#f4efe6] sm:text-[38px] lg:text-[44px] lg:leading-normal"
+            className="font-syne text-[26px] font-bold leading-[1.12] text-[#f4efe6] sm:text-[36px] lg:text-[42px] lg:leading-tight"
           />
 
           <TelemetryReveal delay={0.12} yOffset={8}>
             <p
-              className="font-roboto-mono text-[12.5px] font-normal leading-[19px] text-[#a6b1c0] sm:text-[14.6px] sm:leading-[21px]"
+              className="font-roboto-mono text-[12.5px] font-normal leading-[19px] text-[#a6b1c0] sm:text-[14px] sm:leading-[20px]"
               data-node-id="70:108"
             >
               Interactive slider showcasing full-stack deployment, AI systems, and interface
@@ -344,187 +318,227 @@ export function Chapter03ProjectSimulator({
           </TelemetryReveal>
         </div>
 
-        {/* 3D Paddock Carousel Viewport */}
+        {/* 3D Paddock Carousel Stage (overflow-y-visible + generous headroom prevents any border/shadow clip) */}
         <div
           ref={stageRef}
-          onMouseEnter={() => setStageHovered(true)}
-          onMouseLeave={() => setStageHovered(false)}
-          className="relative mt-5 h-[416px] w-full overflow-hidden sm:mt-7 sm:h-[468px] lg:mt-[30px] lg:h-[502px]"
+          className="relative mt-4 h-[358px] w-full overflow-x-clip overflow-y-visible sm:mt-5 sm:h-[382px] lg:mt-[22px] lg:h-[396px]"
           style={{ perspective: '1600px' }}
           data-node-id="70:127"
         >
-          {/* High-Speed Directional Slipstream Streaks on Slide Shift */}
+          {/* Ambient Paddock Stage Under-Glow & Horizon Line behind Cards */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
+          >
+            <div className="h-[1px] w-full max-w-[1160px] bg-gradient-to-r from-transparent via-[#c8102e]/30 to-transparent" />
+            <motion.div
+              key={`glow-${activeIndex}`}
+              initial={{ opacity: 0.35, scale: 0.88 }}
+              animate={{ opacity: 0.72, scale: 1 }}
+              transition={{ duration: 0.55, ease: TELEMETRY_EASE }}
+              className="absolute h-[260px] w-[420px] rounded-full sm:w-[540px]"
+              style={{
+                background:
+                  'radial-gradient(ellipse at center, rgba(200,16,46,0.16) 0%, rgba(200,16,46,0.05) 45%, transparent 72%)',
+              }}
+            />
+          </div>
+
+          {/* Crisp Transition-Only Pit-Lane Slipstream Streaks */}
           <AnimatePresence mode="popLayout">
             {shiftNonce > 0 && !shouldReduce && (
               <motion.div
                 key={shiftNonce}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+                className="pointer-events-none absolute inset-x-0 top-[46%] z-[5] h-[30px] overflow-hidden"
                 initial={{ opacity: 0.9 }}
                 animate={{ opacity: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.56, ease: TELEMETRY_EASE }}
               >
-                {[24, 48, 72].map((topPct, i) => (
-                  <motion.div
-                    key={topPct}
-                    className="absolute left-0 h-[1.5px] w-[42%] rounded-full bg-gradient-to-r from-transparent via-[#ff474c]/85 to-transparent"
-                    style={{ top: `${topPct}%` }}
-                    initial={{
-                      x: direction > 0 ? '180%' : '-80%',
-                      scaleX: 0.7,
-                    }}
-                    animate={{
-                      x: direction > 0 ? '-110%' : '210%',
-                      scaleX: 1.45,
-                    }}
-                    transition={{
-                      duration: 0.44 + i * 0.06,
-                      delay: i * 0.035,
-                      ease: TELEMETRY_EASE,
-                    }}
-                  />
-                ))}
+                <motion.div
+                  className="h-[1.5px] w-[38%] rounded-full bg-gradient-to-r from-transparent via-[#ff474c]/85 to-transparent"
+                  initial={{
+                    x: direction > 0 ? '210%' : '-90%',
+                    scaleX: 0.75,
+                  }}
+                  animate={{
+                    x: direction > 0 ? '-110%' : '230%',
+                    scaleX: 1.35,
+                  }}
+                  transition={{ duration: 0.48, ease: TELEMETRY_EASE }}
+                />
+                <motion.div
+                  className="mt-4 h-[1px] w-[26%] rounded-full bg-gradient-to-r from-transparent via-[#f4efe6]/45 to-transparent"
+                  initial={{
+                    x: direction > 0 ? '240%' : '-120%',
+                  }}
+                  animate={{
+                    x: direction > 0 ? '-120%' : '250%',
+                  }}
+                  transition={{ duration: 0.44, delay: 0.04, ease: TELEMETRY_EASE }}
+                />
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Draggable / Swipeable Coverflow Deck */}
+          {/* Draggable / Swipeable 3D Cylindrical Coverflow Cards */}
           <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.14}
-            onDragEnd={handleStageDragEnd}
+            dragElastic={0.08}
+            onDragEnd={handleDragEnd}
             style={{ touchAction: 'pan-y', transformStyle: 'preserve-3d' }}
-            className="relative size-full cursor-grab select-none active:cursor-grabbing"
+            className="relative z-20 size-full cursor-grab select-none active:cursor-grabbing"
           >
             {SLIDES.map((slide, idx) => {
-              const total = SLIDES.length;
               let delta = idx - activeIndex;
-              if (delta > total / 2) delta -= total;
-              if (delta < -total / 2) delta += total;
+              if (delta > 2) delta -= SLIDE_COUNT;
+              if (delta < -2) delta += SLIDE_COUNT;
 
               const prevDelta = prevDeltaMapRef.current[idx] ?? delta;
               const isTeleportWrap = Math.abs(delta - prevDelta) > 2;
               prevDeltaMapRef.current[idx] = delta;
 
               const isActive = delta === 0;
-              const cardWidth = isActive ? activeCardW : sideCardW;
-              const centerOffsetPx = delta * spread;
-              const cardLeftFromCenter = centerOffsetPx - cardWidth / 2;
-
-              const rotateY = isDesktopCoverflow
-                ? delta * -15
-                : isTablet
-                  ? delta * -12
-                  : delta * -8;
+              const cardW = isActive ? activeCardW : sideCardW;
+              const x = delta * spreadPx - cardW / 2;
+              const y = isActive ? 14 : Math.abs(delta) === 1 ? 32 : 46;
+              const rotateY = shouldReduce
+                ? 0
+                : isDesktop
+                  ? delta * -13
+                  : isTablet
+                    ? delta * -10
+                    : delta * -6;
               const scale = isActive
                 ? 1
                 : Math.abs(delta) === 1
-                  ? isDesktopCoverflow
-                    ? 0.94
-                    : 0.88
-                  : 0.78;
-              const yOffset = isActive ? 12 : Math.abs(delta) === 1 ? 43 : 66;
+                  ? isDesktop
+                    ? 0.91
+                    : 0.86
+                  : 0.76;
+              /* Subtle positive depth separation cleanly contained inside stage headroom */
+              const zPx = shouldReduce
+                ? 2
+                : Math.max(2, (isDesktop ? 26 : 16) - Math.abs(delta) * (isDesktop ? 18 : 10));
               const opacity = isActive
                 ? 1
                 : Math.abs(delta) === 1
-                  ? isDesktopCoverflow
-                    ? 0.92
+                  ? isDesktop
+                    ? 0.66
                     : isTablet
-                      ? 0.45
+                      ? 0.36
                       : 0
                   : 0;
               const zIndex = isActive ? 30 : Math.abs(delta) === 1 ? 20 : 5;
 
-              const previewWellH = isActive
-                ? isDesktopCoverflow
-                  ? 244
-                  : 222
-                : isDesktopCoverflow
-                  ? 214
-                  : 204;
-              const availableWellW = cardWidth - 16;
-              const rawPreviewScale = Math.min(
+              const previewWellH = isDesktop
+                ? isActive
+                  ? 198
+                  : 180
+                : 178;
+              const availableWellW = cardW - 18;
+              const rawScale = Math.min(
                 availableWellW / slide.previewNaturalWidth,
-                (previewWellH - 18) / slide.previewNaturalHeight
+                (previewWellH - 16) / slide.previewNaturalHeight
               );
-              const previewScale = isDesktopCoverflow && isActive
-                ? 1
-                : Math.min(1, Math.max(0.68, rawPreviewScale));
+              const previewScale = Math.min(1, Math.max(0.62, rawScale));
 
               const matchingProject = PROJECTS[idx] ?? PROJECTS[0];
 
               return (
                 <motion.div
                   key={slide.id}
+                  data-sim-card="true"
                   initial={false}
                   animate={{
-                    x: cardLeftFromCenter,
-                    y: yOffset,
+                    x,
+                    y,
+                    z: zPx,
                     scale,
-                    rotateY: shouldReduce ? 0 : rotateY,
+                    rotateY,
                     opacity,
                   }}
                   transition={
                     isTeleportWrap || shouldReduce
                       ? { duration: 0 }
                       : {
-                          x: { type: 'spring', stiffness: 280, damping: 29, mass: 0.85 },
-                          y: { type: 'spring', stiffness: 280, damping: 29 },
-                          scale: { type: 'spring', stiffness: 300, damping: 28 },
-                          rotateY: { type: 'spring', stiffness: 260, damping: 26 },
-                          opacity: { duration: 0.28, ease: TELEMETRY_EASE },
+                          duration: SLIDE_GLIDE_DURATION,
+                          ease: TELEMETRY_EASE,
                         }
                   }
-                  onClick={() => {
-                    if (!isActive) {
-                      stepTo(idx);
-                    }
+                  onMouseEnter={() => {
+                    if (isActive) setCardHovered(true);
                   }}
-                  onMouseMove={isActive ? handleActiveCardMove : undefined}
-                  onMouseLeave={isActive ? handleActiveCardLeave : undefined}
-                  className={`absolute left-1/2 top-0 origin-center overflow-hidden rounded-[16px] border bg-[#121216] will-change-transform ${
-                    isActive
-                      ? 'border-[#c8102e] shadow-[0px_8px_24px_0px_rgba(214,17,47,0.31)]'
-                      : 'cursor-pointer border-[#2a2a31] hover:border-[#c8102e]/55'
+                  onMouseLeave={() => {
+                    if (isActive) setCardHovered(false);
+                  }}
+                  onClick={() => {
+                    if (!isActive) stepTo(idx);
+                  }}
+                  className={`absolute left-1/2 top-0 origin-center will-change-transform ${
+                    isActive ? '' : 'cursor-pointer'
                   }`}
                   style={{
-                    width: cardWidth,
+                    width: cardW,
                     zIndex,
-                    transformStyle: 'preserve-3d',
                     pointerEvents: Math.abs(delta) <= 1 ? 'auto' : 'none',
                   }}
                   data-node-id={isActive ? '70:146' : undefined}
                 >
-                  <motion.div
-                    style={
-                      isActive && !shouldReduce && isDesktopCoverflow
-                        ? { rotateY: activeTiltY, rotateX: activeTiltX }
-                        : undefined
-                    }
-                    className="flex w-full flex-col"
+                  <SpotlightSurface
+                    glowColor={isActive ? 'rgba(200, 16, 46, 0.14)' : 'rgba(200, 16, 46, 0.05)'}
+                    className={`group flex w-full flex-col overflow-hidden rounded-[15px] border bg-[#121216] transition-[border-color,box-shadow] duration-300 ${
+                      isActive
+                        ? 'border-[#c8102e] shadow-[0px_8px_24px_0px_rgba(214,17,47,0.28)]'
+                        : 'border-[#2a2a31] hover:border-[#c8102e]/55'
+                    }`}
                   >
+                    {/* Crisp Top Crimson Arrival Accent Line on Spotlight Lock */}
+                    {isActive && !shouldReduce && (
+                      <motion.span
+                        key={`rim-${slide.id}-${shiftNonce}`}
+                        aria-hidden="true"
+                        initial={{ scaleX: 0, opacity: 0.9 }}
+                        animate={{ scaleX: 1, opacity: 0.45 }}
+                        transition={{ duration: 0.55, ease: TELEMETRY_EASE }}
+                        className="pointer-events-none absolute inset-x-8 top-0 z-30 h-[1.5px] origin-center bg-gradient-to-r from-transparent via-[#ff5068] to-transparent"
+                      />
+                    )}
+
+                    {/* Diagonal Carbon-Glass Sheen Sweep on Arrival */}
+                    {isActive && !shouldReduce && (
+                      <motion.div
+                        key={`sheen-${slide.id}-${shiftNonce}`}
+                        aria-hidden="true"
+                        initial={{ x: '-140%', opacity: 0.85 }}
+                        animate={{ x: '260%', opacity: 0 }}
+                        transition={{ duration: 0.68, ease: TELEMETRY_EASE }}
+                        className="pointer-events-none absolute inset-y-0 left-0 z-30 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#ff5068]/15 to-transparent"
+                      />
+                    )}
+
                     {/* Card Header */}
                     <div
-                      className={`flex w-full items-center gap-2.5 overflow-hidden px-4 sm:gap-[12px] sm:px-[20px] ${
-                        isActive
-                          ? 'bg-[#27151a] py-3 sm:py-[16px]'
-                          : 'bg-[#121216] py-3 sm:py-[14px]'
+                      className={`relative z-10 flex w-full items-center gap-2 overflow-hidden px-3.5 transition-colors duration-200 sm:gap-[10px] sm:px-[18px] ${
+                        isActive ? 'bg-[#27151a] py-2.5 sm:py-[12px]' : 'bg-[#121216] py-2.5 sm:py-[11px]'
                       }`}
                     >
                       <span
-                        className="font-bold leading-[28px] text-[#ff5068] sm:text-[25px] sm:leading-[31px]"
+                        className="font-bold leading-[24px] text-[#ff5068] sm:text-[22px] sm:leading-[26px]"
                         style={{
                           fontFamily: 'var(--font-roboto-condensed)',
-                          fontSize: '23px',
+                          fontSize: '20px',
                         }}
                       >
                         {slide.num}
                       </span>
                       <p
-                        className={`truncate font-bold leading-[22px] text-[#f8f8fa] ${
-                          isActive ? 'text-[16px] sm:text-[19px] sm:leading-[24px]' : 'text-[14.5px] sm:text-[17px]'
+                        className={`truncate font-bold leading-[20px] text-[#f8f8fa] ${
+                          isActive
+                            ? 'text-[14.5px] sm:text-[17px] sm:leading-[22px]'
+                            : 'text-[13.5px] sm:text-[15.5px]'
                         }`}
                         style={{ fontFamily: 'var(--font-roboto-condensed)' }}
                       >
@@ -534,25 +548,17 @@ export function Chapter03ProjectSimulator({
 
                     <div className="h-px w-full bg-[#2a2a31]" />
 
-                    {/* Live Scaled Interactive Browser Preview Well */}
+                    {/* Compact Scaled Browser Preview Well */}
                     <div
-                      className={`relative flex w-full items-start justify-center overflow-hidden ${
+                      className={`relative z-10 flex w-full items-start justify-center overflow-hidden ${
                         isActive
                           ? 'bg-gradient-to-b from-[#241017] to-[#141217]'
                           : slide.wellBg
                       }`}
                       style={{ height: previewWellH }}
                     >
-                      {/* Active Spotlight Ambient Top Rim Sheen */}
-                      {isActive && (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-10 top-0 z-10 h-px bg-gradient-to-r from-transparent via-[#ff5068]/70 to-transparent"
-                        />
-                      )}
-
                       <div
-                        className="shrink-0 origin-top pt-[16px] transition-transform duration-300"
+                        className="shrink-0 origin-top pt-[12px]"
                         style={{
                           transform: `scale(${previewScale})`,
                           width: slide.previewNaturalWidth,
@@ -566,21 +572,21 @@ export function Chapter03ProjectSimulator({
                     <div className="h-px w-full bg-[#2a2a31]" />
 
                     {/* Card Details Footer */}
-                    <div className="flex w-full flex-col items-start gap-[8px] px-4 pb-4 pt-3 sm:px-[20px] sm:pb-[16px] sm:pt-[13px]">
+                    <div className="relative z-10 flex w-full flex-col items-start gap-[7px] px-3.5 pb-3 pt-2.5 sm:px-[18px] sm:pb-[13px] sm:pt-[11px]">
                       {isActive && (
-                        <p className="line-clamp-1 font-mono text-[11px] font-normal leading-[15px] text-[#f8f8fa] sm:text-[12px]">
+                        <p className="w-full truncate font-mono text-[10px] font-normal leading-[14px] text-[#f8f8fa] sm:text-[11px]">
                           {slide.activeSubtitle}
                         </p>
                       )}
 
                       {!isActive && slide.description && (
-                        <p className="line-clamp-1 font-sans text-[11px] leading-[14px] text-[#a7a8b3]">
+                        <p className="line-clamp-1 font-sans text-[10.5px] leading-[13.5px] text-[#a7a8b3]">
                           {slide.description}
                         </p>
                       )}
 
                       {slide.tag && !isActive && (
-                        <span className="rounded-[4px] bg-[#1a1a20] px-[6px] py-[3px] font-mono text-[9.5px] leading-[12px] text-[#a7a8b3]">
+                        <span className="rounded-[4px] bg-[#1a1a20] px-[6px] py-[2.5px] font-mono text-[9px] leading-[11px] text-[#a7a8b3]">
                           {slide.tag}
                         </span>
                       )}
@@ -596,10 +602,10 @@ export function Chapter03ProjectSimulator({
                               onInspectProject(matchingProject);
                             }
                           }}
-                          className={`telemetry-btn inline-flex cursor-pointer items-center gap-[8px] rounded-[7px] border px-[11px] py-[7px] font-mono text-[11px] leading-[14px] text-[#f8f8fa] ${
+                          className={`telemetry-btn inline-flex cursor-pointer items-center gap-[7px] rounded-[7px] border px-[10px] py-[6px] font-mono text-[10.5px] leading-[13px] text-[#f8f8fa] ${
                             isActive
-                              ? 'border-[#ec2946] bg-[#c8102e] shadow-[0px_3px_15px_0px_#ce183757] hover:bg-[#dc1436]'
-                              : 'border-[#c8102e] bg-[#211014] shadow-[0px_1px_12px_0px_#ce183742]'
+                              ? 'border-[#ec2946] bg-[#c8102e] shadow-[0px_3px_14px_0px_#ce183755] hover:bg-[#dc1436]'
+                              : 'border-[#c8102e] bg-[#211014] shadow-[0px_1px_10px_0px_#ce183740]'
                           }`}
                         >
                           <span>{isActive ? slide.activeCta : slide.restingCta}</span>
@@ -608,7 +614,7 @@ export function Chapter03ProjectSimulator({
                               alt=""
                               decoding="async"
                               loading="eager"
-                              className="size-[16px]"
+                              className="size-[14px]"
                               src="/assets/simulator/launch-arrow.svg"
                             />
                           )}
@@ -620,14 +626,14 @@ export function Chapter03ProjectSimulator({
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="telemetry-btn inline-flex items-center rounded-[7px] border border-[#2a2a31] bg-[#1a1a20] px-[10px] py-[7px] font-mono text-[10.5px] leading-[14px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f8f8fa]"
+                            className="telemetry-btn inline-flex items-center rounded-[7px] border border-[#2a2a31] bg-[#1a1a20] px-[9px] py-[6px] font-mono text-[10px] leading-[13px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f8f8fa]"
                           >
                             LIVE BUILD ↗
                           </a>
                         )}
                       </div>
                     </div>
-                  </motion.div>
+                  </SpotlightSurface>
                 </motion.div>
               );
             })}
@@ -635,15 +641,15 @@ export function Chapter03ProjectSimulator({
         </div>
 
         {/* Bottom Telemetry Scrubber & Controls */}
-        <div className="mt-5 flex flex-col items-center gap-6 px-4 sm:mt-7 sm:px-10 lg:relative lg:mt-[20px] lg:min-h-[146px] lg:px-[82px]">
+        <div className="mt-3 flex flex-col items-center gap-4 px-4 sm:mt-4 sm:px-10 lg:mt-[12px] lg:gap-[14px] lg:px-[82px]">
           {/* Centered Telemetry Timeline Scrubber (Figma 70:216) */}
           <div
-            className="flex w-full max-w-[660px] flex-col gap-[10px]"
+            className="flex w-full max-w-[660px] flex-col gap-[8px]"
             data-node-id="70:216"
           >
             {/* Current Project & Interactive Sector Numbers */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-0 sm:pl-[121px] sm:pr-[4px]">
-              <div className="flex items-center gap-[8px] font-mono text-[12px] leading-[15px]">
+            <div className="flex flex-wrap items-center justify-between gap-2 lg:pl-[121px] lg:pr-[4px]">
+              <div className="flex items-center gap-[8px] font-mono text-[11.5px] leading-[15px] sm:text-[12px]">
                 <span className="text-[#ff5068]">{`${activeSlide.num} //`}</span>
                 <span className="font-medium text-[#f8f8fa]">{activeSlide.shortName}</span>
               </div>
@@ -658,7 +664,7 @@ export function Chapter03ProjectSimulator({
                       onClick={() => stepTo(idx)}
                       aria-label={`Jump to project ${s.num}: ${s.shortName}`}
                       aria-current={selected ? 'true' : undefined}
-                      className={`telemetry-btn cursor-pointer rounded px-1 py-0.5 transition-colors duration-150 ${
+                      className={`telemetry-btn cursor-pointer rounded px-1 py-0.5 transition-colors duration-100 ${
                         selected
                           ? 'text-[#f8f8fa]'
                           : 'text-[#92939e] hover:text-[#ff5068]'
@@ -671,50 +677,40 @@ export function Chapter03ProjectSimulator({
               </div>
             </div>
 
-            {/* 12-Tick Caliper Track + Animated Active Fill + Marker */}
+            {/* 12-Tick Caliper Track + GPU Smooth Glide Fill & Marker */}
             <div className="relative h-[16px] w-full">
               <div className="absolute inset-x-0 top-[7px] h-[1.5px] bg-[#2a2a31]" />
               <motion.div
                 className="absolute left-0 top-[7px] h-[1.5px] w-full origin-left bg-[#c8102e]"
+                initial={false}
                 animate={{ scaleX: progressFraction }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 260,
-                  damping: 28,
-                }}
+                transition={{ duration: SLIDE_GLIDE_DURATION, ease: TELEMETRY_EASE }}
               />
 
               {/* 12 Caliper Ticks */}
               {Array.from({ length: 12 }, (_, tickIdx) => {
-                const tickPct = (tickIdx / 11) * 100;
-                const lit = tickPct / 100 <= progressFraction + 0.02;
+                const tickPct = tickIdx / 11;
+                const lit = tickPct <= progressFraction + 0.02;
                 const isMajor = tickIdx % 2 === 0;
                 return (
                   <span
                     key={tickIdx}
-                    className={`pointer-events-none absolute w-[1.5px] transition-colors duration-200 ${
+                    className={`pointer-events-none absolute w-[1.5px] transition-colors duration-150 ${
                       lit ? 'bg-[#c8102e]' : 'bg-[#2a2a31]'
                     } ${isMajor ? 'top-[2px] h-[12px]' : 'top-[5px] h-[6px]'}`}
                     style={{
-                      left:
-                        tickIdx === 11
-                          ? 'calc(100% - 1.5px)'
-                          : `${(tickIdx * 6000) / 660}%`,
+                      left: tickIdx === 11 ? 'calc(100% - 1.5px)' : `${tickPct * 100}%`,
                     }}
                   />
                 );
               })}
 
-              {/* Animated Red Telemetry Marker (pure GPU transform via full-width carrier) */}
+              {/* Glowing Pit Marker (GPU translate3d percentage on full-width carrier) */}
               <motion.div
                 className="pointer-events-none absolute left-0 top-[3px] h-[9px] w-full will-change-transform"
                 initial={false}
                 animate={{ x: `${(progressFraction * 100).toFixed(2)}%` }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 260,
-                  damping: 28,
-                }}
+                transition={{ duration: SLIDE_GLIDE_DURATION, ease: TELEMETRY_EASE }}
               >
                 <div className="relative -ml-[4.5px] size-[9px]">
                   <img
@@ -728,23 +724,23 @@ export function Chapter03ProjectSimulator({
               </motion.div>
             </div>
 
-            {/* Bottom Live Telemetry Readout */}
-            <p className="truncate font-mono text-[10px] leading-[13px] text-[#a7a8b3] sm:pl-[121px]">
-              {`LATENCY: ${activeSlide.latencyMs}ms  //  REPOSITORY: KUNALRATHI17 / ${activeSlide.repoSlug}  //  STATUS: ${activeSlide.statusLabel}`}
+            {/* Bottom Live Telemetry Readout (clean responsive wrapping on small screens) */}
+            <p className="font-mono text-[9.5px] leading-[13px] text-[#a7a8b3] sm:text-[10px] lg:pl-[121px]">
+              {`LATENCY: ${activeSlide.latencyMs}ms  //  REPO: KUNALRATHI17/${activeSlide.repoSlug}  //  STATUS: ${activeSlide.statusLabel}`}
             </p>
           </div>
 
           {/* Right-Aligned Auto-Play & Prev/Next Cluster (Figma 70:109) */}
           <div
-            className="flex w-full flex-col items-center gap-[12px] sm:items-end lg:w-auto lg:self-end"
+            className="flex w-full flex-col items-center gap-[10px] sm:items-end lg:w-auto lg:self-end"
             data-node-id="70:109"
           >
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-[16px]">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-[16px]">
               <button
                 type="button"
                 onClick={() => setAutoPlay((prev) => !prev)}
                 aria-pressed={autoPlay}
-                className="telemetry-btn cursor-pointer whitespace-nowrap font-mono text-[11px] leading-[14px] text-[#a7a8b3] hover:text-[#f8f8fa]"
+                className="telemetry-btn cursor-pointer whitespace-nowrap font-mono text-[10.5px] leading-[14px] text-[#a7a8b3] hover:text-[#f8f8fa] sm:text-[11px]"
                 data-node-id="70:111"
               >
                 {`[ AUTO-PLAY // `}
@@ -789,10 +785,10 @@ export function Chapter03ProjectSimulator({
               </button>
             </div>
 
-            {/* Slide Progress Counter & Auto-Play Sweep Segments */}
+            {/* Slide Progress Segments with 1.3s Dwell Progress Fill */}
             <div className="flex items-center gap-[8px]" data-node-id="70:120">
               <span className="font-mono text-[11px] leading-[14px] text-[#a7a8b3]">
-                {`${activeSlide.num} / 0${SLIDES.length}`}
+                {`${activeSlide.num} / 0${SLIDE_COUNT}`}
               </span>
               {SLIDES.map((s, idx) => {
                 const selected = idx === activeIndex;
@@ -808,13 +804,17 @@ export function Chapter03ProjectSimulator({
                   >
                     {selected && (
                       <motion.span
-                        key={`${activeIndex}-${autoPlay ? 'auto' : 'manual'}-${shiftNonce}`}
-                        initial={autoPlay && inView && !stageHovered && !shouldReduce ? { scaleX: 0 } : { scaleX: 1 }}
+                        key={`${activeIndex}-${autoPlay ? 'auto' : 'manual'}-${shiftNonce}-${cardHovered ? 'paused' : 'live'}`}
+                        initial={
+                          autoPlay && inView && !cardHovered && !shouldReduce
+                            ? { scaleX: 0 }
+                            : { scaleX: 1 }
+                        }
                         animate={{ scaleX: 1 }}
                         transition={
-                          autoPlay && inView && !stageHovered && !shouldReduce
-                            ? { duration: AUTO_PLAY_MS / 1000, ease: 'linear' }
-                            : { duration: 0.2 }
+                          autoPlay && inView && !cardHovered && !shouldReduce
+                            ? { duration: DWELL_MS / 1000, ease: 'linear' }
+                            : { duration: 0.18 }
                         }
                         className="absolute inset-0 origin-left rounded-[2px] bg-[#ff5068]"
                       />
