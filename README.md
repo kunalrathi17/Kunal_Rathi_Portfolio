@@ -105,28 +105,6 @@ Kunal_Rathi_Portfolio/
 
 ---
 
-## Local Pit-Lane Setup
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/kunalrathi17/Kunal_Rathi_Portfolio.git
-cd Kunal_Rathi_Portfolio
-
-# 2. Install dependencies
-npm install
-
-# 3. Start Vite dev server
-npm run dev
-
-# 4. Type-check and build for production
-npm run build
-
-# 5. Preview production bundle locally
-npm run preview
-```
-
----
-
 ## Driver Telemetry & Comms
 
 - **GitHub:** [github.com/kunalrathi17](https://github.com/kunalrathi17)
