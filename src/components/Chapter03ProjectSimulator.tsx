@@ -118,9 +118,9 @@ const SLIDES: SimulatorSlideConfig[] = [
     num: '05',
     headingTitle: 'E-SUMMIT WEBSITE',
     shortName: 'E-SUMMIT',
-    activeSubtitle: 'CAR NO. 05 // PARALLEL PIPELINE ENGINE',
+    activeSubtitle: 'CAR NO. 05 // WEB & APP TEAM CONTRIBUTOR',
     description:
-      'Parallelized release pipeline and zero-downtime migration runner cutting 14m builds under 2m.',
+      'Contributed as part of the Web & App Team to build and ship IIIT Nagpur’s official E-Summit event website.',
     tag: 'LIVE',
     restingCta: 'VIEW PROJECT',
     activeCta: 'VIEW PROJECT',

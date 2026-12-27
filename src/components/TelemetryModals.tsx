@@ -204,13 +204,23 @@ export function CvSuperLicenseModal({ open, onClose }: CvModalProps) {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="telemetry-btn cursor-pointer rounded-full bg-[#09090b] px-5 py-2.5 font-sans text-[13px] font-medium text-[#f4efe6] hover:bg-[#c8102e]"
-              >
-                Print / Save PDF CV
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="/Kunal_Rathi_Resume.pdf"
+                  download="Kunal_Rathi_Resume.pdf"
+                  className="telemetry-btn inline-flex cursor-pointer items-center justify-center rounded-full bg-[#09090b] px-5 py-2.5 font-sans text-[13px] font-medium text-[#f4efe6] hover:bg-[#c8102e]"
+                >
+                  Download Resume (PDF)
+                </a>
+                <a
+                  href="/Kunal_Rathi_Resume.html"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="telemetry-btn inline-flex cursor-pointer items-center justify-center rounded-full border border-[#09090b]/25 px-4 py-2.5 font-sans text-[13px] font-medium text-[#09090b] hover:border-[#c8102e] hover:text-[#c8102e]"
+                >
+                  Preview ↗
+                </a>
+              </div>
               <a
                 href="mailto:kunalrathi0143@gmail.com?subject=Engineering%20Opportunity%20%E2%80%94%20Kunal%20Rathi"
                 className="telemetry-btn rounded-full border border-[#09090b]/25 px-5 py-2.5 font-sans text-[13px] font-medium text-[#09090b] hover:border-[#c8102e] hover:text-[#c8102e]"

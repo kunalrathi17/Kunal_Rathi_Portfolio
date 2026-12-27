@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kunal Harshad Rathi — Resume</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 11mm 14mm;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        color: #111827;
+        background: #ffffff;
+        font-size: 9.6pt;
+        line-height: 1.42;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page {
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 18px 22px;
+      }
+
+      @media print {
+        .page {
+          max-width: 100%;
+          padding: 0;
+        }
+      }
+
+      /* Header */
+      .header {
+        border-bottom: 2px solid #111827;
+        padding-bottom: 9px;
+        margin-bottom: 10px;
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      .name {
+        font-size: 20pt;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+      }
+
+      .role-tag {
+        font-size: 9.5pt;
+        font-weight: 600;
+        color: #991b1b;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .contact-bar {
+        margin-top: 5px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px 12px;
+        font-size: 8.6pt;
+        color: #374151;
+      }
+
+      .contact-bar a {
+        color: #1f2937;
+        text-decoration: none;
+      }
+
+      .contact-bar a:hover {
+        text-decoration: underline;
+      }
+
+      .sep {
+        color: #9ca3af;
+      }
+
+      /* Section */
+      .section {
+        margin-bottom: 10px;
+      }
+
+      .section-title {
+        font-size: 9.5pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #991b1b;
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 2.5px;
+        margin-bottom: 6px;
+      }
+
+      .summary {
+        font-size: 9.3pt;
+        color: #1f2937;
+        line-height: 1.45;
+      }
+
+      /* Education */
+      .edu-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .edu-school {
+        font-weight: 700;
+        font-size: 9.8pt;
+        color: #111827;
+      }
+
+      .edu-degree {
+        font-size: 9.2pt;
+        color: #374151;
+      }
+
+      .meta-right {
+        font-size: 8.7pt;
+        color: #4b5563;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      /* Skills Grid */
+      .skills-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 9.1pt;
+      }
+
+      .skill-row strong {
+        color: #111827;
+        font-weight: 600;
+      }
+
+      .skill-row span {
+        color: #374151;
+      }
+
+      /* Projects */
+      .project {
+        margin-bottom: 7.5px;
+      }
+
+      .project:last-child {
+        margin-bottom: 0;
+      }
+
+      .project-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .project-title {
+        font-size: 9.7pt;
+        font-weight: 700;
+        color: #111827;
+      }
+
+      .project-subtitle {
+        font-weight: 500;
+        color: #4b5563;
+        font-size: 9pt;
+      }
+
+      .project-link {
+        font-size: 8.4pt;
+        color: #991b1b;
+        text-decoration: none;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .project-stack {
+        font-size: 8.3pt;
+        color: #4b5563;
+        font-style: italic;
+        margin-top: 1px;
+        margin-bottom: 2.5px;
+      }
+
+      ul.bullets {
+        padding-left: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      ul.bullets li {
+        font-size: 9pt;
+        color: #1f2937;
+        line-height: 1.38;
+      }
+
+      /* Achievements */
+      .ach-list {
+        padding-left: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .ach-list li {
+        font-size: 9pt;
+        color: #1f2937;
+      }
+
+      .ach-list strong {
+        color: #111827;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <div class="header-top">
+          <h1 class="name">Kunal Harshad Rathi</h1>
+          <span class="role-tag">Full-Stack &amp; AI Software Engineer</span>
+        </div>
+        <div class="contact-bar">
+          <span>Nagpur, India</span>
+          <span class="sep">|</span>
+          <a href="tel:+919225527769">+91 92255 27769</a>
+          <span class="sep">|</span>
+          <a href="mailto:kunalrathi0143@gmail.com">kunalrathi0143@gmail.com</a>
+          <span class="sep">|</span>
+          <a href="https://www.linkedin.com/in/kunalrathi0143">linkedin.com/in/kunalrathi0143</a>
+          <span class="sep">|</span>
+          <a href="https://github.com/kunalrathi17">github.com/kunalrathi17</a>
+          <span class="sep">|</span>
+          <a href="https://kunalrathiportfolio.vercel.app">kunalrathiportfolio.vercel.app</a>
+        </div>
+      </header>
+
+      <section class="section">
+        <h2 class="section-title">Executive Summary</h2>
+        <p class="summary">
+          Full-Stack &amp; AI Software Engineer pursuing B.Tech in Computer Science at IIIT Nagpur, focused on delivering
+          production web platforms, semantic AI workflows, and high-reliability cloud systems. Experienced in owning the
+          full product lifecycle—from system architecture and database design to edge deployment—with a track record of
+          winning technical competitions and shipping civic and enterprise-ready applications.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Education</h2>
+        <div class="edu-row">
+          <div>
+            <span class="edu-school">Indian Institute of Information Technology (IIIT), Nagpur</span>
+            <div class="edu-degree">Bachelor of Technology (B.Tech) in Computer Science and Engineering</div>
+          </div>
+          <span class="meta-right">2026 – 2030 | Nagpur, India</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Technical Competencies</h2>
+        <div class="skills-list">
+          <div class="skill-row">
+            <strong>Languages:</strong>
+            <span>C, C++ (DSA &amp; Competitive Programming), Python, JavaScript, TypeScript, HTML5, CSS3</span>
+          </div>
+          <div class="skill-row">
+            <strong>Frontend &amp; Product UI:</strong>
+            <span>React, Next.js, Tailwind CSS, Motion, Responsive Design Systems, Interactive SVG</span>
+          </div>
+          <div class="skill-row">
+            <strong>Backend, AI &amp; Databases:</strong>
+            <span>Supabase, PostgreSQL (pgvector), Gemini AI Vector Embeddings, Real-Time Triggers, REST APIs</span>
+          </div>
+          <div class="skill-row">
+            <strong>Cloud &amp; Delivery:</strong>
+            <span>Vercel Edge Deployment, Git &amp; GitHub, CI/CD Build Optimization, Automated Previews</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">Key Engineering Projects &amp; Product Delivery</h2>
+
+        <div class="project">
+          <div class="project-header">
+            <div>
+              <span class="project-title">CampusVoice</span>
+              <span class="project-subtitle"> — University Grievance Intelligence Platform</span>
+            </div>
+            <a class="project-link" href="https://campus-voice-phi.vercel.app">campus-voice-phi.vercel.app</a>
+          </div>
+          <div class="project-stack">Next.js, TypeScript, Gemini AI, pgvector, Supabase</div>
+          <ul class="bullets">
+            <li>
+              Architected an AI-assisted grievance platform using Gemini vector embeddings and pgvector to cluster
+              duplicate student submissions into consolidated, actionable administrative tickets.
+            </li>
+            <li>
+              Implemented live resolution tracking on Supabase, streamlining institutional triage and increasing
+              accountability across campus operations.
+            </li>
+          </ul>
+        </div>
+
+        <div class="project">
+          <div class="project-header">
+            <div>
+              <span class="project-title">PulseGrid</span>
+              <span class="project-subtitle"> — AI Civic Issue-Intelligence Platform</span>
+            </div>
+            <a class="project-link" href="https://pulsegrid-umber.vercel.app/">pulsegrid-umber.vercel.app</a>
+          </div>
+          <div class="project-stack">React, Supabase, AI Clustering, Geospatial Telemetry</div>
+          <ul class="bullets">
+            <li>
+              Built a geo-indexed civic reporting system with automated duplicate-detection pipelines and closed-loop
+              citizen verification to validate issue resolution.
+            </li>
+          </ul>
+        </div>
+
+        <div class="project">
+          <div class="project-header">
+            <div>
+              <span class="project-title">E-Summit Website (IIIT Nagpur)</span>
+              <span class="project-subtitle"> — Web &amp; App Team Contributor</span>
+            </div>
+            <a class="project-link" href="https://esummit.iiitn.in/team">esummit.iiitn.in/team</a>
+          </div>
+          <div class="project-stack">React, Tailwind CSS, Vercel Edge, Git &amp; GitHub</div>
+          <ul class="bullets">
+            <li>
+              Collaborated as a member of the E-Summit Web &amp; App Team to build responsive frontend sections,
+              interactive UI components, and production deployment workflows for the official campus event platform.
+            </li>
+          </ul>
+        </div>
+
+        <div class="project">
+          <div class="project-header">
+            <div>
+              <span class="project-title">LinkVault &amp; KR17 Telemetry Portfolio</span>
+              <span class="project-subtitle"> — High-Speed Search &amp; Interactive Web Systems</span>
+            </div>
+            <a class="project-link" href="https://kunalrathiportfolio.vercel.app">kunalrathiportfolio.vercel.app</a>
+          </div>
+          <div class="project-stack">React 19, TypeScript, Tailwind CSS v4, Local Storage Index</div>
+          <ul class="bullets">
+            <li>
+              Developed a zero-dependency bookmark vault with sub-millisecond fuzzy search and offline persistence, plus
+              a custom telemetry-driven portfolio featuring real-time SVG physics simulations.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" style="margin-bottom: 0;">
+        <h2 class="section-title">Competitions, Honors &amp; Certifications</h2>
+        <ul class="ach-list">
+          <li>
+            <strong>1st Prize — Demodays (by CRISPR):</strong> Secured overall first place for end-to-end product
+            execution and live technical demonstration.
+          </li>
+          <li>
+            <strong>Seva Innovation Challenge (Government of India):</strong> Competed in national-level civic
+            technology innovation challenge.
+          </li>
+          <li>
+            <strong>TantraFiesta 2026 — Last Man Standing (IIIT Nagpur):</strong> Certified participant in Elevate
+            flagship technical competition (Oct 2026).
+          </li>
+          <li>
+            <strong>Competitive Programming (CodeChef — lostpointer04):</strong> Active algorithmic problem-solving in
+            C++ across rated contests.
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

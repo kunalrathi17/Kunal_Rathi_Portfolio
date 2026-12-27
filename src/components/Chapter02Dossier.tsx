@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  CREDENTIALS,
   SPEC_SHEET_ROWS,
+  TROPHY_DECK_CARDS,
   type CredentialCategory,
+  type TrophyDeckCard,
 } from '../data/portfolioData';
 import {
   CountUpMetric,
@@ -13,7 +14,7 @@ import {
   useOffscreenPause,
 } from './MotionPrimitives';
 
-const FILTER_TABS: CredentialCategory[] = ['ALL', 'HACKATHONS', 'CERTS', 'SHIPPED'];
+const FILTER_TABS: CredentialCategory[] = ['ALL', 'PARTICIPATED', 'WON', 'CERTS'];
 
 interface Chapter02DossierProps {
   onOpenCvModal: () => void;
@@ -21,13 +22,28 @@ interface Chapter02DossierProps {
 
 export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
   const [filter, setFilter] = useState<CredentialCategory>('ALL');
+  const [activeCard, setActiveCard] = useState<TrophyDeckCard | null>(null);
   const { ref: loopRef, inView } = useOffscreenPause<HTMLElement>();
   const shouldReduce = useReducedMotion();
 
-  const visibleCredentials =
+  const visibleCards =
     filter === 'ALL'
-      ? CREDENTIALS
-      : CREDENTIALS.filter((item) => item.category === filter);
+      ? TROPHY_DECK_CARDS
+      : TROPHY_DECK_CARDS.filter((item) => item.id === filter);
+
+  const totalVerified = TROPHY_DECK_CARDS.reduce(
+    (sum, card) => sum + card.entries.length,
+    0
+  );
+
+  useEffect(() => {
+    if (!activeCard) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveCard(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeCard]);
 
   return (
     <section
@@ -123,7 +139,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                       />
                     </div>
                     <p className="font-sans text-[19.8px] font-semibold leading-[24.6px] text-[#f4efe6]">
-                      <CountUpMetric value={4} padZero durationMs={750} />
+                      <CountUpMetric value={totalVerified} padZero durationMs={750} />
                     </p>
                     <div className="font-mono text-[7.5px] leading-[10.3px] text-[#a5a5ad]">
                       <p>CREDENTIALS</p>
@@ -197,23 +213,27 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                   {/* Separator */}
                   <div className="my-[14px] h-[0.8px] w-full bg-[#2b2a31]" />
 
-                  {/* Credential Cards Grid: crisp horizontal swipe carousel on mobile, 3-col bento above 480px */}
+                  {/* Trophy Summary Cards Grid: number + designing symbol; click to open list modal */}
                   <motion.div
                     layout
                     className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 min-[480px]:grid min-[480px]:grid-cols-3 min-[480px]:gap-[10.3px] min-[480px]:overflow-visible min-[480px]:pb-0"
                     data-node-id="42:113"
                   >
                     <AnimatePresence mode="popLayout">
-                      {visibleCredentials.map((cred) => (
-                        <motion.div
-                          key={cred.id}
+                      {visibleCards.map((card) => (
+                        <motion.button
+                          key={card.id}
+                          type="button"
                           layout
+                          onClick={() => setActiveCard(card)}
+                          aria-label={`View ${card.modalTitle} (${card.entries.length})`}
                           initial={{ opacity: 0, scale: 0.94, y: 8 }}
                           animate={{ opacity: 1, scale: 1, y: 0 }}
                           exit={{ opacity: 0, scale: 0.92, y: -6 }}
                           transition={{ duration: 0.24, ease: TELEMETRY_EASE }}
                           whileHover={shouldReduce ? undefined : { y: -3, scale: 1.018 }}
-                          className="group relative flex min-h-[126px] w-[148px] shrink-0 snap-start flex-col items-center overflow-hidden rounded-[12px] border border-[#35353f] px-[5px] pt-[7px] pb-[8px] min-[480px]:min-h-[134px] min-[480px]:w-auto"
+                          whileTap={{ scale: 0.97 }}
+                          className="telemetry-btn group relative flex min-h-[132px] w-[148px] shrink-0 cursor-pointer snap-start flex-col items-center justify-between overflow-hidden rounded-[12px] border border-[#35353f] px-[8px] pt-[9px] pb-[10px] text-center hover:border-[#74333b] min-[480px]:min-h-[140px] min-[480px]:w-auto"
                           style={{
                             backgroundImage:
                               'linear-gradient(180deg, rgba(14, 16, 21, 0.4) 0%, rgba(17, 18, 25, 0.12) 100%), linear-gradient(90deg, rgb(26, 26, 32) 0%, rgb(26, 26, 32) 100%)',
@@ -222,43 +242,45 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                           {/* Inset credential bezel */}
                           <div
                             className="pointer-events-none absolute inset-[3px] rounded-[8.7px] border"
-                            style={{ borderColor: cred.borderTint }}
+                            style={{ borderColor: card.borderTint }}
                           />
                           {/* Illuminated top accent bar */}
                           <div
                             className="pointer-events-none absolute left-1/2 top-0 h-[2.4px] w-[42px] -translate-x-1/2 rounded-[1.6px] transition-transform duration-300 group-hover:scale-x-[1.38]"
                             style={{
-                              backgroundImage: `linear-gradient(90deg, transparent 0%, ${cred.accentColor} 25%, ${cred.accentColor} 75%, transparent 100%)`,
-                              boxShadow: `0 0 8px ${cred.accentColor}`,
+                              backgroundImage: `linear-gradient(90deg, transparent 0%, ${card.accentColor} 25%, ${card.accentColor} 75%, transparent 100%)`,
+                              boxShadow: `0 0 8px ${card.accentColor}`,
                             }}
                           />
-                          {/* Artwork cropped cleanly from sprite */}
-                          <div className="relative aspect-[107.275/66.749] w-full max-w-[108px] overflow-hidden">
+                          {/* Designing symbol cropped from sprite */}
+                          <div className="relative aspect-[107.275/66.749] w-full max-w-[96px] overflow-hidden">
                             <img
-                              alt={cred.title}
+                              alt={card.modalTitle}
                               decoding="async"
                               loading="eager"
                               className="pointer-events-none absolute max-w-none transition-transform duration-300 group-hover:scale-105"
                               style={{
-                                left: cred.spriteLeft,
-                                top: cred.spriteTop,
-                                width: cred.spriteWidth,
-                                height: cred.spriteHeight,
+                                left: card.spriteLeft,
+                                top: card.spriteTop,
+                                width: card.spriteWidth,
+                                height: card.spriteHeight,
                               }}
                               src="/assets/trophy-deck-sprite.webp"
                             />
                           </div>
-                          {/* Details */}
-                          <div className="relative z-10 flex w-full flex-col items-center gap-[3px] pt-[3px] text-center">
-                            <p className="font-mono text-[9.1px] font-bold leading-[12px] text-[#f4efe6]">
-                              {cred.title}
+                          {/* Number + Short Category Label */}
+                          <div className="relative z-10 flex w-full flex-col items-center gap-[2px] pt-[2px]">
+                            <p
+                              className="font-syne text-[26px] font-bold leading-none tabular-nums text-[#f4efe6]"
+                              style={{ textShadow: `0 0 14px ${card.borderTint}` }}
+                            >
+                              {String(card.entries.length).padStart(2, '0')}
                             </p>
-                            <div className="font-sans text-[9.5px] font-normal leading-[12.7px] text-[#b6b3b7]">
-                              <p>{cred.line1}</p>
-                              <p>{cred.line2}</p>
-                            </div>
+                            <p className="font-mono text-[8.5px] font-bold tracking-[0.08em] text-[#beb6a8] transition-colors group-hover:text-[#f4efe6]">
+                              {card.shortLabel}
+                            </p>
                           </div>
-                        </motion.div>
+                        </motion.button>
                       ))}
                     </AnimatePresence>
                   </motion.div>
@@ -291,19 +313,6 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                     >
                       View / Download CV
                     </motion.button>
-
-                    <motion.a
-                      href="https://wa.me/919225527769"
-                      target="_blank"
-                      rel="noreferrer"
-                      whileHover={{ y: -2, scale: 1.02 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-                      className="telemetry-btn flex h-[34px] items-center justify-center rounded-[17.5px] border border-[#77363b] bg-[#121216] px-[18px] font-sans text-[12.3px] font-medium text-[#f2ede5] hover:border-[#c8102e] hover:bg-[#1e1216]"
-                      data-node-id="4:91"
-                    >
-                      WhatsApp direct
-                    </motion.a>
                   </div>
                 </div>
 
@@ -378,6 +387,103 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
           </TelemetryReveal>
         </div>
       </div>
+
+      {/* Trophy Category List Modal */}
+      <AnimatePresence>
+        {activeCard && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setActiveCard(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#09090b]/80 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeCard.modalTitle}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: TELEMETRY_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[520px] overflow-hidden rounded-[16px] border border-[#74333b] bg-[#121216] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-6"
+            >
+              <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#2b2a31] pb-4">
+                <div className="flex items-center gap-3">
+                  <span
+                    className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border bg-[#1a1a20] font-syne text-[18px] font-bold text-[#f4efe6]"
+                    style={{
+                      borderColor: activeCard.borderTint,
+                      boxShadow: `0 0 12px ${activeCard.borderTint}`,
+                    }}
+                  >
+                    {String(activeCard.entries.length).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <p
+                      className="font-mono text-[10.5px] font-bold uppercase tracking-wider"
+                      style={{ color: activeCard.accentColor }}
+                    >
+                      TROPHY ROOM // {activeCard.shortLabel}
+                    </p>
+                    <h3 className="font-syne text-[20px] font-bold text-[#f4efe6] sm:text-[22px]">
+                      {activeCard.modalTitle}
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveCard(null)}
+                  className="telemetry-btn cursor-pointer rounded-full border border-[#f2ede526] bg-[#1a1a20] px-3 py-1 font-mono text-[11px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f4efe6]"
+                >
+                  ESC ✕
+                </button>
+              </div>
+
+              <div className="flex max-h-[65vh] flex-col gap-2.5 overflow-y-auto pr-1">
+                {activeCard.entries.map((entry, idx) => (
+                  <div
+                    key={entry.id}
+                    className="flex flex-col gap-3 rounded-[10px] border border-[#2c2a31] bg-[#17171d] px-3.5 py-3 transition-colors hover:border-[#74333b]"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <span className="mt-0.5 font-mono text-[11px] font-bold text-[#c8102e]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div>
+                          <p className="font-sans text-[14px] font-semibold text-[#f4efe6]">
+                            {entry.title}
+                          </p>
+                          <p className="mt-0.5 font-mono text-[11px] text-[#a5a5ad]">
+                            {entry.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[#38383f] bg-[#1a1a20] px-2.5 py-0.5 font-mono text-[10px] text-[#beb6a8]">
+                        {entry.meta}
+                      </span>
+                    </div>
+
+                    {entry.imageSrc && (
+                      <div className="overflow-hidden rounded-[8px] border border-[#2c2a31] bg-[#0d0d11]">
+                        <img
+                          src={entry.imageSrc}
+                          alt={entry.title}
+                          loading="lazy"
+                          className="h-auto w-full object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

@@ -129,61 +129,99 @@ export const VEHICLE_METRICS: VehicleMetric[] = [
   },
 ];
 
-export type CredentialCategory = 'ALL' | 'HACKATHONS' | 'CERTS' | 'SHIPPED';
+export type CredentialCategory = 'ALL' | 'PARTICIPATED' | 'WON' | 'CERTS';
 
-export interface CredentialItem {
+export interface TrophyEntry {
   id: string;
   title: string;
-  line1: string;
-  line2: string;
-  category: Exclude<CredentialCategory, 'ALL'>;
+  subtitle: string;
+  meta: string;
+  imageSrc?: string;
+}
+
+export interface TrophyDeckCard {
+  id: Exclude<CredentialCategory, 'ALL'>;
+  shortLabel: string;
+  modalTitle: string;
   accentColor: string;
   borderTint: string;
   spriteLeft: string;
   spriteTop: string;
   spriteWidth: string;
   spriteHeight: string;
+  entries: TrophyEntry[];
 }
 
-export const CREDENTIALS: CredentialItem[] = [
+export const TROPHY_DECK_CARDS: TrophyDeckCard[] = [
   {
-    id: 'campusvoice',
-    title: 'CAMPUSVOICE · LIVE',
-    line1: 'Flagship App · Deploy',
-    line2: '2024',
-    category: 'SHIPPED',
-    accentColor: '#f26061',
-    borderTint: 'rgba(242, 96, 97, 0.22)',
-    spriteLeft: '-53.33%',
-    spriteTop: '-252.38%',
-    spriteWidth: '551.85%',
-    spriteHeight: '710.71%',
-  },
-  {
-    id: 'nptel',
-    title: 'NPTEL · QUANTUM',
-    line1: 'Quantum Computing',
-    line2: 'Foundations',
-    category: 'CERTS',
-    accentColor: '#e3a04b',
-    borderTint: 'rgba(227, 160, 75, 0.22)',
-    spriteLeft: '-290.37%',
-    spriteTop: '-252.38%',
-    spriteWidth: '551.85%',
-    spriteHeight: '710.71%',
-  },
-  {
-    id: 'cp-contests',
-    title: 'CP · CONTESTS',
-    line1: 'DSA Problem Solving ·',
-    line2: 'CodeChef',
-    category: 'HACKATHONS',
+    id: 'PARTICIPATED',
+    shortLabel: 'PARTICIPATED',
+    modalTitle: 'COMPETITIONS PARTICIPATED',
     accentColor: '#ec6a6c',
-    borderTint: 'rgba(236, 106, 108, 0.22)',
+    borderTint: 'rgba(236, 106, 108, 0.24)',
     spriteLeft: '-408.89%',
     spriteTop: '-252.38%',
     spriteWidth: '551.85%',
     spriteHeight: '710.71%',
+    entries: [
+      {
+        id: 'demodays-part',
+        title: 'Demodays',
+        subtitle: 'Organized by CRISPR',
+        meta: 'COMPETED',
+      },
+      {
+        id: 'seva-innovation',
+        title: 'Seva Innovation Challenge',
+        subtitle: 'Indian Government Initiative',
+        meta: 'NATIONAL',
+      },
+      {
+        id: 'last-man-standing',
+        title: 'Last Man Standing',
+        subtitle: 'Elevate · TantraFiesta (IIIT Nagpur)',
+        meta: '2026',
+      },
+    ],
+  },
+  {
+    id: 'WON',
+    shortLabel: 'WON',
+    modalTitle: 'COMPETITIONS WON',
+    accentColor: '#f26061',
+    borderTint: 'rgba(242, 96, 97, 0.24)',
+    spriteLeft: '-53.33%',
+    spriteTop: '-252.38%',
+    spriteWidth: '551.85%',
+    spriteHeight: '710.71%',
+    entries: [
+      {
+        id: 'demodays-win',
+        title: 'Demodays',
+        subtitle: 'by CRISPR · Overall Winner',
+        meta: '1ST PRIZE',
+      },
+    ],
+  },
+  {
+    id: 'CERTS',
+    shortLabel: 'CERTIFICATES',
+    modalTitle: 'VERIFIED CERTIFICATES',
+    accentColor: '#e3a04b',
+    borderTint: 'rgba(227, 160, 75, 0.24)',
+    spriteLeft: '-290.37%',
+    spriteTop: '-252.38%',
+    spriteWidth: '551.85%',
+    spriteHeight: '710.71%',
+    entries: [
+      {
+        id: 'tantrafiesta-2026',
+        title: 'TantraFiesta 2026 — Last Man Standing',
+        subtitle: 'Certificate of Participation · IIIT Nagpur',
+        meta: 'OCT 2026',
+        imageSrc: '/assets/certificates/tantrafiesta-2026.png',
+      },
+    ],
   },
 ];
 
@@ -375,11 +413,11 @@ export const PROJECTS: ProjectItem[] = [
     title: 'E-Summit Website',
     liveUrl: 'https://esummit.iiitn.in/team',
     summary:
-      'Parallelized release pipeline and zero-downtime migration runner cutting 14m builds under 2m.',
+      'Contributed as a Web & App Team member to build and ship IIIT Nagpur’s official E-Summit event website.',
     status: 'Live',
-    stack: ['React', 'CI/CD', 'Vercel Edge', 'Tailwind CSS'],
+    stack: ['React', 'Tailwind CSS', 'Vercel Edge', 'Team Collaboration'],
     telemetryNote:
-      'High-throughput campus flagship event site engineered for smooth scroll transitions and rapid asset delivery.',
+      'Collaborated within the E-Summit Web & App Team on responsive UI components, smooth transitions, and production deployment.',
   },
 ];
 

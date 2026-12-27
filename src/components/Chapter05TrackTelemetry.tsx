@@ -1,12 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import {
-  SILVERSTONE_GUIDE_ARCS_PATH,
-  SILVERSTONE_GUIDE_RAYS_PATH,
-  SILVERSTONE_PIT_PATH,
-  SILVERSTONE_PIT_TICKS_PATH,
-  SILVERSTONE_TRACK_PATH,
-} from '../data/portfolioData';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { F1_TRACKS, type F1Track } from '../data/tracksData';
 import {
   TELEMETRY_EASE,
   TelemetryReveal,
@@ -18,7 +12,6 @@ import { raceAudio } from '../utils/raceAudio';
 
 /* Real 10-step speed ladder: linear +10 m/s (+36 km/h) per gear from G4 onward so speed leaps visibly on DRS */
 const STEP_TARGETS_KMH = [54, 86, 118, 144, 180, 216, 252, 288, 324, 360] as const;
-const SILVERSTONE_TEST_TRACK_M = 589.1; // True 1:10 scale of Silverstone GP (5,891 m) -> T = Distance / Speed matches exact real seconds!
 const TRAIL_SAMPLES = 22;
 const APEX_RATIOS = [0.32, 0.61, 0.88] as const;
 const CURVATURE_SAMPLES = 120;
@@ -37,6 +30,14 @@ export function Chapter05TrackTelemetry() {
   const { ref: loopRef, inView } = useOffscreenPause<HTMLElement>();
   const shouldReduce = useReducedMotion();
 
+  const [selectedTrackId, setSelectedTrackId] = useState<string>('silverstone');
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const selectedIndex = Math.max(
+    0,
+    F1_TRACKS.findIndex((t) => t.id === selectedTrackId)
+  );
+  const selectedTrack: F1Track = F1_TRACKS[selectedIndex] ?? F1_TRACKS[0];
+
   const [engineOn, setEngineOn] = useState(false);
   const [drsOpen, setDrsOpen] = useState(false);
   const [speedStep, setSpeedStep] = useState<number>(4); // Starts at G4 per telemetry spec
@@ -47,7 +48,13 @@ export function Chapter05TrackTelemetry() {
   const [lapCount, setLapCount] = useState(1);
   const [activeSector, setActiveSector] = useState<number>(1);
   const [apexCoords, setApexCoords] = useState<Array<{ x: number; y: number }>>([]);
+  const [startLine, setStartLine] = useState({ x1: 196, y1: 122, x2: 201, y2: 144 });
   const [celebration, setCelebration] = useState<LapCelebrationEvent | null>(null);
+
+  const trackScaleMetersRef = useRef<number>(selectedTrack.scaleMeters);
+  useEffect(() => {
+    trackScaleMetersRef.current = selectedTrack.scaleMeters;
+  }, [selectedTrack.scaleMeters]);
 
   const trackPathRef = useRef<SVGPathElement | null>(null);
   const carGroupRef = useRef<SVGGElement | null>(null);
@@ -145,42 +152,83 @@ export function Chapter05TrackTelemetry() {
     }
   }, []);
 
-  /* Initialize Silverstone car start pose, apex nodes, and corner curvature speed profile */
-  useEffect(() => {
-    const path = trackPathRef.current;
-    if (!path) return;
+  /* Initialize car start pose, start/finish line, apex nodes, and corner curvature speed profile whenever a track SVG path mounts */
+  const onTrackPathMount = useCallback(
+    (path: SVGPathElement | null) => {
+      trackPathRef.current = path;
+      if (!path) return;
 
-    const len = path.getTotalLength();
-    totalLenRef.current = len;
-    progressRef.current = 0;
+      const len = path.getTotalLength();
+      totalLenRef.current = len;
+      progressRef.current = 0;
 
-    /* Compute corner braking penalties (tight turns shed speed smoothly; straights hit 100%) */
-    const profile: number[] = [];
-    const delta = 14;
-    for (let i = 0; i < CURVATURE_SAMPLES; i++) {
-      const s = (i / CURVATURE_SAMPLES) * len;
-      const pPrev = path.getPointAtLength((s - delta + len) % len);
-      const pCur = path.getPointAtLength(s);
-      const pNext = path.getPointAtLength((s + delta) % len);
-      const a1 = Math.atan2(pCur.y - pPrev.y, pCur.x - pPrev.x);
-      const a2 = Math.atan2(pNext.y - pCur.y, pNext.x - pCur.x);
-      let dAng = Math.abs(a2 - a1);
-      if (dAng > Math.PI) dAng = Math.PI * 2 - dAng;
-      /* Tight corner braking realism: straightaways 100%, sharp corners slow to ~58% */
-      const penalty = Math.max(0.58, Math.min(1.0, 1.0 - dAng * 0.48));
-      profile.push(penalty);
-    }
-    curvatureRef.current = profile;
+      /* Compute perpendicular start/finish line at progress = 0 */
+      const p0 = path.getPointAtLength(0);
+      const pAhead = path.getPointAtLength(Math.min(4, len));
+      const dx = pAhead.x - p0.x;
+      const dy = pAhead.y - p0.y;
+      const mag = Math.hypot(dx, dy) || 1;
+      const nx = -dy / mag;
+      const ny = dx / mag;
+      setStartLine({
+        x1: p0.x - nx * 11,
+        y1: p0.y - ny * 11,
+        x2: p0.x + nx * 11,
+        y2: p0.y + ny * 11,
+      });
 
-    setApexCoords(
-      APEX_RATIOS.map((r) => {
-        const p = path.getPointAtLength(len * r);
-        return { x: p.x, y: p.y };
-      })
-    );
+      /* Compute corner braking penalties (tight turns shed speed smoothly; straights hit 100%) */
+      const profile: number[] = [];
+      const delta = 14;
+      for (let i = 0; i < CURVATURE_SAMPLES; i++) {
+        const s = (i / CURVATURE_SAMPLES) * len;
+        const pPrev = path.getPointAtLength((s - delta + len) % len);
+        const pCur = path.getPointAtLength(s);
+        const pNext = path.getPointAtLength((s + delta) % len);
+        const a1 = Math.atan2(pCur.y - pPrev.y, pCur.x - pPrev.x);
+        const a2 = Math.atan2(pNext.y - pCur.y, pNext.x - pCur.x);
+        let dAng = Math.abs(a2 - a1);
+        if (dAng > Math.PI) dAng = Math.PI * 2 - dAng;
+        /* Tight corner braking realism: straightaways 100%, sharp corners slow to ~58% */
+        const penalty = Math.max(0.58, Math.min(1.0, 1.0 - dAng * 0.48));
+        profile.push(penalty);
+      }
+      curvatureRef.current = profile;
 
-    updateCarPose(0);
-  }, [updateCarPose]);
+      setApexCoords(
+        APEX_RATIOS.map((r) => {
+          const p = path.getPointAtLength(len * r);
+          return { x: p.x, y: p.y };
+        })
+      );
+
+      updateCarPose(0);
+    },
+    [updateCarPose]
+  );
+
+  const handleSelectTrack = useCallback(
+    (trackId: string) => {
+      if (trackId === selectedTrackId) return;
+      const nextIdx = F1_TRACKS.findIndex((t) => t.id === trackId);
+      const curIdx = F1_TRACKS.findIndex((t) => t.id === selectedTrackId);
+      setSlideDir(nextIdx >= curIdx ? 1 : -1);
+      raceAudio.unlock().then(() => raceAudio.playTelemetryClick());
+      progressRef.current = 0;
+      distanceCoveredRef.current = 0;
+      completedLapsRef.current = 0;
+      realLapSecRef.current = 0;
+      peakLapSpeedRef.current = 0;
+      simKmhRef.current = engineOnRef.current ? 72 : 0;
+      setLapMeters(0);
+      setLapClock('0.00s');
+      setLapCount(1);
+      setActiveSector(1);
+      setCelebration(null);
+      setSelectedTrackId(trackId);
+    },
+    [selectedTrackId]
+  );
 
   /* Stop the Silverstone Track Car immediately when scrolling out of #play */
   useEffect(() => {
@@ -270,10 +318,11 @@ export function Chapter05TrackTelemetry() {
       simKmhRef.current +=
         Math.sign(diffKmh) * Math.min(Math.abs(diffKmh), accelKmhRate * dt);
 
-      /* First-principles physics integration: Δd(m) = v(m/s) * dt -> Δpx = Δd(m) * (trackLenPx / 589.1m) */
+      /* First-principles physics integration: Δd(m) = v(m/s) * dt -> Δpx = Δd(m) * (trackLenPx / trackScaleMeters) */
+      const trackMeters = trackScaleMetersRef.current || 589.1;
       const speedMps = simKmhRef.current / 3.6;
       const deltaMeters = speedMps * dt;
-      const pxPerMeter = len / SILVERSTONE_TEST_TRACK_M;
+      const pxPerMeter = len / trackMeters;
       const deltaDist = deltaMeters * pxPerMeter;
       velocityPxRef.current = speedMps * pxPerMeter;
 
@@ -304,7 +353,7 @@ export function Chapter05TrackTelemetry() {
         }
 
         const lapPxProgress = distanceCoveredRef.current % len;
-        setLapMeters(Math.round((lapPxProgress / len) * SILVERSTONE_TEST_TRACK_M));
+        setLapMeters(Math.round((lapPxProgress / len) * trackMeters));
         const formattedClock = formatRealSeconds(realLapSecRef.current);
         setLapClock(formattedClock);
 
@@ -548,7 +597,7 @@ export function Chapter05TrackTelemetry() {
                 className="font-mono text-[12px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
                 data-node-id="59:60"
               >
-                PLay the Game · Silverstone, Britain
+                PLay the Game · {selectedTrack.gpTitle}
               </p>
             </TelemetryReveal>
 
@@ -585,7 +634,7 @@ export function Chapter05TrackTelemetry() {
                 >
                   {engineOn
                     ? `${liveKmh} KM/H (${(liveKmh / 3.6).toFixed(1)} M/S) · ${lapClock}`
-                    : `SILVERSTONE GP · 589.1M (1:10)`}
+                    : `${selectedTrack.badgeLabel} · ${selectedTrack.scaleMeters}M (1:10)`}
                 </p>
               </motion.div>
             </div>
@@ -599,7 +648,7 @@ export function Chapter05TrackTelemetry() {
                   ? `TRACK MATRIX // SECTOR 0${activeSector} ACTIVE · LAP 0${lapCount} · GEAR ${speedStep}/10 · ${
                       drsOpen ? 'DRS FLAP OPEN' : 'STANDARD AERO'
                     }`
-                  : `TRACK MATRIX // 3 APEX NODES CONNECTED - TELEMETRY: ACTIVE`}
+                  : `TRACK MATRIX // 3 APEX NODES · ${selectedTrack.turningDensity} · TELEMETRY: ACTIVE`}
               </p>
             </TelemetryReveal>
           </div>
@@ -609,12 +658,12 @@ export function Chapter05TrackTelemetry() {
             className="mt-1 flex w-full flex-col items-center gap-4 sm:mt-2 sm:gap-[28px] lg:flex-row lg:items-center"
             data-node-id="59:67"
           >
-            {/* Interactive Clickable Silverstone GP Map preserving exact original vector styling */}
-            <TelemetryReveal delay={0.1} className="w-full flex-1">
+            {/* Interactive Clickable Circuit Map + Bottom Circuit Slider */}
+            <TelemetryReveal delay={0.1} className="flex w-full flex-1 flex-col gap-3">
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Interactive Silverstone GP Circuit Map — click to start or toggle DRS"
+                aria-label={`Interactive ${selectedTrack.name} GP Circuit Map — click to start or toggle DRS`}
                 onClick={() => (engineOn ? handleToggleDrs() : handleToggleEngine())}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -625,190 +674,224 @@ export function Chapter05TrackTelemetry() {
                 className="relative aspect-[842/448] w-full max-w-[842px] cursor-pointer select-none"
                 data-node-id="59:68"
               >
-                <svg
-                  viewBox="0 0 842 448"
-                  className="pointer-events-none absolute inset-0 size-full overflow-visible"
-                >
-                  <defs>
-                    <linearGradient
-                      ref={trailGradRef}
-                      id="carTrailGrad"
-                      gradientUnits="userSpaceOnUse"
-                      x1="150"
-                      y1="132"
-                      x2="198.51"
-                      y2="132.84"
-                    >
-                      <stop offset="0%" stopColor="#811311" stopOpacity="0" />
-                      <stop
-                        offset="46%"
-                        stopColor={drsOpen ? '#ff474c' : '#a42020'}
-                        stopOpacity={drsOpen ? 0.52 : 0.35}
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor={drsOpen ? '#ff7c76' : '#ff4740'}
-                        stopOpacity="0.98"
-                      />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Apex Guides & Timing Sector Rays (matching track-apex-guides.svg style) */}
-                  <path
-                    d={SILVERSTONE_GUIDE_ARCS_PATH}
-                    fill="none"
-                    stroke="#92302D"
-                    strokeWidth="1.2"
-                    strokeDasharray="4 4"
-                    opacity="0.73"
-                  />
-                  <path
-                    d={SILVERSTONE_GUIDE_RAYS_PATH}
-                    fill="none"
-                    stroke="#777071"
-                    strokeWidth="1"
-                    opacity="0.35"
-                  />
-
-                  {/* Hamilton Pit Lane & Timing Ruler Ticks (matching track-pit-lane.svg style) */}
-                  <path
-                    d={SILVERSTONE_PIT_PATH}
-                    fill="none"
-                    stroke="#A6312C"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d={SILVERSTONE_PIT_TICKS_PATH}
-                    fill="none"
-                    stroke="#92322F"
-                    strokeWidth="0.95"
-                    strokeLinecap="round"
-                  />
-
-                  {/* Dual-layer Crimson Track Glow (zero SVG Gaussian blur lag) */}
-                  <path
-                    d={SILVERSTONE_TRACK_PATH}
-                    fill="none"
-                    stroke="#D5201E"
-                    strokeWidth="26"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.16"
-                  />
-                  <path
-                    d={SILVERSTONE_TRACK_PATH}
-                    fill="none"
-                    stroke="#D5201E"
-                    strokeWidth="18"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.28"
-                  />
-
-                  {/* Circuit Outer Crimson Rail + Dark Asphalt + Center Dashed Racing Line */}
-                  <path
-                    d={SILVERSTONE_TRACK_PATH}
-                    fill="none"
-                    stroke="#A32624"
-                    strokeWidth="16"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d={SILVERSTONE_TRACK_PATH}
-                    fill="none"
-                    stroke="#231011"
-                    strokeWidth="11"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    ref={trackPathRef}
-                    d={SILVERSTONE_TRACK_PATH}
-                    fill="none"
-                    stroke="#E4433A"
-                    strokeWidth="1.35"
-                    strokeDasharray="4.5 5.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-
-                  {/* Hamilton Straight Start/Finish Line Marker */}
-                  <line
-                    x1="196"
-                    y1="122"
-                    x2="201"
-                    y2="144"
-                    stroke="#F4EFE6"
-                    strokeWidth="2.4"
-                    strokeDasharray="2.5 2.5"
-                    opacity="0.88"
-                  />
-
-                  {/* 3 Live Silverstone Apex Sector Nodes */}
-                  {apexCoords.map((pt, idx) => {
-                    const sectorNum = idx + 1;
-                    const isCurrent = engineOn && activeSector === sectorNum;
-                    return (
-                      <g key={sectorNum} transform={`translate(${pt.x}, ${pt.y})`}>
-                        <circle
-                          r={isCurrent ? 10 : 6}
-                          fill={isCurrent ? 'rgba(83,214,140,0.22)' : 'rgba(200,16,46,0.16)'}
+                <AnimatePresence mode="wait" custom={slideDir}>
+                  <motion.svg
+                    key={selectedTrack.id}
+                    custom={slideDir}
+                    viewBox="0 0 842 448"
+                    initial={
+                      shouldReduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: slideDir * 28, scale: 0.96 }
+                    }
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={
+                      shouldReduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: -slideDir * 28, scale: 0.96 }
+                    }
+                    transition={{ duration: 0.28, ease: TELEMETRY_EASE }}
+                    className="pointer-events-none absolute inset-0 size-full overflow-visible"
+                  >
+                    <defs>
+                      <linearGradient
+                        ref={trailGradRef}
+                        id="carTrailGrad"
+                        gradientUnits="userSpaceOnUse"
+                        x1="150"
+                        y1="132"
+                        x2="198.51"
+                        y2="132.84"
+                      >
+                        <stop offset="0%" stopColor="#811311" stopOpacity="0" />
+                        <stop
+                          offset="46%"
+                          stopColor={drsOpen ? '#ff474c' : '#a42020'}
+                          stopOpacity={drsOpen ? 0.52 : 0.35}
                         />
-                        <circle
-                          r={3.2}
-                          fill={isCurrent ? '#53d68c' : '#ff474c'}
-                          opacity={isCurrent ? 1 : 0.7}
+                        <stop
+                          offset="100%"
+                          stopColor={drsOpen ? '#ff7c76' : '#ff4740'}
+                          stopOpacity="0.98"
                         />
-                      </g>
-                    );
-                  })}
+                      </linearGradient>
+                    </defs>
 
-                  {/* Dynamic Dual-Pass Vector Velocity Trail */}
-                  <path
-                    ref={trailGlowRef}
-                    d="M 165 125 L 198.51 132.84"
-                    fill="none"
-                    stroke={drsOpen ? '#ff595e' : '#c8102e'}
-                    strokeOpacity={drsOpen ? 0.24 : 0.18}
-                    strokeWidth={drsOpen ? 28 : 23}
-                    strokeLinecap="round"
-                  />
-                  <path
-                    ref={trailPathRef}
-                    d="M 165 125 L 198.51 132.84"
-                    fill="none"
-                    stroke="url(#carTrailGrad)"
-                    strokeWidth={drsOpen ? 15 : 12}
-                    strokeLinecap="round"
-                  />
-
-                  {/* Animated Car 01 SVG Sprite */}
-                  <g ref={carGroupRef} transform="translate(198.51, 132.84)">
-                    {drsOpen && (
-                      <rect
-                        x="-54"
-                        y="-18"
-                        width="16"
-                        height="36"
-                        rx="6"
-                        fill="#53d68c"
-                        opacity="0.32"
+                    {/* Optional Apex Guides & Timing Sector Rays */}
+                    {selectedTrack.guideArcsPath && (
+                      <path
+                        d={selectedTrack.guideArcsPath}
+                        fill="none"
+                        stroke="#92302D"
+                        strokeWidth="1.2"
+                        strokeDasharray="4 4"
+                        opacity="0.73"
                       />
                     )}
-                    <image
-                      href="/assets/track-car-01.svg"
-                      x="-48"
-                      y="-22"
-                      width="96"
-                      height="44"
-                    />
-                  </g>
-                </svg>
+                    {selectedTrack.guideRaysPath && (
+                      <path
+                        d={selectedTrack.guideRaysPath}
+                        fill="none"
+                        stroke="#777071"
+                        strokeWidth="1"
+                        opacity="0.35"
+                      />
+                    )}
 
-                {/* CAR 01 Live Silverstone Annotation */}
+                    {/* Optional Pit Lane & Timing Ruler Ticks */}
+                    {selectedTrack.pitPath && (
+                      <path
+                        d={selectedTrack.pitPath}
+                        fill="none"
+                        stroke="#A6312C"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    )}
+                    {selectedTrack.pitTicksPath && (
+                      <path
+                        d={selectedTrack.pitTicksPath}
+                        fill="none"
+                        stroke="#92322F"
+                        strokeWidth="0.95"
+                        strokeLinecap="round"
+                      />
+                    )}
+
+                    {/* Dual-layer Crimson Track Glow (animated draw-in on track switch) */}
+                    <motion.path
+                      d={selectedTrack.path}
+                      fill="none"
+                      stroke="#D5201E"
+                      strokeWidth="26"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={shouldReduce ? undefined : { pathLength: 0.12, opacity: 0.04 }}
+                      animate={{ pathLength: 1, opacity: 0.16 }}
+                      transition={{ duration: 0.55, ease: TELEMETRY_EASE }}
+                    />
+                    <motion.path
+                      d={selectedTrack.path}
+                      fill="none"
+                      stroke="#D5201E"
+                      strokeWidth="18"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={shouldReduce ? undefined : { pathLength: 0.12, opacity: 0.08 }}
+                      animate={{ pathLength: 1, opacity: 0.28 }}
+                      transition={{ duration: 0.55, ease: TELEMETRY_EASE }}
+                    />
+
+                    {/* Circuit Outer Crimson Rail + Dark Asphalt + Center Dashed Racing Line */}
+                    <motion.path
+                      d={selectedTrack.path}
+                      fill="none"
+                      stroke="#A32624"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={shouldReduce ? undefined : { pathLength: 0.15 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.5, ease: TELEMETRY_EASE }}
+                    />
+                    <motion.path
+                      d={selectedTrack.path}
+                      fill="none"
+                      stroke="#231011"
+                      strokeWidth="11"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={shouldReduce ? undefined : { pathLength: 0.15 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.5, ease: TELEMETRY_EASE }}
+                    />
+                    <path
+                      ref={onTrackPathMount}
+                      d={selectedTrack.path}
+                      fill="none"
+                      stroke="#E4433A"
+                      strokeWidth="1.35"
+                      strokeDasharray="4.5 5.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+
+                    {/* Dynamic Start/Finish Line Marker */}
+                    <line
+                      x1={startLine.x1}
+                      y1={startLine.y1}
+                      x2={startLine.x2}
+                      y2={startLine.y2}
+                      stroke="#F4EFE6"
+                      strokeWidth="2.4"
+                      strokeDasharray="2.5 2.5"
+                      opacity="0.88"
+                    />
+
+                    {/* 3 Live Apex Sector Nodes */}
+                    {apexCoords.map((pt, idx) => {
+                      const sectorNum = idx + 1;
+                      const isCurrent = engineOn && activeSector === sectorNum;
+                      return (
+                        <g key={sectorNum} transform={`translate(${pt.x}, ${pt.y})`}>
+                          <circle
+                            r={isCurrent ? 10 : 6}
+                            fill={isCurrent ? 'rgba(83,214,140,0.22)' : 'rgba(200,16,46,0.16)'}
+                          />
+                          <circle
+                            r={3.2}
+                            fill={isCurrent ? '#53d68c' : '#ff474c'}
+                            opacity={isCurrent ? 1 : 0.7}
+                          />
+                        </g>
+                      );
+                    })}
+
+                    {/* Dynamic Dual-Pass Vector Velocity Trail */}
+                    <path
+                      ref={trailGlowRef}
+                      d="M 165 125 L 198.51 132.84"
+                      fill="none"
+                      stroke={drsOpen ? '#ff595e' : '#c8102e'}
+                      strokeOpacity={drsOpen ? 0.24 : 0.18}
+                      strokeWidth={drsOpen ? 28 : 23}
+                      strokeLinecap="round"
+                    />
+                    <path
+                      ref={trailPathRef}
+                      d="M 165 125 L 198.51 132.84"
+                      fill="none"
+                      stroke="url(#carTrailGrad)"
+                      strokeWidth={drsOpen ? 15 : 12}
+                      strokeLinecap="round"
+                    />
+
+                    {/* Animated Car 01 SVG Sprite */}
+                    <g ref={carGroupRef} transform="translate(198.51, 132.84)">
+                      {drsOpen && (
+                        <rect
+                          x="-54"
+                          y="-18"
+                          width="16"
+                          height="36"
+                          rx="6"
+                          fill="#53d68c"
+                          opacity="0.32"
+                        />
+                      )}
+                      <image
+                        href="/assets/track-car-01.svg"
+                        x="-48"
+                        y="-22"
+                        width="96"
+                        height="44"
+                      />
+                    </g>
+                  </motion.svg>
+                </AnimatePresence>
+
+                {/* CAR 01 Live Circuit Annotation */}
                 <div
                   className="pointer-events-none absolute left-[64%] top-[64%] sm:left-[73%] sm:top-[66%]"
                   data-node-id="59:97"
@@ -817,8 +900,121 @@ export function Chapter05TrackTelemetry() {
                     className="font-mono text-[8.5px] font-normal leading-[12px] whitespace-nowrap text-[#beb6a8] sm:text-[10px] sm:leading-[13px]"
                     data-node-id="59:98"
                   >
-                    {engineOn ? `CAR 01 · ${liveKmh} KM/H` : 'SILVERSTONE GP'}
+                    {engineOn ? `CAR 01 · ${liveKmh} KM/H` : selectedTrack.badgeLabel}
                   </p>
+                </div>
+              </div>
+
+              {/* Bottom Circuit Slider Dock */}
+              <div className="w-full max-w-[842px] rounded-[10px] border border-[#342225] bg-[#121216]/95 px-3.5 py-2.5 shadow-[0_6px_18px_rgba(0,0,0,0.35)] sm:px-4 sm:py-3">
+                <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[10px] sm:text-[11px]">
+                  <div className="flex items-center gap-2 text-[#beb6a8]">
+                    <span className="font-bold tracking-[0.06em] text-[#f45b56]">
+                      CIRCUIT SLIDER
+                    </span>
+                    <span className="text-[#5e5652]">//</span>
+                    <span className="tabular-nums text-[#f4efe6]">
+                      {String(selectedIndex + 1).padStart(2, '0')} / {F1_TRACKS.length}
+                    </span>
+                  </div>
+
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={selectedTrack.id}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18 }}
+                      className="flex items-center gap-2 truncate"
+                    >
+                      <span className="font-bold tracking-[0.06em] text-[#ff5d58]">
+                        {selectedTrack.countryCode}
+                      </span>
+                      <span className="truncate font-semibold text-[#f4efe6]">
+                        {selectedTrack.name.toUpperCase()}
+                      </span>
+                      <span className="hidden text-[#7c746c] sm:inline">
+                        · {selectedTrack.turningDensity}
+                      </span>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                <div className="flex items-center gap-2.5 sm:gap-3">
+                  <button
+                    type="button"
+                    aria-label="Previous circuit"
+                    onClick={() => {
+                      const prevIdx =
+                        (selectedIndex - 1 + F1_TRACKS.length) % F1_TRACKS.length;
+                      handleSelectTrack(F1_TRACKS[prevIdx].id);
+                    }}
+                    className="telemetry-btn flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[#3b3436] bg-[#1a1a20] font-mono text-[14px] text-[#f4efe6] hover:border-[#e23e38] hover:text-[#ff5d58]"
+                  >
+                    ‹
+                  </button>
+
+                  <div className="relative flex flex-1 flex-col gap-1.5">
+                    <div className="relative flex h-[18px] items-center">
+                      {/* Track groove */}
+                      <div className="h-[4px] w-full overflow-hidden rounded-full bg-[#24161a]">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#a32624] via-[#e23e38] to-[#ff5d58] transition-all duration-200"
+                          style={{
+                            width: `${(selectedIndex / (F1_TRACKS.length - 1)) * 100}%`,
+                          }}
+                        />
+                      </div>
+                      {/* Range input */}
+                      <input
+                        type="range"
+                        min={0}
+                        max={F1_TRACKS.length - 1}
+                        step={1}
+                        value={selectedIndex}
+                        aria-label="Slide to select Formula 1 circuit"
+                        onChange={(e) => {
+                          const idx = Number(e.target.value);
+                          const target = F1_TRACKS[idx];
+                          if (target) handleSelectTrack(target.id);
+                        }}
+                        className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent accent-[#e23e38] [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#f4efe6] [&::-moz-range-thumb]:bg-[#e23e38] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#f4efe6] [&::-webkit-slider-thumb]:bg-[#e23e38] [&::-webkit-slider-thumb]:shadow-[0_0_10px_rgba(226,62,56,0.75)]"
+                      />
+                    </div>
+
+                    {/* 10 Step Tick Nodes */}
+                    <div className="flex items-center justify-between px-[5px]">
+                      {F1_TRACKS.map((track, idx) => {
+                        const active = idx === selectedIndex;
+                        return (
+                          <button
+                            key={track.id}
+                            type="button"
+                            title={`${track.name} (${track.countryCode})`}
+                            aria-label={`Select ${track.name}`}
+                            onClick={() => handleSelectTrack(track.id)}
+                            className={`h-[4px] cursor-pointer rounded-full transition-all duration-200 ${
+                              active
+                                ? 'w-3.5 bg-[#ff5d58] shadow-[0_0_6px_rgba(255,93,88,0.8)]'
+                                : 'w-1.5 bg-[#3b2c30] hover:bg-[#8c4143]'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    aria-label="Next circuit"
+                    onClick={() => {
+                      const nextIdx = (selectedIndex + 1) % F1_TRACKS.length;
+                      handleSelectTrack(F1_TRACKS[nextIdx].id);
+                    }}
+                    className="telemetry-btn flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-[6px] border border-[#3b3436] bg-[#1a1a20] font-mono text-[14px] text-[#f4efe6] hover:border-[#e23e38] hover:text-[#ff5d58]"
+                  >
+                    ›
+                  </button>
                 </div>
               </div>
             </TelemetryReveal>
@@ -1020,17 +1216,19 @@ export function Chapter05TrackTelemetry() {
                     </motion.button>
                   </div>
 
-                  {/* Real-Time Lap Distance Progress Bar (0m -> 589.1m) */}
+                  {/* Real-Time Lap Distance Progress Bar */}
                   <div className="flex flex-col gap-1 pt-0.5">
                     <div className="flex items-center justify-between font-mono text-[9.5px] tabular-nums text-[#beb6a8]">
                       <span>LAP DISTANCE PROGRESS</span>
-                      <span className="text-[#f4efe6]">{lapMeters}m / 589m</span>
+                      <span className="text-[#f4efe6]">
+                        {lapMeters}m / {Math.round(selectedTrack.scaleMeters)}m
+                      </span>
                     </div>
                     <div className="h-[4px] w-full overflow-hidden rounded-full bg-[#24161a]">
                       <div
                         className="h-full w-full origin-left bg-gradient-to-r from-[#c8102e] via-[#ff474c] to-[#53d68c]"
                         style={{
-                          transform: `scaleX(${Math.min(1, lapMeters / SILVERSTONE_TEST_TRACK_M)})`,
+                          transform: `scaleX(${Math.min(1, lapMeters / selectedTrack.scaleMeters)})`,
                         }}
                       />
                     </div>
