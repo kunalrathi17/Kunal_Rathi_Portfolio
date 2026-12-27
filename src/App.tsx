@@ -17,6 +17,7 @@ import { GarageIntroOverlay } from './components/GarageIntroOverlay';
 import { RaceScrollProgress } from './components/MotionPrimitives';
 import { CvSuperLicenseModal, ProjectInspectModal } from './components/TelemetryModals';
 
+
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [cvModalOpen, setCvModalOpen] = useState(false);
