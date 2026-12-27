@@ -771,10 +771,26 @@ export function Chapter03ProjectSimulator({
             {/* Bottom Live Telemetry Readout (clean responsive wrapping on small screens) */}
             <p className="font-mono text-[9.5px] leading-[13px] text-[#a7a8b3] sm:text-[10px] lg:pl-[121px]">
               {PROJECTS[activeIndex]?.repoUrl ? (
-                <a href={PROJECTS[activeIndex].repoUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[#f4efe6]">
+                <a
+                  href={PROJECTS[activeIndex].repoUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-[#f4efe6]"
+                >
                   REPO: {PROJECTS[activeIndex].repoUrl?.replace('https://github.com/', '')} ↗
                 </a>
-              ) : 'COMING SOON'}
+              ) : PROJECTS[activeIndex]?.liveUrl ? (
+                <a
+                  href={PROJECTS[activeIndex].liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-[#f4efe6]"
+                >
+                  LIVE: {PROJECTS[activeIndex].liveUrl?.replace(/^https?:\/\//, '')} ↗
+                </a>
+              ) : (
+                'STATUS: ACTIVE'
+              )}
             </p>
           </div>
 
