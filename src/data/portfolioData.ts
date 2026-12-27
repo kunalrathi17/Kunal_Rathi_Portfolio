@@ -391,7 +391,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'LinkVault',
     summary:
       'Zero-dependency personal link and resource vault engineered for instant search.',
-    status: 'Ideation',
+    status: 'Built',
     stack: ['TypeScript', 'Local Storage Index', 'Keyboard-First UI'],
     telemetryNote:
       'Sub-millisecond fuzzy search over tagged engineering bookmarks with offline persistence.',
@@ -401,7 +401,7 @@ export const PROJECTS: ProjectItem[] = [
     pos: '4',
     title: 'F1  Paddock - Portfolio',
     summary: 'A complete portfolio website based on Formula 1 theme',
-    status: 'Concept',
+    status: 'Live',
     stack: ['React 19', 'Motion', 'Tailwind CSS v4', 'SVG Telemetry'],
     telemetryNote:
       'Interactive race-control dossier featuring live wind-tunnel streamlines and a spline-driven track telemetry simulator.',

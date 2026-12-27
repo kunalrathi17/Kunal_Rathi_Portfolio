@@ -597,7 +597,7 @@ export function Chapter05TrackTelemetry() {
                 className="font-mono text-[12px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
                 data-node-id="59:60"
               >
-                PLay the Game · {selectedTrack.gpTitle}
+                Play the Game · {selectedTrack.gpTitle}
               </p>
             </TelemetryReveal>
 
