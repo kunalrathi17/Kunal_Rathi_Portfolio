@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   CONTACT_CHANNELS_ROW_1,
@@ -12,6 +12,7 @@ import {
   TelemetryText,
   useOffscreenPause,
 } from './MotionPrimitives';
+import { raceAudio } from '../utils/raceAudio';
 
 function ContactCard({
   channel,
@@ -115,6 +116,37 @@ export function Chapter06TeamRadio() {
   const shouldReduce = useReducedMotion();
   const [radioHot, setRadioHot] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    return raceAudio.subscribeTeamRadio(setIsPlaying);
+  }, []);
+
+  useEffect(() => {
+    const section = loopRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          raceAudio.setTeamRadioAudio(false);
+        }
+      },
+      { rootMargin: '0px', threshold: 0.15 }
+    );
+    io.observe(section);
+    return () => io.disconnect();
+  }, [loopRef]);
+
+  useEffect(() => {
+    return () => {
+      raceAudio.setTeamRadioAudio(false);
+    };
+  }, []);
+
+  const handleToggleRadio = () => {
+    raceAudio.unlock();
+    raceAudio.setTeamRadioAudio(!isPlaying);
+  };
 
   const handleCopyToast = (msg: string) => {
     setToastMsg(msg);
@@ -159,37 +191,96 @@ export function Chapter06TeamRadio() {
             </TelemetryReveal>
           </div>
 
-          {/* Pit-to-car Animated Radio Waveform (65 Bars) */}
+          {/* Pit-to-car Animated Radio Waveform (65 Bars) + Team Radio Music Toggle */}
           <div
-            className="flex items-center justify-between gap-4"
+            className="flex flex-wrap items-center justify-between gap-4"
             data-node-id="55:80"
           >
-            <div
-              className="flex h-[44px] w-full max-w-[373px] items-center gap-[2px] sm:gap-[3px]"
-              data-node-id="55:81"
+            <button
+              type="button"
+              onClick={handleToggleRadio}
+              aria-pressed={isPlaying}
+              aria-label={
+                isPlaying
+                  ? 'Pause Team Radio track Lose My Mind'
+                  : 'Play Team Radio track Lose My Mind from 0:23'
+              }
+              className="group flex cursor-pointer items-center gap-3 rounded-lg py-1 pr-2 text-left transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8102e]"
             >
-              {RADIO_WAVEFORM_BARS.map((bar, idx) => (
+              <div
+                className="flex h-[44px] w-full max-w-[373px] items-center gap-[2px] sm:gap-[3px]"
+                data-node-id="55:81"
+              >
+                {RADIO_WAVEFORM_BARS.map((bar, idx) => {
+                  const active = radioHot || isPlaying;
+                  return (
+                    <span
+                      key={idx}
+                      className={`loop-anim block w-[2.5px] shrink-0 rounded-[1.4px] transition-colors duration-200 sm:w-[2.75px] ${
+                        bar.bright
+                          ? active
+                            ? 'bg-[#c8102e]'
+                            : 'bg-[#e36274a3]'
+                          : active
+                            ? 'bg-[#e36274a3]'
+                            : 'bg-[#e3627470]'
+                      }`}
+                      style={{
+                        height: `${bar.h}px`,
+                        animation:
+                          shouldReduce || !inView
+                            ? undefined
+                            : `radioBarWave ${
+                                active ? 0.75 + (idx % 5) * 0.12 : 1.55 + (idx % 6) * 0.18
+                              }s ease-in-out ${(idx % 11) * 0.09}s infinite`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              <span
+                className={`telemetry-btn inline-flex h-[34px] shrink-0 items-center gap-2 rounded-full border pl-1.5 pr-3.5 font-mono text-[11px] font-semibold tracking-[0.06em] ${
+                  isPlaying
+                    ? 'border-[#9e0c24] bg-[#c8102e] text-[#f4efe6] shadow-[0_4px_14px_rgba(200,16,46,0.28)] group-hover:bg-[#b50e29]'
+                    : 'border-[#222838] bg-[#111116] text-[#f4efe6] shadow-[0_3px_10px_rgba(17,17,22,0.16)] group-hover:border-[#c8102e] group-hover:shadow-[0_4px_14px_rgba(200,16,46,0.22)]'
+                }`}
+              >
                 <span
-                  key={idx}
-                  className={`loop-anim block w-[2.5px] shrink-0 rounded-[1.4px] transition-colors duration-200 sm:w-[2.75px] ${
-                    bar.bright
-                      ? radioHot
-                        ? 'bg-[#c8102e]'
-                        : 'bg-[#e36274a3]'
-                      : 'bg-[#e3627470]'
+                  className={`flex size-[22px] shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isPlaying ? 'bg-[#111116]/25 text-[#f4efe6]' : 'bg-[#c8102e] text-[#f4efe6]'
                   }`}
-                  style={{
-                    height: `${bar.h}px`,
-                    animation:
-                      shouldReduce || !inView
-                        ? undefined
-                        : `radioBarWave ${
-                            radioHot ? 0.75 + (idx % 5) * 0.12 : 1.55 + (idx % 6) * 0.18
-                          }s ease-in-out ${(idx % 11) * 0.09}s infinite`,
-                  }}
-                />
-              ))}
-            </div>
+                >
+                  {isPlaying ? (
+                    <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 fill-current">
+                      <rect x="2.2" y="2" width="2.6" height="8" rx="0.6" />
+                      <rect x="7.2" y="2" width="2.6" height="8" rx="0.6" />
+                    </svg>
+                  ) : (
+                    <svg aria-hidden="true" viewBox="0 0 12 12" className="ml-[1px] size-2.5 fill-current">
+                      <path d="M2.8 1.9v8.2a.5.5 0 0 0 .77.42l6.5-4.1a.5.5 0 0 0 0-.84l-6.5-4.1a.5.5 0 0 0-.77.42Z" />
+                    </svg>
+                  )}
+                </span>
+
+                <span className="flex items-center gap-1.5 whitespace-nowrap">
+                  {isPlaying ? (
+                    <>
+                      <span className="size-1.5 rounded-full bg-[#f4efe6] animate-pulse" />
+                      <span>ON AIR</span>
+                      <span className="text-[#f4efe6]/60">//</span>
+                      <span className="text-[#f4efe6]/90">LOSE MY MIND</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>TEAM RADIO</span>
+                      <span className="text-[#f4efe6]/45">//</span>
+                      <span className="text-[#e36274]">0:23</span>
+                    </>
+                  )}
+                </span>
+              </span>
+            </button>
 
             {toastMsg && (
               <motion.span

@@ -3,7 +3,11 @@
  * Always active automatically (no entrance/hero audio, no mute switch or reduced-motion block):
  * - Wind Tunnel: `/audio/wind-tunnel.mp3` via seamless looping HTMLAudioElement + smooth volume/rate dynamics
  * - Silverstone Race Game: `/audio/start.mp3`, `/audio/engine.mp3`, gear shifts, DRS boost, and checkered flag fanfare
+ * - Team Radio (`#team-radio`): `/audio/lose-my-mind.mp3` starting from 0:23 with smooth volume ramp & loop
  */
+
+const TEAM_RADIO_START_SEC = 23;
+const TEAM_RADIO_VOLUME = 0.55;
 
 class RaceAudioEngine {
   private ctx: AudioContext | null = null;
@@ -27,6 +31,13 @@ class RaceAudioEngine {
     wingAngle: 10,
     drsOpen: true,
   };
+
+  /* Team Radio Music HTMLAudioElement (`/audio/lose-my-mind.mp3` from 0:23) */
+  private teamRadioEl: HTMLAudioElement | null = null;
+  private teamRadioTargetVol = 0;
+  private teamRadioRampRaf = 0;
+  private teamRadioDesiredActive = false;
+  private teamRadioListeners = new Set<(playing: boolean) => void>();
 
   /* Continuous Silverstone Engine Stem Loop Nodes */
   private engineSource: AudioBufferSourceNode | null = null;
@@ -52,6 +63,28 @@ class RaceAudioEngine {
       wind.loop = true;
       wind.volume = 0;
       this.windEl = wind;
+
+      const radio = new Audio('/audio/lose-my-mind.mp3');
+      radio.preload = 'auto';
+      radio.volume = 0;
+      radio.addEventListener('loadedmetadata', () => {
+        if (radio.duration > TEAM_RADIO_START_SEC && radio.currentTime < TEAM_RADIO_START_SEC) {
+          radio.currentTime = TEAM_RADIO_START_SEC;
+        }
+      });
+      radio.addEventListener('play', () => this.notifyTeamRadio(true));
+      radio.addEventListener('pause', () => this.notifyTeamRadio(false));
+      radio.addEventListener('ended', () => {
+        if (this.teamRadioDesiredActive) {
+          radio.currentTime =
+            radio.duration > TEAM_RADIO_START_SEC ? TEAM_RADIO_START_SEC : 0;
+          radio.play().catch(() => this.notifyTeamRadio(false));
+        } else {
+          this.notifyTeamRadio(false);
+        }
+      });
+      radio.addEventListener('error', () => this.notifyTeamRadio(false));
+      this.teamRadioEl = radio;
 
       /* Eagerly prefetch race-game audio bytes on boot so engine + launch never wait on network later */
       this.prefetchRaceStems();
@@ -100,6 +133,11 @@ class RaceAudioEngine {
         this.windEl.muted = false;
         this.windEl.play().catch(() => {});
       }
+      if (this.teamRadioDesiredActive && this.teamRadioEl && this.teamRadioEl.paused) {
+        this.ensureTeamRadioOffset(this.teamRadioEl);
+        this.teamRadioEl.muted = false;
+        this.teamRadioEl.play().catch(() => {});
+      }
       this.unlock();
     };
 
@@ -114,11 +152,20 @@ class RaceAudioEngine {
       if (document.hidden) {
         this.setWindTunnelAudio(false, 96, 10, true);
         this.updateEngineTelemetry(false, 0, 4, false);
+        if (this.teamRadioEl && !this.teamRadioEl.paused) {
+          this.teamRadioEl.pause();
+        }
         if (this.ctx && this.ctx.state === 'running') {
           this.ctx.suspend().catch(() => {});
         }
-      } else if (this.unlocked && this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+      } else {
+        if (this.unlocked && this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        if (this.teamRadioDesiredActive && this.teamRadioEl && this.teamRadioEl.paused) {
+          this.ensureTeamRadioOffset(this.teamRadioEl);
+          this.teamRadioEl.play().catch(() => {});
+        }
       }
     });
   }
@@ -348,6 +395,78 @@ class RaceAudioEngine {
       el.play().catch(() => {});
     }
     this.driveWindRamp();
+  }
+
+  /* ────────────────────────────────────────────────────────── */
+  /* 2b. TEAM RADIO MUSIC (`/audio/lose-my-mind.mp3` @ 0:23)    */
+  /* ────────────────────────────────────────────────────────── */
+
+  private notifyTeamRadio(playing: boolean) {
+    this.teamRadioListeners.forEach((cb) => cb(playing));
+  }
+
+  private ensureTeamRadioOffset(el: HTMLAudioElement) {
+    if (el.readyState >= 1) {
+      const startAt = el.duration > TEAM_RADIO_START_SEC ? TEAM_RADIO_START_SEC : 0;
+      if (el.currentTime < startAt || el.ended) {
+        el.currentTime = startAt;
+      }
+    }
+  }
+
+  private driveTeamRadioRamp() {
+    if (this.teamRadioRampRaf) return;
+    const step = () => {
+      const el = this.teamRadioEl;
+      if (!el) {
+        this.teamRadioRampRaf = 0;
+        return;
+      }
+      const diff = this.teamRadioTargetVol - el.volume;
+      if (Math.abs(diff) <= 0.025) {
+        el.volume = Math.max(0, Math.min(1, this.teamRadioTargetVol));
+        if (this.teamRadioTargetVol === 0 && !el.paused) {
+          el.pause();
+        }
+        this.teamRadioRampRaf = 0;
+        return;
+      }
+      el.volume = Math.max(0, Math.min(1, el.volume + diff * 0.2));
+      this.teamRadioRampRaf = window.requestAnimationFrame(step);
+    };
+    this.teamRadioRampRaf = window.requestAnimationFrame(step);
+  }
+
+  subscribeTeamRadio(cb: (playing: boolean) => void): () => void {
+    this.teamRadioListeners.add(cb);
+    cb(!!this.teamRadioEl && !this.teamRadioEl.paused);
+    return () => {
+      this.teamRadioListeners.delete(cb);
+    };
+  }
+
+  setTeamRadioAudio(active: boolean) {
+    this.teamRadioDesiredActive = active;
+    const el = this.teamRadioEl;
+    if (!el) return;
+
+    if (!active) {
+      this.teamRadioTargetVol = 0;
+      this.driveTeamRadioRamp();
+      return;
+    }
+
+    this.ensureTeamRadioOffset(el);
+    el.muted = false;
+    this.teamRadioTargetVol = TEAM_RADIO_VOLUME;
+
+    if (el.paused) {
+      el.volume = Math.max(0.12, TEAM_RADIO_VOLUME * 0.35);
+      el.play().catch(() => {
+        this.notifyTeamRadio(false);
+      });
+    }
+    this.driveTeamRadioRamp();
   }
 
   /* ────────────────────────────────────────────────────────── */
