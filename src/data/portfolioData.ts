@@ -221,6 +221,13 @@ export const TROPHY_DECK_CARDS: TrophyDeckCard[] = [
         meta: 'OCT 2026',
         imageSrc: '/assets/certificates/tantrafiesta-2026.png',
       },
+      {
+        id: 'codechef-500-difficulty',
+        title: 'CodeChef — 500 Difficulty Rating',
+        subtitle: 'Certificate of Completion · ID: 2d3eb2f',
+        meta: 'DEC 2026',
+        imageSrc: '/assets/certificates/codechef-500-difficulty.webp',
+      },
     ],
   },
 ];
