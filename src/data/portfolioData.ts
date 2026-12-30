@@ -24,10 +24,10 @@ export interface HeroStat {
 export const HERO_STATS: HeroStat[] = [
   {
     label: 'RACE CARS',
-    value: '06',
-    numericValue: 6,
+    value: '05',
+    numericValue: 5,
     padZero: true,
-    caption: 'ON GITHUB',
+    caption: 'SELECTED PROJECTS',
   },
   {
     label: 'POLE POSITIONS',
@@ -165,12 +165,6 @@ export const TROPHY_DECK_CARDS: TrophyDeckCard[] = [
     spriteHeight: '710.71%',
     entries: [
       {
-        id: 'demodays-part',
-        title: 'Demodays',
-        subtitle: 'Organized by CRISPR',
-        meta: 'COMPETED',
-      },
-      {
         id: 'seva-innovation',
         title: 'Seva Innovation Challenge',
         subtitle: 'Indian Government Initiative',
@@ -197,9 +191,9 @@ export const TROPHY_DECK_CARDS: TrophyDeckCard[] = [
     entries: [
       {
         id: 'demodays-win',
-        title: 'Demodays',
-        subtitle: 'by CRISPR · Overall Winner',
-        meta: '1ST PRIZE',
+        title: 'CampusVoice — Demo Days',
+        subtitle: 'Organized by CRISPR · 1st Place',
+        meta: '1ST PLACE',
       },
     ],
   },
@@ -349,13 +343,14 @@ export const TECH_STACK_ROW_2: TechBayCard[] = [
     totalBars: 8,
     activeBars: 4,
   },
-  {
-    id: 'postgresql-standby',
-    totalBars: 8,
-    activeBars: 5,
-    isBlankBay: true,
-  },
 ];
+
+export interface ProjectCaseStudy {
+  award?: string;
+  flow: Array<{ step: string; label: string; detail: string }>;
+  specifics: Array<{ label: string; detail: string }>;
+  demoNote?: string;
+}
 
 export interface ProjectItem {
   pos: string;
@@ -366,6 +361,7 @@ export interface ProjectItem {
   telemetryNote: string;
   liveUrl?: string;
   repoUrl?: string;
+  caseStudy?: ProjectCaseStudy;
 }
 
 export const PROJECTS: ProjectItem[] = [
@@ -373,13 +369,35 @@ export const PROJECTS: ProjectItem[] = [
     pos: '1',
     title: 'CampusVoice',
     summary:
-      'University grievance intelligence platform using Gemini AI vector embeddings and Supabase.',
-    status: 'Flagship',
-    stack: ['Next.js', 'Gemini AI', 'pgvector', 'Supabase', 'TypeScript'],
+      'Demo Days 1st-place campus grievance platform using Gemini embeddings to group duplicate reports—and letting students undo a wrong AI match.',
+    status: '1st Place · Demo Days',
+    stack: ['React', 'TypeScript', 'Vite', 'Supabase', 'Gemini Embeddings'],
     telemetryNote:
-      'Semantic similarity clustering groups duplicate student issues into actionable administrative tickets with live resolution tracking.',
+      'When the AI groups two unrelated reports (0.85 similarity threshold), the original student can detach their child report by clearing its parent reference, then confirm or reopen after repair.',
     liveUrl: 'https://campus-voice-phi.vercel.app',
     repoUrl: 'https://github.com/kunalrathi17/Campus-Voice',
+    caseStudy: {
+      award: '1ST PLACE / DEMO DAYS · TEAM PROJECT',
+      flow: [
+        { step: '01', label: 'SUBMIT', detail: '“Block B cooler has no water.”' },
+        { step: '02', label: 'MATCH', detail: 'App groups it with a Block A report.' },
+        { step: '03', label: 'CORRECT', detail: 'Student spots the wrong block and separates it.' },
+      ],
+      specifics: [
+        {
+          label: 'Matching',
+          detail: 'Client requests a similarity match with a 0.85 threshold (matching setting; false-match accuracy still to be measured).',
+        },
+        {
+          label: 'Correction',
+          detail: 'Author can detach a child report by clearing its parent reference so it becomes independent again, then confirm repair or reopen.',
+        },
+        {
+          label: 'Ownership',
+          detail: 'Team project built for Demo Days; live site opens on Google sign-in (redacted issue queue recommended for first demo frame).',
+        },
+      ],
+    },
   },
   {
     pos: '2',
@@ -397,11 +415,11 @@ export const PROJECTS: ProjectItem[] = [
     pos: '3',
     title: 'LinkVault',
     summary:
-      'Zero-dependency personal link and resource vault engineered for instant search.',
+      'A single-file bookmark manager with local storage and search across five fields.',
     status: 'Built',
-    stack: ['TypeScript', 'Local Storage Index', 'Keyboard-First UI'],
+    stack: ['HTML5', 'JavaScript', 'LocalStorage', 'No Build Step'],
     telemetryNote:
-      'Sub-millisecond fuzzy search over tagged engineering bookmarks with offline persistence.',
+      'Single HTML file with inline JavaScript substring search across title, URL, description, tag, and category, persisted in device-local storage.',
     repoUrl: 'https://github.com/kunalrathi17/LinkVault',
   },
   {
@@ -445,6 +463,17 @@ export interface ContactChannel {
 
 export const CONTACT_CHANNELS_ROW_1: ContactChannel[] = [
   {
+    id: 'email',
+    category: 'PRIMARY COMM // ENVELOPE',
+    name: 'EMAIL',
+    address: 'kunalrathi0143@gmail.com',
+    href: 'mailto:kunalrathi0143@gmail.com',
+    copyValue: 'kunalrathi0143@gmail.com',
+    iconBg: '#292e3b',
+    iconSrc: '/assets/brand-email.svg',
+    arrowSrc: '/assets/icon-outbound-arrow.svg',
+  },
+  {
     id: 'linkedin',
     category: 'PADDOCK NETWORK // PROFESSIONAL',
     name: 'LINKEDIN',
@@ -467,6 +496,20 @@ export const CONTACT_CHANNELS_ROW_1: ContactChannel[] = [
     arrowSrc: '/assets/icon-outbound-arrow.svg',
     external: true,
   },
+];
+
+export const CONTACT_CHANNELS_ROW_2: ContactChannel[] = [
+  {
+    id: 'codechef',
+    category: 'QUALIFYING // CP PROFILE',
+    name: 'CodeChef',
+    address: 'codechef.com/users/lostpointer04',
+    href: 'https://www.codechef.com/users/lostpointer04',
+    iconBg: '#192032',
+    iconSrc: '/assets/brand-codechef.svg',
+    arrowSrc: '/assets/icon-outbound-arrow-alt.svg',
+    external: true,
+  },
   {
     id: 'instagram',
     category: 'PADDOCK LIFE // SOCIAL',
@@ -476,44 +519,6 @@ export const CONTACT_CHANNELS_ROW_1: ContactChannel[] = [
     iconBg: 'linear-gradient(180deg, #a744ad 0%, #dc386e 53%, #ef6858 100%)',
     iconSrc: '/assets/brand-instagram.svg',
     arrowSrc: '/assets/icon-outbound-arrow.svg',
-    external: true,
-  },
-];
-
-export const CONTACT_CHANNELS_ROW_2: ContactChannel[] = [
-  {
-    id: 'whatsapp',
-    category: 'TEAM RADIO // DIRECT CHANNEL',
-    name: 'WHATSAPP',
-    address: '+91 92255 27769',
-    href: 'https://wa.me/919225527769',
-    copyValue: '+91 92255 27769',
-    iconBg: '#16755f',
-    iconSrc: '/assets/brand-whatsapp.svg',
-    arrowSrc: '/assets/icon-outbound-arrow.svg',
-    external: true,
-  },
-  {
-    id: 'email',
-    category: 'PRIMARY COMM // ENVELOPE',
-    name: 'EMAIL',
-    address: 'kunalrathi0143@gmail.com',
-    href: 'mailto:kunalrathi0143@gmail.com',
-    copyValue: 'kunalrathi0143@gmail.com',
-    iconBg: '#292e3b',
-    iconSrc: '/assets/brand-email.svg',
-    arrowSrc: '/assets/icon-outbound-arrow.svg',
-  },
-  {
-    id: 'codechef',
-    category: 'QUALIFYING // CP PROFILE',
-    name: 'CodeChef',
-    address: 'codechef.com/users/lostpointer04',
-    href: 'https://www.codechef.com/users/lostpointer04',
-    iconBg: '#192032',
-    iconSrc: '/assets/brand-codechef.svg',
-    isFeatured: true,
-    arrowSrc: '/assets/icon-outbound-arrow-alt.svg',
     external: true,
   },
 ];

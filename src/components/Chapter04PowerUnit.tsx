@@ -61,14 +61,14 @@ function EngineeringBayCard({
       ) : (
         <div className="relative z-10 flex w-full flex-col gap-1.5 lg:gap-[10px]">
           <div className="flex flex-col gap-px">
-            <p className="font-roboto-mono text-[14.5px] font-bold leading-[19px] text-[#faf7f2] transition-colors duration-150 group-hover:text-white sm:text-[18.5px] sm:leading-[23px]">
+            <p className="font-mono text-[14.5px] font-bold leading-[19px] text-[#faf7f2] transition-colors duration-150 group-hover:text-white sm:text-[18.5px] sm:leading-[23px]">
               {card.name}
             </p>
-            <p className="font-roboto-mono text-[9px] font-normal leading-[12.5px] text-[#a6b1c0] sm:text-[10.2px] sm:leading-[15px]">
+            <p className="font-mono text-[9px] font-normal leading-[12.5px] text-[#a6b1c0] sm:text-[10.2px] sm:leading-[15px]">
               {card.role}
             </p>
           </div>
-          <p className="font-roboto text-[11px] font-normal leading-[15.5px] text-[#beb6a8] sm:text-[12.6px] sm:leading-[19.5px] sm:text-[#faf7f2]">
+          <p className="font-sans text-[11px] font-normal leading-[15.5px] text-[#beb6a8] sm:text-[12.6px] sm:leading-[19.5px] sm:text-[#faf7f2]">
             {card.description}
           </p>
         </div>
@@ -239,12 +239,12 @@ export function Chapter04PowerUnit() {
       </div>
 
       {/* Foreground Content */}
-      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-9 sm:gap-[44px] sm:px-10 sm:py-14 lg:gap-[64px] lg:px-[75px] lg:py-[73px]">
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-9 sm:gap-[44px] sm:px-10 sm:py-14 lg:gap-[64px] lg:px-16 lg:py-[73px] xl:px-[112px]">
         {/* Chapter Heading */}
         <div className="flex w-full flex-col gap-[10px]" data-node-id="45:169">
           <TelemetryReveal yOffset={10}>
             <p
-              className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+              className="font-mono text-[13px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
               data-node-id="45:170"
             >
               {`CAR SETUP & ENGINEERING BAYS`}
@@ -253,46 +253,30 @@ export function Chapter04PowerUnit() {
           <div className="flex flex-col gap-[11px]" data-node-id="45:171">
             <TelemetryText
               text="POWER UNIT // TECH STACK"
-              className="font-roboto-mono text-[28px] font-bold leading-[1.2] text-[#faf7f2] sm:text-[38px] lg:text-[44.5px] lg:leading-[62px]"
+              className="font-syne text-[32px] font-bold leading-[1.125] text-[#faf7f2] sm:text-[40px] lg:text-[44px] lg:leading-[50px]"
             />
             <TelemetryReveal delay={0.14} yOffset={8}>
               <p
-                className="font-roboto-mono text-[13px] font-normal leading-[21px] text-[#a6b1c0] sm:text-[14.6px]"
+                className="font-mono text-[13px] font-normal leading-[21px] text-[#a6b1c0] sm:text-[14.6px]"
                 data-node-id="45:173"
               >
-                {`ENGINEERING SPEC SHEET `}
+                {`ENGINEERING SPEC SHEET // BARS INDICATE RELATIVE PRODUCTION USAGE`}
               </p>
             </TelemetryReveal>
           </div>
         </div>
 
-        {/* Unified sequential grid on mobile/tablet (zero mid-grid holes), original 2x5 bays on desktop */}
+        {/* 3x3 grid on tablet/desktop (2-col + full-width 9th card on narrow phones) */}
         <div className="w-full" data-node-id="45:174">
-          <div className="grid w-full grid-cols-2 gap-2.5 sm:gap-[18px] md:grid-cols-3 lg:hidden">
-            {[...TECH_STACK_ROW_1, ...TECH_STACK_ROW_2.filter((card) => !card.isBlankBay)].map(
-              (card, idx, all) => (
-                <EngineeringBayCard
-                  key={card.id}
-                  card={card}
-                  index={idx}
-                  className={idx === all.length - 1 ? 'col-span-2 md:col-span-1' : ''}
-                />
-              )
-            )}
-          </div>
-
-          <div className="hidden w-full flex-col gap-[18px] lg:flex">
-            <div className="grid w-full grid-cols-5 gap-[18px]" data-node-id="45:175">
-              {TECH_STACK_ROW_1.map((card, idx) => (
-                <EngineeringBayCard key={card.id} card={card} index={idx} />
-              ))}
-            </div>
-
-            <div className="grid w-full grid-cols-5 gap-[18px]" data-node-id="45:286">
-              {TECH_STACK_ROW_2.map((card, idx) => (
-                <EngineeringBayCard key={card.id} card={card} index={idx + 5} />
-              ))}
-            </div>
+          <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-[18px]">
+            {[...TECH_STACK_ROW_1, ...TECH_STACK_ROW_2].map((card, idx, all) => (
+              <EngineeringBayCard
+                key={card.id}
+                card={card}
+                index={idx}
+                className={idx === all.length - 1 ? 'col-span-2 sm:col-span-1' : ''}
+              />
+            ))}
           </div>
         </div>
       </div>

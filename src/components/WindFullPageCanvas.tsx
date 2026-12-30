@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { TELEMETRY_EASE } from './MotionPrimitives';
+import { AnimatePresence } from 'motion/react';
 
 interface WindFullPageCanvasProps {
   active: boolean;
@@ -284,8 +283,6 @@ export function WindFullPageCanvas({
     };
   }, [active]);
 
-  const machStr = ((windSpeed / 100) * (drsOpen ? 0.29 : 0.25)).toFixed(2);
-
   return (
     <AnimatePresence>
       {active && (
@@ -294,20 +291,6 @@ export function WindFullPageCanvas({
           className="pointer-events-none fixed inset-0 z-[40] overflow-hidden"
         >
           <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />
-
-          {/* Floating Corner Tunnel Telemetry Readout */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.25, ease: TELEMETRY_EASE }}
-            className="fixed bottom-4 left-4 z-[42] flex items-center gap-2 rounded-full border border-[#ff474c]/55 bg-[#09090b]/90 px-3.5 py-1.5 shadow-[0_0_24px_rgba(200,16,46,0.38)] sm:bottom-6 sm:left-6"
-          >
-            <span className="size-2 rounded-full bg-[#53d68c] shadow-[0_0_8px_#53d68c]" />
-            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#f4efe6] sm:text-[11px]">
-              FULL-CHAMBER WIND · MACH {machStr} · {Math.round(windSpeed)}%
-            </span>
-          </motion.div>
         </div>
       )}
     </AnimatePresence>

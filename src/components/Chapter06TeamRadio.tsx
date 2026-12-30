@@ -163,7 +163,7 @@ export function Chapter06TeamRadio() {
       className="relative w-full overflow-hidden bg-[#f4efe6]"
       data-node-id="5:105"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[26px] sm:px-10 sm:pt-14 sm:pb-10 lg:px-[112px] lg:pt-[76px] lg:pb-[38px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[26px] sm:px-10 sm:pt-14 sm:pb-10 lg:px-16 lg:pt-[76px] lg:pb-[38px] xl:px-[112px]">
         {/* Race Control Introduction */}
         <div className="flex w-full flex-col gap-4 sm:gap-[32px] lg:gap-[45px]" data-node-id="55:77">
           <div className="flex flex-col items-start gap-[8px]" data-node-id="55:78">
@@ -205,10 +205,10 @@ export function Chapter06TeamRadio() {
                   ? 'Pause Team Radio track Lose My Mind'
                   : 'Play Team Radio track Lose My Mind from 0:23'
               }
-              className="group flex cursor-pointer items-center gap-3 rounded-lg py-1 pr-2 text-left transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8102e]"
+              className="group flex max-w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-2.5 rounded-lg py-1 pr-2 text-left transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c8102e]"
             >
               <div
-                className="flex h-[44px] w-full max-w-[373px] items-center gap-[2px] sm:gap-[3px]"
+                className="flex h-[44px] w-full max-w-[373px] items-center gap-[2px] overflow-hidden sm:w-auto sm:gap-[3px]"
                 data-node-id="55:81"
               >
                 {RADIO_WAVEFORM_BARS.map((bar, idx) => {

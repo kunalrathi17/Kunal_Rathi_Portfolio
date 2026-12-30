@@ -45,7 +45,7 @@ export function Chapter05TrackTelemetry() {
   const [liveKmh, setLiveKmh] = useState(0);
   const [lapMeters, setLapMeters] = useState(0);
   const [lapClock, setLapClock] = useState('0.00s');
-  const [lapCount, setLapCount] = useState(1);
+  const [, setLapCount] = useState(1);
   const [activeSector, setActiveSector] = useState<number>(1);
   const [apexCoords, setApexCoords] = useState<Array<{ x: number; y: number }>>([]);
   const [startLine, setStartLine] = useState({ x1: 196, y1: 122, x2: 201, y2: 144 });
@@ -524,6 +524,14 @@ export function Chapter05TrackTelemetry() {
           if (wasOff) raceAudio.playEngineIgnition();
           else raceAudio.playGearShift('down', speedStepRef.current);
         });
+      } else if (e.key === 'ArrowLeft' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        const prevIdx = (selectedIndex - 1 + F1_TRACKS.length) % F1_TRACKS.length;
+        handleSelectTrack(F1_TRACKS[prevIdx].id);
+      } else if (e.key === 'ArrowRight' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        const nextIdx = (selectedIndex + 1) % F1_TRACKS.length;
+        handleSelectTrack(F1_TRACKS[nextIdx].id);
       } else if (e.key === 'd' || e.key === 'D') {
         e.preventDefault();
         handleToggleDrs();
@@ -542,7 +550,7 @@ export function Chapter05TrackTelemetry() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inView, handleToggleDrs, handleStepSpeed, selectSpeedStep]);
+  }, [inView, selectedIndex, handleSelectTrack, handleToggleDrs, handleStepSpeed, selectSpeedStep]);
 
   const targetStepKmh = STEP_TARGETS_KMH[Math.max(0, Math.min(9, speedStep - 1))];
 
@@ -586,7 +594,7 @@ export function Chapter05TrackTelemetry() {
           />
         </div>
 
-        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-9 sm:gap-[16px] sm:px-10 sm:py-14 lg:pl-[129px] lg:pr-[65px] lg:pt-[66px] lg:pb-[100px]">
+        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-9 sm:gap-[16px] sm:px-10 sm:py-14 lg:px-16 lg:pt-[66px] lg:pb-[100px] xl:px-[112px]">
           {/* Telemetry Header */}
           <div
             className="flex w-full flex-col items-start gap-2.5 sm:gap-[16px]"
@@ -594,7 +602,7 @@ export function Chapter05TrackTelemetry() {
           >
             <TelemetryReveal yOffset={10}>
               <p
-                className="font-mono text-[12px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+                className="font-mono text-[12px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
                 data-node-id="59:60"
               >
                 Play the Game · {selectedTrack.gpTitle}
@@ -638,19 +646,6 @@ export function Chapter05TrackTelemetry() {
                 </p>
               </motion.div>
             </div>
-
-            <TelemetryReveal delay={0.12} yOffset={8}>
-              <p
-                className="font-mono text-[10.5px] font-normal leading-[15px] text-[#beb6a8] sm:text-[12px] sm:leading-[16px]"
-                data-node-id="59:66"
-              >
-                {engineOn
-                  ? `TRACK MATRIX // SECTOR 0${activeSector} ACTIVE · LAP 0${lapCount} · GEAR ${speedStep}/10 · ${
-                      drsOpen ? 'DRS FLAP OPEN' : 'STANDARD AERO'
-                    }`
-                  : `TRACK MATRIX // 3 APEX NODES · ${selectedTrack.turningDensity} · TELEMETRY: ACTIVE`}
-              </p>
-            </TelemetryReveal>
           </div>
 
           {/* Circuit Map + Drive Controls */}

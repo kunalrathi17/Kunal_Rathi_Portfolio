@@ -69,9 +69,9 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
         data-offscreen={!inView ? 'true' : 'false'}
         className="relative mx-auto w-full max-w-[1440px] sm:min-h-[580px] lg:h-[760px]"
       >
-        {/* Full-bleed Hero F1 Car with Mouse Parallax + Scroll Depth */}
+        {/* Full-bleed Hero F1 Car with Mouse Parallax + Scroll Depth; shallow top crop on mobile */}
         <motion.div
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[240px] overflow-hidden sm:inset-0 sm:h-full"
           style={{
             y: carScrollY,
             scale: carScrollScale,
@@ -88,9 +88,10 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
             animate={introReady ? { opacity: 1, scale: 1 } : { opacity: 0.9, scale: 1.14 }}
             transition={{ duration: 0.72, ease: DRAMATIC_EASE }}
             style={{ y: carMouseY }}
-            className="size-full object-cover object-[72%_25%] will-change-transform lg:object-center"
+            className="size-full object-cover object-[76%_28%] will-change-transform sm:object-[72%_25%] lg:object-center"
             src="/assets/hero-f1-car.webp"
           />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#09090b] to-transparent sm:hidden" />
         </motion.div>
 
         {/* Subtle Pit-Lane Crimson Telemetry Sweep Overlay */}
@@ -125,7 +126,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
         {/* Hero Foreground Editorial Content */}
         <motion.div
           style={{ y: contentScrollY }}
-          className="relative z-10 flex flex-col items-start gap-3 px-4 pb-7 pt-6 sm:gap-[20px] sm:px-10 sm:pb-16 sm:pt-16 lg:pl-[112px] lg:pt-[88px]"
+          className="relative z-10 flex flex-col items-start gap-3 px-4 pb-7 pt-6 sm:gap-[20px] sm:px-10 sm:pb-16 sm:pt-16 lg:px-16 lg:pt-[88px] xl:px-[112px]"
           data-node-id="4:22"
         >
           {/* Eyebrow */}
@@ -137,16 +138,16 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
           >
             <span className="loop-anim animate-telemetry-pulse inline-block h-[6px] w-[6px] rounded-full bg-[#c8102e] shadow-[0_0_8px_#ff474c]" />
             <p
-              className="font-mono text-[11.5px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+              className="font-mono text-[11.5px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
               data-node-id="4:23"
             >
               Software Engineer | Car No. 17
             </p>
           </motion.div>
 
-          {/* Main Display Headline */}
+          {/* Main Display Headline (#3: tighter line-height near 1.05) */}
           <h1
-            className="font-syne text-[38px] font-bold leading-[1.04] text-[#f4efe6] sm:text-[60px] lg:text-[72px] lg:leading-normal"
+            className="font-syne text-[38px] font-bold leading-[1.05] text-[#f4efe6] sm:text-[60px] lg:text-[72px] lg:leading-[1.05]"
             data-node-id="4:24"
           >
             {['Kunal', 'Rathi'].map((word, idx) => (
@@ -289,7 +290,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
                           <p className="font-sans text-[9.5px] font-semibold uppercase leading-[12px] tracking-[0.8px] text-[#beb6a8] sm:text-[10px] sm:leading-[14px] sm:tracking-[1px]">
                             {stat.label}
                           </p>
-                          <p className="font-mono text-[10.5px] font-medium leading-[13px] text-[#c8102e] sm:hidden">
+                          <p className="font-mono text-[10.5px] font-medium leading-[13px] text-[#ff666b] sm:hidden">
                             {stat.caption}
                           </p>
                         </div>
@@ -302,7 +303,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
                             ready={introReady}
                           />
                         </p>
-                        <p className="relative z-10 hidden font-mono text-[10.5px] font-medium leading-[14px] text-[#c8102e] sm:block md:text-[11px]">
+                        <p className="relative z-10 hidden font-mono text-[10.5px] font-medium leading-[14px] text-[#ff666b] sm:block md:text-[11px]">
                           {stat.caption}
                         </p>
                       </>
@@ -320,7 +321,7 @@ export function HeroPolePosition({ introReady = true }: HeroPolePositionProps) {
                             ready={introReady}
                           />
                         </p>
-                        <p className="relative z-10 font-mono text-[9px] font-bold leading-[13px] text-[#c8102e] min-[380px]:text-[9.5px] sm:text-[10.5px] sm:leading-[14px] md:text-[11px]">
+                        <p className="relative z-10 font-mono text-[9px] font-bold leading-[13px] text-[#ff666b] min-[380px]:text-[9.5px] sm:text-[10.5px] sm:leading-[14px] md:text-[11px]">
                           {stat.caption}
                         </p>
                       </>

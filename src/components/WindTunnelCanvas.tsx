@@ -93,11 +93,11 @@ export function WindTunnelCanvas({
         if (baseY < 245) {
           dy -= canopyPeak * 20;
         }
-        // Rear wing trailing vortex / wake
+        // Rear wing trailing vortex / wake (collapses flat when DRS is open)
         if (px > 265) {
-          const wingLift = ((wingDeg - 4) / 28) * (isDrs ? 4 : 16);
+          const wingLift = ((wingDeg - 4) / 28) * (isDrs ? 1.5 : 24);
           const wakeEnv = Math.min(1, (px - 265) / 55);
-          dy -= wakeEnv * wingLift * Math.sin((px - 265) * 0.08 + baseY * 0.1);
+          dy -= wakeEnv * wingLift * Math.sin((px - 265) * (isDrs ? 0.03 : 0.095) + baseY * 0.1);
         }
       }
 
@@ -123,7 +123,7 @@ export function WindTunnelCanvas({
       const cfg = configRef.current;
       const activeCount = Math.max(18, Math.round((cfg.density / 100) * TOTAL_POOL));
       const baseVelocity =
-        (cfg.active ? 220 : 62) * (0.45 + (cfg.windSpeed / 100) * 1.15) * (cfg.drsOpen ? 1.16 : 1);
+        (cfg.active ? 230 : 68) * (0.45 + (cfg.windSpeed / 100) * 1.15) * (cfg.drsOpen ? 1.68 : 1);
 
       ctx.clearRect(0, 0, W, H);
 
@@ -131,28 +131,74 @@ export function WindTunnelCanvas({
       if (cfg.active) {
         const intensity = 0.08 + (cfg.windSpeed / 100) * 0.16;
         const gTop = ctx.createRadialGradient(195, 98, 12, 195, 98, 125);
-        gTop.addColorStop(0, `rgba(255, 71, 76, ${intensity.toFixed(3)})`);
+        gTop.addColorStop(
+          0,
+          cfg.drsOpen ? 'rgba(83, 214, 140, 0.16)' : `rgba(255, 71, 76, ${intensity.toFixed(3)})`
+        );
         gTop.addColorStop(1, 'rgba(255, 71, 76, 0)');
         ctx.fillStyle = gTop;
         ctx.fillRect(40, 10, 310, 165);
 
-        const gSide = ctx.createRadialGradient(210, 232, 10, 210, 232, 118);
-        gSide.addColorStop(0, cfg.drsOpen ? 'rgba(83, 214, 140, 0.15)' : `rgba(200, 16, 46, ${intensity.toFixed(3)})`);
+        const gSide = ctx.createRadialGradient(240, 224, 10, 240, 224, 130);
+        gSide.addColorStop(
+          0,
+          cfg.drsOpen ? 'rgba(83, 214, 140, 0.28)' : `rgba(200, 16, 46, ${intensity.toFixed(3)})`
+        );
         gSide.addColorStop(1, 'rgba(200, 16, 46, 0)');
         ctx.fillStyle = gSide;
-        ctx.fillRect(40, 165, 320, 145);
+        ctx.fillRect(40, 165, 345, 145);
       }
+
+      /* Rear-wing DRS Flap & Slot Jet visualization */
+      ctx.save();
+      const flapPivotX = 294;
+      const flapPivotY = 216;
+      const flapLen = 22;
+      const flapRad = cfg.drsOpen ? -0.06 : -((cfg.wingAngle * Math.PI) / 180) * 0.95;
+
+      // Glowing DRS Slot Jet streaming out of the open rear wing
+      if (cfg.drsOpen) {
+        const jetGrad = ctx.createLinearGradient(flapPivotX - 4, flapPivotY, W, flapPivotY);
+        jetGrad.addColorStop(0, cfg.active ? 'rgba(83, 214, 140, 0.52)' : 'rgba(83, 214, 140, 0.24)');
+        jetGrad.addColorStop(1, 'rgba(83, 214, 140, 0)');
+        ctx.fillStyle = jetGrad;
+        ctx.beginPath();
+        ctx.moveTo(flapPivotX - 2, flapPivotY - 7);
+        ctx.lineTo(W, flapPivotY - 14);
+        ctx.lineTo(W, flapPivotY + 12);
+        ctx.lineTo(flapPivotX - 2, flapPivotY + 5);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Rear-wing upper flap element
+      ctx.strokeStyle = cfg.drsOpen ? '#53d68c' : '#ff474c';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(flapPivotX, flapPivotY);
+      ctx.lineTo(
+        flapPivotX - Math.cos(flapRad) * flapLen,
+        flapPivotY + Math.sin(flapRad) * flapLen
+      );
+      ctx.stroke();
+
+      // Flap status tag
+      ctx.font = '600 8px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = cfg.drsOpen ? 'rgba(170, 248, 206, 0.92)' : 'rgba(255, 112, 116, 0.85)';
+      ctx.fillText(cfg.drsOpen ? 'DRS SLOT OPEN' : `WING ${cfg.wingAngle}°`, flapPivotX - 24, flapPivotY - 14);
+      ctx.restore();
 
       /* Draw smooth flowing CFD streamlines (zero per-frame gradient allocation for 0 GC lag) */
       ctx.lineCap = 'round';
-      const alphaBase = cfg.active ? 0.85 : 0.34;
-      const lenMul = cfg.active ? 1.45 : 0.9;
-      ctx.lineWidth = cfg.active ? 1.75 : 1.15;
+      const alphaBase = cfg.active ? 0.9 : 0.36;
+      const lenMul = cfg.active ? (cfg.drsOpen ? 2.15 : 1.45) : (cfg.drsOpen ? 1.25 : 0.9);
+      ctx.lineWidth = cfg.active ? (cfg.drsOpen ? 1.9 : 1.75) : 1.15;
 
       for (let i = 0; i < activeCount; i++) {
         const p = particles[i];
         p.x += baseVelocity * p.speedMul * dt;
-        if (p.x - p.len > W) {
+        if (p.x - p.len * lenMul > W) {
           p.x = -p.len * 0.5;
         }
 
@@ -162,14 +208,16 @@ export function WindTunnelCanvas({
         const y1 = computeDeflectionY(midX, p.baseY, cfg.wingAngle, cfg.drsOpen);
         const y2 = computeDeflectionY(p.x, p.baseY, cfg.wingAngle, cfg.drsOpen);
 
+        const isDrsStream = cfg.drsOpen && (p.hue === 'aero' || i % 2 === 0);
+
         /* Faint aerodynamic tail wake */
         ctx.beginPath();
         ctx.moveTo(tailX, y0);
         ctx.lineTo(midX, y1);
-        if (p.hue === 'red') {
+        if (isDrsStream) {
+          ctx.strokeStyle = `rgba(83, 214, 140, ${(alphaBase * 0.34).toFixed(2)})`;
+        } else if (p.hue === 'red') {
           ctx.strokeStyle = `rgba(255, 71, 76, ${(alphaBase * 0.28).toFixed(2)})`;
-        } else if (p.hue === 'aero' && cfg.drsOpen) {
-          ctx.strokeStyle = `rgba(83, 214, 140, ${(alphaBase * 0.26).toFixed(2)})`;
         } else {
           ctx.strokeStyle = `rgba(244, 239, 230, ${(alphaBase * 0.18).toFixed(2)})`;
         }
@@ -179,10 +227,10 @@ export function WindTunnelCanvas({
         ctx.beginPath();
         ctx.moveTo(midX, y1);
         ctx.lineTo(p.x, y2);
-        if (p.hue === 'red') {
+        if (isDrsStream) {
+          ctx.strokeStyle = `rgba(170, 248, 206, ${(alphaBase * 0.95).toFixed(2)})`;
+        } else if (p.hue === 'red') {
           ctx.strokeStyle = `rgba(255, 112, 116, ${(alphaBase * 0.92).toFixed(2)})`;
-        } else if (p.hue === 'aero' && cfg.drsOpen) {
-          ctx.strokeStyle = `rgba(170, 248, 206, ${(alphaBase * 0.9).toFixed(2)})`;
         } else {
           ctx.strokeStyle = `rgba(244, 239, 230, ${(alphaBase * 0.78).toFixed(2)})`;
         }

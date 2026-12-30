@@ -36,6 +36,8 @@ interface SimulatorSlideConfig {
   previewNaturalHeight: number;
   wellBg: string;
   previewImage?: string;
+  previewSrcSet?: string;
+  previewSizes?: string;
   previewAlt?: string;
   comingSoon?: boolean;
 }
@@ -48,7 +50,7 @@ const SLIDES: SimulatorSlideConfig[] = [
     num: '01',
     headingTitle: 'CAMPUSVOICE — AI GRIEVANCE PLATFORM',
     shortName: 'CAMPUSVOICE',
-    activeSubtitle: 'CAR NO. 01 // GEMINI EMBEDDINGS + PGVECTOR AI',
+    activeSubtitle: 'CAR NO. 01 // REACT · VITE · SUPABASE · GEMINI EMBEDDINGS',
     restingCta: 'VIEW PROJECT',
     activeCta: 'VIEW PROJECT',
     repoSlug: 'CAMPUSVOICE',
@@ -113,7 +115,10 @@ const SLIDES: SimulatorSlideConfig[] = [
   },
   {
     id: 'e-summit',
-    previewImage: '/assets/simulator/esummit-preview.webp',
+    previewImage: '/assets/simulator/esummit-preview-1040.webp',
+    previewSrcSet:
+      '/assets/simulator/esummit-preview-520.webp 520w, /assets/simulator/esummit-preview-1040.webp 1040w, /assets/simulator/esummit-preview-1560.webp 1560w',
+    previewSizes: '(max-width: 640px) 90vw, 520px',
     previewAlt: 'E-Summit 2027 Garage Edition website with an industrial tool board and gears',
     num: '05',
     headingTitle: 'E-SUMMIT WEBSITE',
@@ -135,8 +140,6 @@ const SLIDES: SimulatorSlideConfig[] = [
 
 const SLIDE_COUNT = SLIDES.length;
 const DWELL_MS = 1000;
-const SLIDE_GLIDE_DURATION = 0.45;
-const RAIL_STOPS = [0.16, 0.338, 0.56, 0.78, 1];
 
 function renderSlidePreview(slideId: string, isActive: boolean) {
   switch (slideId) {
@@ -160,13 +163,11 @@ export function Chapter03ProjectSimulator({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const shouldReduce = useReducedMotion();
 
-  /* Start centered on 02 // PULSEGRID matching Figma node 69:113 */
-  const [activeIndex, setActiveIndex] = useState<number>(1);
+  /* Start centered on 01 // CAMPUSVOICE with 1s auto-advance */
+  const [activeIndex, setActiveIndex] = useState<number>(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [shiftNonce, setShiftNonce] = useState<number>(0);
-  const [autoPlay, setAutoPlay] = useState<boolean>(true);
   const [cardHovered, setCardHovered] = useState<boolean>(false);
-  const [focusWithin, setFocusWithin] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const suppressClickUntil = useRef(0);
@@ -223,16 +224,16 @@ export function Chapter03ProjectSimulator({
     stepTo(activeIndex - 1, -1);
   }, [activeIndex, stepTo]);
 
-  /* Give every project a full reading interval after navigation or interaction. */
+  /* Continuously advance unless the user is hovering a slider card or dragging. */
   useEffect(() => {
-    if (!autoPlay || !inView || cardHovered || focusWithin || dragging || !pageVisible || shouldReduce) return;
+    if (cardHovered || dragging || !pageVisible) return;
     const id = window.setInterval(() => {
       setDirection(1);
       setShiftNonce((n) => n + 1);
       setActiveIndex((prev) => (prev + 1) % SLIDE_COUNT);
     }, DWELL_MS);
     return () => window.clearInterval(id);
-  }, [autoPlay, inView, cardHovered, focusWithin, dragging, pageVisible, shouldReduce, activeIndex]);
+  }, [cardHovered, dragging, pageVisible, activeIndex]);
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setDragging(false);
@@ -273,7 +274,6 @@ export function Chapter03ProjectSimulator({
       : Math.round(stageWidth * 0.96);
 
   const activeSlide = SLIDES[activeIndex];
-  const progressFraction = RAIL_STOPS[activeIndex] ?? (activeIndex + 1) / SLIDE_COUNT;
 
   return (
     <section
@@ -282,12 +282,6 @@ export function Chapter03ProjectSimulator({
       data-offscreen={!inView ? 'true' : 'false'}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      onMouseEnter={() => setCardHovered(true)}
-      onMouseLeave={() => setCardHovered(false)}
-      onFocusCapture={() => setFocusWithin(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocusWithin(false);
-      }}
       onClickCapture={(e) => {
         if (performance.now() < suppressClickUntil.current) {
           e.preventDefault();
@@ -325,12 +319,12 @@ export function Chapter03ProjectSimulator({
       <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col pt-9 pb-10 sm:pt-12 sm:pb-14 lg:pt-[54px] lg:pb-[54px]">
         {/* Header Block */}
         <div
-          className="flex flex-col gap-2 px-4 sm:gap-[10px] sm:px-10 lg:px-[82px]"
+          className="flex flex-col gap-2 px-4 sm:gap-[10px] sm:px-10 lg:px-16 xl:px-[112px]"
           data-node-id="70:104"
         >
           <TelemetryReveal yOffset={10}>
             <p
-              className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+              className="font-mono text-[13px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
               data-node-id="70:106"
             >
               PROJECT SIMULATOR
@@ -339,16 +333,15 @@ export function Chapter03ProjectSimulator({
 
           <TelemetryText
             text="PROJECT PREVIEWS // LIVE SIMULATION"
-            className="font-syne text-[26px] font-bold leading-[1.12] text-[#f4efe6] sm:text-[36px] lg:text-[42px] lg:leading-tight"
+            className="font-syne text-[32px] font-bold leading-[1.125] text-[#f4efe6] sm:text-[40px] lg:text-[44px] lg:leading-[50px]"
           />
 
           <TelemetryReveal delay={0.12} yOffset={8}>
             <p
-              className="font-roboto-mono text-[12.5px] font-normal leading-[19px] text-[#a6b1c0] sm:text-[14px] sm:leading-[20px]"
+              className="font-mono text-[12.5px] font-normal leading-[19px] text-[#a6b1c0] sm:text-[14px] sm:leading-[20px]"
               data-node-id="70:108"
             >
-              Interactive slider showcasing full-stack deployment, AI systems, and interface
-              architecture.
+              Live previews of every machine on the grid
             </p>
           </TelemetryReveal>
         </div>
@@ -416,7 +409,7 @@ export function Chapter03ProjectSimulator({
             )}
           </AnimatePresence>
 
-          {/* Draggable / Swipeable 3D Cylindrical Coverflow Cards */}
+          {/* Draggable / Swipeable 3D Pit-Wall Monitor Rig */}
           <motion.div
             drag="x"
             dragConstraints={{ left: 0, right: 0 }}
@@ -425,7 +418,7 @@ export function Chapter03ProjectSimulator({
             dragTransition={{ bounceStiffness: 360, bounceDamping: 36 }}
             onDragStart={() => setDragging(true)}
             onDragEnd={handleDragEnd}
-            style={{ touchAction: 'pan-y' }}
+            style={{ touchAction: 'pan-y', perspective: '1400px' }}
             className="relative z-20 size-full cursor-grab select-none active:cursor-grabbing"
           >
             {SLIDES.map((slide, idx) => {
@@ -440,15 +433,16 @@ export function Chapter03ProjectSimulator({
               const isActive = delta === 0;
               const cardW = activeCardW;
               const x = delta * spreadPx - cardW / 2;
-              const y = isActive ? 14 : Math.abs(delta) === 1 ? 32 : 46;
-              // Preserve native raster sharpness: translate cards without scaling or perspective.
+              const y = isActive ? 8 : Math.abs(delta) === 1 ? 26 : 42;
+              const rotateY = shouldReduce ? 0 : delta * -14;
+              const scale = isActive ? 1 : Math.abs(delta) === 1 ? 0.9 : 0.82;
               const opacity = isActive
                 ? 1
                 : Math.abs(delta) === 1
                   ? isDesktop
-                    ? 0.88
+                    ? 0.68
                     : isTablet
-                      ? 0.36
+                      ? 0.35
                       : 0
                   : 0;
               const zIndex = isActive ? 30 : Math.abs(delta) === 1 ? 20 : 5;
@@ -471,19 +465,28 @@ export function Chapter03ProjectSimulator({
                   animate={{
                     x,
                     y,
+                    scale,
+                    rotateY,
                     opacity,
                   }}
+                  whileHover={
+                    !isActive && Math.abs(delta) === 1 && !shouldReduce
+                      ? { rotateY: delta * -6, scale: 0.93, opacity: 0.88 }
+                      : undefined
+                  }
                   transition={
                     isTeleportWrap || shouldReduce
                       ? { duration: 0 }
                       : {
-                          type: 'spring',
-                          stiffness: 240,
-                          damping: 32,
-                          mass: 0.85,
-                          opacity: { duration: 0.22 },
+                          duration: 0.72,
+                          ease: TELEMETRY_EASE,
+                          opacity: { duration: 0.32, ease: 'easeOut' },
                         }
                   }
+                  onMouseEnter={() => {
+                    if (Math.abs(delta) <= 1) setCardHovered(true);
+                  }}
+                  onMouseLeave={() => setCardHovered(false)}
                   aria-hidden={!isActive}
                   onClick={() => {
                     if (!isActive) stepTo(idx);
@@ -494,18 +497,29 @@ export function Chapter03ProjectSimulator({
                   style={{
                     width: cardW,
                     zIndex,
+                    transformStyle: 'preserve-3d',
                     pointerEvents: Math.abs(delta) <= 1 ? 'auto' : 'none',
                   }}
                   data-node-id={isActive ? '70:146' : undefined}
                 >
                   <SpotlightSurface
-                    glowColor={isActive ? 'rgba(200, 16, 46, 0.14)' : 'rgba(200, 16, 46, 0.05)'}
-                    className={`group flex w-full flex-col overflow-hidden rounded-[15px] border bg-[#121216] transition-[border-color,box-shadow] duration-300 ${
+                    glowColor={isActive ? 'rgba(200, 16, 46, 0.16)' : 'rgba(200, 16, 46, 0.04)'}
+                    className={`group relative flex w-full flex-col overflow-hidden rounded-[15px] border bg-[#121216] transition-[border-color,box-shadow] duration-300 ${
                       isActive
-                        ? 'border-[#c8102e] shadow-[0px_8px_24px_0px_rgba(214,17,47,0.28)]'
+                        ? 'border-[#c8102e] shadow-[0px_14px_38px_0px_rgba(200,16,46,0.28)]'
                         : 'border-[#2a2a31] hover:border-[#c8102e]/55'
                     }`}
                   >
+                    {/* Precision Pit-Wall Corner Reticles on Active Monitor */}
+                    {isActive && (
+                      <>
+                        <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1.5 z-30 size-2 border-l border-t border-[#ff666b]/80" />
+                        <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1.5 z-30 size-2 border-r border-t border-[#ff666b]/80" />
+                        <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 z-30 size-2 border-b border-l border-[#ff666b]/80" />
+                        <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 right-1.5 z-30 size-2 border-b border-r border-[#ff666b]/80" />
+                      </>
+                    )}
+
                     {/* Crisp Top Crimson Arrival Accent Line on Spotlight Lock */}
                     {isActive && !shouldReduce && (
                       <motion.span
@@ -530,31 +544,26 @@ export function Chapter03ProjectSimulator({
                       />
                     )}
 
-                    {/* Card Header */}
+                    {/* Card Header: Sector + Title + Live Telemetry Ping */}
                     <div
-                      className={`relative z-10 flex w-full items-center gap-2 overflow-hidden px-3.5 transition-colors duration-200 sm:gap-[10px] sm:px-[18px] ${
-                        isActive ? 'bg-[#27151a] py-2.5 sm:py-[12px]' : 'bg-[#121216] py-2.5 sm:py-[11px]'
+                      className={`relative z-10 flex w-full items-center justify-between gap-2 overflow-hidden px-3.5 transition-colors duration-200 sm:px-[18px] ${
+                        isActive ? 'bg-[#1d1115] py-2.5 sm:py-[12px]' : 'bg-[#121216] py-2.5 sm:py-[11px]'
                       }`}
                     >
-                      <span
-                        className="font-bold leading-[24px] text-[#ff5068] sm:text-[22px] sm:leading-[26px]"
-                        style={{
-                          fontFamily: 'var(--font-roboto-condensed)',
-                          fontSize: '20px',
-                        }}
-                      >
-                        {slide.num}
-                      </span>
-                      <p
-                        className={`truncate font-bold leading-[20px] text-[#f8f8fa] ${
-                          isActive
-                            ? 'text-[14.5px] sm:text-[17px] sm:leading-[22px]'
-                            : 'text-[13.5px] sm:text-[15.5px]'
-                        }`}
-                        style={{ fontFamily: 'var(--font-roboto-condensed)' }}
-                      >
-                        {slide.headingTitle}
-                      </p>
+                      <div className="flex min-w-0 items-center gap-2 sm:gap-[10px]">
+                        <span className="shrink-0 font-mono text-[15px] font-bold leading-none text-[#ff666b] sm:text-[17px]">
+                          {slide.num}
+                        </span>
+                        <p
+                          className={`truncate font-sans font-bold leading-[20px] text-[#f8f8fa] ${
+                            isActive
+                              ? 'text-[14px] sm:text-[16px] sm:leading-[22px]'
+                              : 'text-[13px] sm:text-[15px]'
+                          }`}
+                        >
+                          {slide.headingTitle}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="h-px w-full bg-[#2a2a31]" />
@@ -581,30 +590,49 @@ export function Chapter03ProjectSimulator({
                           </span>
                         </div>
                       ) : slide.previewImage ? (
-                        <a
-                          href={
-                            isActive
-                              ? matchingProject.liveUrl ?? matchingProject.repoUrl
-                              : undefined
-                          }
-                          target="_blank"
-                          rel="noreferrer"
-                          tabIndex={isActive ? 0 : -1}
-                          aria-label={`Open ${matchingProject.title} project link`}
-                          onClick={(e) => {
-                            if (isActive) e.stopPropagation();
-                          }}
-                          className="flex h-full w-full items-center justify-center bg-[#f7f8f5]"
-                        >
-                          <img
-                            src={slide.previewImage}
-                            alt={slide.previewAlt ?? `${matchingProject.title} preview`}
-                            loading="eager"
-                            decoding="async"
-                            draggable={false}
-                            className="h-full w-full object-contain"
-                          />
-                        </a>
+                        isActive ? (
+                          <a
+                            href={matchingProject.liveUrl ?? matchingProject.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`Open ${matchingProject.title} project link`}
+                            className="group/preview relative flex h-full w-full items-center justify-center bg-[#0d0d11]"
+                          >
+                            <img
+                              src={inView && Math.abs(delta) <= 1 ? slide.previewImage : undefined}
+                              srcSet={inView && Math.abs(delta) <= 1 ? slide.previewSrcSet : undefined}
+                              sizes={inView && Math.abs(delta) <= 1 ? slide.previewSizes : undefined}
+                              alt={slide.previewAlt ?? `${matchingProject.title} preview`}
+                              loading="eager"
+                              decoding="async"
+                              draggable={false}
+                              className="h-full w-full object-contain transition-transform duration-300 group-hover/preview:scale-[1.02]"
+                            />
+                            <span className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-full border border-[#f4efe6]/20 bg-[#09090b]/88 px-2.5 py-1 font-mono text-[9.5px] font-medium text-[#f4efe6] opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover/preview:opacity-100">
+                              OPEN LIVE ↗
+                            </span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            tabIndex={-1}
+                            onClick={() => stepTo(idx)}
+                            aria-label={`Focus ${matchingProject.title}`}
+                            className="flex h-full w-full cursor-pointer items-center justify-center bg-[#0d0d11] opacity-80 transition-opacity hover:opacity-100"
+                          >
+                            <img
+                              src={inView && Math.abs(delta) <= 1 ? slide.previewImage : undefined}
+                              srcSet={inView && Math.abs(delta) <= 1 ? slide.previewSrcSet : undefined}
+                              sizes={inView && Math.abs(delta) <= 1 ? slide.previewSizes : undefined}
+                              alt={slide.previewAlt ?? `${matchingProject.title} preview`}
+                              loading="lazy"
+                              decoding="async"
+                              draggable={false}
+                              className="h-full w-full object-contain"
+                            />
+                          </button>
+                        )
                       ) : (
                       <div
                         className="shrink-0 origin-top pt-[12px]"
@@ -622,12 +650,29 @@ export function Chapter03ProjectSimulator({
                     <div className="h-px w-full bg-[#2a2a31]" />
 
                     {/* Card Details Footer */}
-                    <div className="relative z-10 flex w-full flex-col items-start gap-[7px] px-3.5 pb-3 pt-2.5 sm:px-[18px] sm:pb-[13px] sm:pt-[11px]">
-                        <p className="w-full truncate font-mono text-[10px] font-normal leading-[14px] text-[#f8f8fa] sm:text-[11px]">
-                          {slide.activeSubtitle}
-                        </p>
+                    <div className="relative z-10 flex w-full flex-col items-start gap-2 px-3.5 pb-3.5 pt-2.5 sm:px-[18px] sm:pb-[15px] sm:pt-[12px]">
+                      <p className="w-full truncate font-mono text-[10px] font-normal leading-[14px] text-[#beb6a8] sm:text-[11px]">
+                        {slide.activeSubtitle}
+                      </p>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      {isActive && matchingProject.stack.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {matchingProject.stack.slice(0, 3).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded border border-[#2a2a31] bg-[#0d0d11] px-2 py-0.5 font-mono text-[9.5px] text-[#beb6a8]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <div
+                        className={`flex flex-wrap items-center gap-2 pt-0.5 transition-opacity duration-200 ${
+                          isActive ? 'opacity-100' : 'pointer-events-none opacity-40'
+                        }`}
+                      >
                         <button
                           type="button"
                           disabled={slide.comingSoon}
@@ -641,38 +686,37 @@ export function Chapter03ProjectSimulator({
                               onInspectProject(matchingProject);
                             }
                           }}
-                          className={`telemetry-btn inline-flex items-center gap-[7px] rounded-[7px] border px-[10px] py-[6px] font-mono text-[10.5px] leading-[13px] text-[#f8f8fa] ${
+                          className={`telemetry-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11.5px] font-semibold leading-none transition-shadow ${
                             isActive
-                              ? 'border-[#ec2946] bg-[#c8102e] shadow-[0px_3px_14px_0px_#ce183755] hover:bg-[#dc1436]'
-                              : 'border-[#c8102e] bg-[#211014] shadow-[0px_1px_10px_0px_#ce183740]'
+                              ? 'bg-[#f4efe6] text-[#09090b] hover:shadow-[0_4px_16px_rgba(244,239,230,0.28)]'
+                              : 'border border-[#2a2a31] bg-[#1a1a20] text-[#beb6a8]'
                           } ${slide.comingSoon ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}`}
                         >
-                          <span>{isActive ? slide.activeCta : slide.restingCta}</span>
-                          {isActive && (
-                            <img
-                              alt=""
-                              decoding="async"
-                              loading="eager"
-                              className="size-[14px]"
-                              src="/assets/simulator/launch-arrow.svg"
-                            />
-                          )}
+                          <span>{isActive ? 'Case Study' : 'Select'}</span>
+                          {isActive && <span aria-hidden="true">-&gt;</span>}
                         </button>
 
-                        {isActive && !slide.comingSoon && matchingProject.repoUrl && (
-                          <a href={matchingProject.repoUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} aria-label={`View ${matchingProject.title} GitHub repository`} className="telemetry-btn inline-flex items-center rounded-[7px] border border-[#2a2a31] bg-[#1a1a20] px-[9px] py-[6px] font-mono text-[10px] leading-[13px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f8f8fa]">
-                            GITHUB ↗
-                          </a>
-                        )}
                         {isActive && matchingProject.liveUrl && (
                           <a
                             href={matchingProject.liveUrl}
                             target="_blank"
                             rel="noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="telemetry-btn inline-flex items-center rounded-[7px] border border-[#2a2a31] bg-[#1a1a20] px-[9px] py-[6px] font-mono text-[10px] leading-[13px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f8f8fa]"
+                            className="telemetry-btn inline-flex items-center rounded-full border border-[#77363b] bg-[#1a1a20] px-3 py-1.5 font-mono text-[10px] leading-none text-[#f4efe6] hover:border-[#ff666b]"
                           >
-                            LIVE BUILD ↗
+                            Live Demo ↗
+                          </a>
+                        )}
+                        {isActive && !slide.comingSoon && matchingProject.repoUrl && (
+                          <a
+                            href={matchingProject.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`View ${matchingProject.title} GitHub repository`}
+                            className="telemetry-btn inline-flex items-center rounded-full border border-[#2a2a31] bg-[#1a1a20] px-3 py-1.5 font-mono text-[10px] leading-none text-[#beb6a8] hover:border-[#ff666b] hover:text-[#f4efe6]"
+                          >
+                            Code ↗
                           </a>
                         )}
                       </div>
@@ -684,148 +728,63 @@ export function Chapter03ProjectSimulator({
           </motion.div>
         </div>
 
-        {/* Bottom Telemetry Scrubber & Controls */}
-        <div className="mt-3 flex flex-col items-center gap-4 px-4 sm:mt-4 sm:px-10 lg:mt-[12px] lg:gap-[14px] lg:px-[82px]">
-          {/* Centered Telemetry Timeline Scrubber (Figma 70:216) */}
+        {/* Unified Pit-Wall Gear-Selector Control Dock */}
+        <div className="mt-4 px-4 sm:mt-5 sm:px-10 lg:px-16 xl:px-[112px]">
           <div
-            className="flex w-full max-w-[660px] flex-col gap-[8px]"
+            className="mx-auto flex w-full max-w-[780px] flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#f2ede514] bg-[#121216]/95 px-3.5 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:px-5"
             data-node-id="70:216"
           >
-            {/* Current Project & Interactive Sector Numbers */}
-            <div className="flex flex-wrap items-center justify-between gap-2 lg:pl-[121px] lg:pr-[4px]">
-              <div className="flex items-center gap-[8px] font-mono text-[11.5px] leading-[15px] sm:text-[12px]">
-                <span className="text-[#ff5068]">{`${activeSlide.num} //`}</span>
-                <span className="font-medium text-[#f8f8fa]">{activeSlide.shortName}</span>
-              </div>
-
-              <div className="flex items-center gap-1 font-mono text-[11px] leading-[14px]">
-                {SLIDES.map((s, idx) => {
-                  const selected = idx === activeIndex;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => stepTo(idx)}
-                      aria-label={`Jump to project ${s.num}: ${s.shortName}`}
-                      aria-current={selected ? 'true' : undefined}
-                      className={`telemetry-btn cursor-pointer rounded px-1 py-0.5 transition-colors duration-100 ${
-                        selected
-                          ? 'text-[#f8f8fa]'
-                          : 'text-[#92939e] hover:text-[#ff5068]'
-                      }`}
-                    >
-                      [{s.num}]
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Left: Active Car Readout */}
+            <div className="flex items-center gap-2 font-mono text-[11px] sm:text-[12px]">
+              <span className="size-1.5 rounded-full bg-[#ff666b]" />
+              <span className="font-bold text-[#ff666b]">{activeSlide.num}</span>
+              <span className="text-[#2a2a31]">/</span>
+              <span className="text-[#beb6a8]">{`0${SLIDE_COUNT}`}</span>
+              <span className="font-semibold text-[#f8f8fa]">{activeSlide.shortName}</span>
             </div>
 
-            {/* 12-Tick Caliper Track + GPU Smooth Glide Fill & Marker */}
-            <div className="relative h-[16px] w-full">
-              <div className="absolute inset-x-0 top-[7px] h-[1.5px] bg-[#2a2a31]" />
-              <motion.div
-                className="absolute left-0 top-[7px] h-[1.5px] w-full origin-left bg-[#c8102e]"
-                initial={false}
-                animate={{ scaleX: progressFraction }}
-                transition={{ duration: SLIDE_GLIDE_DURATION, ease: TELEMETRY_EASE }}
-              />
-
-              {/* 12 Caliper Ticks */}
-              {Array.from({ length: 12 }, (_, tickIdx) => {
-                const tickPct = tickIdx / 11;
-                const lit = tickPct <= progressFraction + 0.02;
-                const isMajor = tickIdx % 2 === 0;
+            {/* Center: Tactile Gear-Selector Paddles */}
+            <div className="flex items-center gap-1 rounded-[8px] border border-[#2a2a31] bg-[#09090b] p-1">
+              {SLIDES.map((s, idx) => {
+                const selected = idx === activeIndex;
                 return (
-                  <span
-                    key={tickIdx}
-                    className={`pointer-events-none absolute w-[1.5px] transition-colors duration-150 ${
-                      lit ? 'bg-[#c8102e]' : 'bg-[#2a2a31]'
-                    } ${isMajor ? 'top-[2px] h-[12px]' : 'top-[5px] h-[6px]'}`}
-                    style={{
-                      left: tickIdx === 11 ? 'calc(100% - 1.5px)' : `${tickPct * 100}%`,
-                    }}
-                  />
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => stepTo(idx)}
+                    aria-label={`Jump to project ${s.num}: ${s.shortName}`}
+                    aria-current={selected ? 'true' : undefined}
+                    className={`relative cursor-pointer rounded-[6px] px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
+                      selected ? 'text-[#f8f8fa]' : 'text-[#92939e] hover:text-[#f4efe6]'
+                    }`}
+                  >
+                    {selected && (
+                      <motion.span
+                        layoutId="sim-sector-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-[6px] border border-[#c8102e]/80 bg-[#2a1216]"
+                      />
+                    )}
+                    <span className="relative z-10">{s.num}</span>
+                  </button>
                 );
               })}
-
-              {/* Glowing Pit Marker (GPU translate3d percentage on full-width carrier) */}
-              <motion.div
-                className="pointer-events-none absolute left-0 top-[3px] h-[9px] w-full will-change-transform"
-                initial={false}
-                animate={{ x: `${(progressFraction * 100).toFixed(2)}%` }}
-                transition={{ duration: SLIDE_GLIDE_DURATION, ease: TELEMETRY_EASE }}
-              >
-                <div className="relative -ml-[4.5px] size-[9px]">
-                  <img
-                    alt=""
-                    decoding="async"
-                    loading="eager"
-                    className="absolute inset-[-122.22%] block max-w-none"
-                    src="/assets/simulator/timeline-marker.svg"
-                  />
-                </div>
-              </motion.div>
             </div>
 
-            {/* Bottom Live Telemetry Readout (clean responsive wrapping on small screens) */}
-            <p className="font-mono text-[9.5px] leading-[13px] text-[#a7a8b3] sm:text-[10px] lg:pl-[121px]">
-              {PROJECTS[activeIndex]?.repoUrl ? (
-                <a
-                  href={PROJECTS[activeIndex].repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-4 hover:text-[#f4efe6]"
-                >
-                  REPO: {PROJECTS[activeIndex].repoUrl?.replace('https://github.com/', '')} ↗
-                </a>
-              ) : PROJECTS[activeIndex]?.liveUrl ? (
-                <a
-                  href={PROJECTS[activeIndex].liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-4 hover:text-[#f4efe6]"
-                >
-                  LIVE: {PROJECTS[activeIndex].liveUrl?.replace(/^https?:\/\//, '')} ↗
-                </a>
-              ) : (
-                'STATUS: ACTIVE'
-              )}
-            </p>
-          </div>
-
-          {/* Right-Aligned Auto-Play & Prev/Next Cluster (Figma 70:109) */}
-          <div
-            className="flex w-full flex-col items-center gap-[10px] sm:items-end lg:w-auto lg:self-end"
-            data-node-id="70:109"
-          >
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-[16px]">
-              <button
-                type="button"
-                onClick={() => setAutoPlay((prev) => !prev)}
-                aria-pressed={autoPlay}
-                className="telemetry-btn cursor-pointer whitespace-nowrap font-mono text-[10.5px] leading-[14px] text-[#a7a8b3] hover:text-[#f8f8fa] sm:text-[11px]"
-                data-node-id="70:111"
-              >
-                {`[ AUTO-PLAY // `}
-                <span className={autoPlay ? 'text-[#ff4f69]' : 'text-[#92939e]'}>
-                  {autoPlay ? 'ON' : 'OFF'}
-                </span>
-                {` ]`}
-              </button>
-
+            {/* Right: Prev / Next Paddles */}
+            <div className="flex items-center gap-2" data-node-id="70:109">
               <button
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous project slide"
-                className="telemetry-btn flex cursor-pointer items-center gap-[8px] rounded-[7px] border border-[#c8102e] bg-[#211014] px-[11px] py-[7px] font-mono text-[11px] leading-[14px] text-[#f8f8fa] shadow-[0px_1px_12px_0px_#ce183742] hover:bg-[#33131b]"
+                className="telemetry-btn flex cursor-pointer items-center gap-1 rounded-[7px] border border-[#c8102e]/70 bg-[#211014] px-2.5 py-1.5 font-mono text-[10.5px] text-[#f8f8fa] hover:bg-[#33131b]"
                 data-node-id="70:112"
               >
                 <img
                   alt=""
                   decoding="async"
                   loading="eager"
-                  className="size-[16px]"
+                  className="size-[14px]"
                   src="/assets/simulator/prev-chevron.svg"
                 />
                 <span>PREV</span>
@@ -835,7 +794,7 @@ export function Chapter03ProjectSimulator({
                 type="button"
                 onClick={handleNext}
                 aria-label="Next project slide"
-                className="telemetry-btn flex cursor-pointer items-center gap-[8px] rounded-[7px] border border-[#c8102e] bg-[#211014] px-[11px] py-[7px] font-mono text-[11px] leading-[14px] text-[#f8f8fa] shadow-[0px_1px_12px_0px_#ce183742] hover:bg-[#33131b]"
+                className="telemetry-btn flex cursor-pointer items-center gap-1 rounded-[7px] border border-[#c8102e]/70 bg-[#211014] px-2.5 py-1.5 font-mono text-[10.5px] text-[#f8f8fa] hover:bg-[#33131b]"
                 data-node-id="70:116"
               >
                 <span>NEXT</span>
@@ -843,49 +802,10 @@ export function Chapter03ProjectSimulator({
                   alt=""
                   decoding="async"
                   loading="eager"
-                  className="size-[16px]"
+                  className="size-[14px]"
                   src="/assets/simulator/next-arrow.svg"
                 />
               </button>
-            </div>
-
-            {/* Slide Progress Segments with 1.3s Dwell Progress Fill */}
-            <div className="flex items-center gap-[8px]" data-node-id="70:120">
-              <span className="font-mono text-[11px] leading-[14px] text-[#a7a8b3]">
-                {`${activeSlide.num} / 0${SLIDE_COUNT}`}
-              </span>
-              {SLIDES.map((s, idx) => {
-                const selected = idx === activeIndex;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => stepTo(idx)}
-                    aria-label={`Select project ${s.num}`}
-                    className={`relative h-[4px] w-[24px] cursor-pointer overflow-hidden rounded-[2px] ${
-                      selected ? 'bg-[#ff5068]/35' : 'bg-[#2a2a31] hover:bg-[#52232c]'
-                    }`}
-                  >
-                    {selected && (
-                      <motion.span
-                        key={`${activeIndex}-${autoPlay ? 'auto' : 'manual'}-${shiftNonce}-${cardHovered ? 'paused' : 'live'}`}
-                        initial={
-                          autoPlay && inView && !cardHovered && !shouldReduce
-                            ? { scaleX: 0 }
-                            : { scaleX: 1 }
-                        }
-                        animate={{ scaleX: 1 }}
-                        transition={
-                          autoPlay && inView && !cardHovered && !shouldReduce
-                            ? { duration: DWELL_MS / 1000, ease: 'linear' }
-                            : { duration: 0.18 }
-                        }
-                        className="absolute inset-0 origin-left rounded-[2px] bg-[#ff5068]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
             </div>
           </div>
         </div>

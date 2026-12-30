@@ -16,7 +16,7 @@ export function Chapter01Systems() {
   const [activeSkillId, setActiveSkillId] = useState<string>('frontend');
   const [tunnelActive, setTunnelActive] = useState<boolean>(false);
   const [systemsStrictVisible, setSystemsStrictVisible] = useState<boolean>(true);
-  const [drsOpen, setDrsOpen] = useState<boolean>(true);
+  const [drsOpen, setDrsOpen] = useState<boolean>(false);
   const [windSpeed, setWindSpeed] = useState<number>(96.4);
   const [wingAngle, setWingAngle] = useState<number>(10);
   const [streamDensity, setStreamDensity] = useState<number>(97.5);
@@ -72,20 +72,13 @@ export function Chapter01Systems() {
   };
 
   const toggleDrs = () => {
-    raceAudio.unlock();
     setDrsOpen((prev) => {
       const next = !prev;
-      setWingAngle(next ? 10 : 24);
-      setWindSpeed(next ? (tunnelActive ? 99.1 : 96.4) : 84.2);
+      setWingAngle(next ? 8 : 26);
+      setWindSpeed(next ? 99.4 : 82.0);
       return next;
     });
   };
-
-  /* Derived live CFD aero telemetry */
-  const downforceN = Math.round(
-    (windSpeed / 100) * (wingAngle * 34 + 540) * (drsOpen ? 0.84 : 1.18)
-  );
-  const machVal = ((windSpeed / 100) * (drsOpen ? 0.29 : 0.25)).toFixed(2);
 
   return (
     <>
@@ -103,12 +96,12 @@ export function Chapter01Systems() {
         className="relative w-full border-y border-[#f2ede514] bg-[#09090b]"
         data-node-id="4:45"
       >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[32px] sm:px-10 sm:py-14 lg:px-[112px] lg:py-[80px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[32px] sm:px-10 sm:py-14 lg:px-16 lg:py-[80px] xl:px-[112px]">
         {/* Chapter Heading */}
         <div className="flex w-full flex-col gap-[8px]" data-node-id="28:76">
           <TelemetryReveal yOffset={10}>
             <div
-              className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+              className="font-mono text-[13px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
               data-node-id="28:77"
             >
               <p className="mb-0">{`IN THE COCKPIT // DRIVER DOSSIER`}</p>
@@ -117,7 +110,7 @@ export function Chapter01Systems() {
           </TelemetryReveal>
           <TelemetryText
             text="All about the driver"
-            className="font-syne text-[36px] font-bold leading-[1.1] text-[#f4efe6] sm:text-[42px] lg:text-[48px] lg:leading-[52px]"
+            className="font-syne text-[32px] font-bold leading-[1.125] text-[#f4efe6] sm:text-[40px] lg:text-[44px] lg:leading-[50px]"
           />
         </div>
 
@@ -181,19 +174,6 @@ export function Chapter01Systems() {
                     >
                       Computer Science Undergrad | IIIT Nagpur
                     </p>
-                    {/* Inline Tunnel Trigger on Mobile */}
-                    <button
-                      type="button"
-                      onClick={toggleTunnel}
-                      aria-pressed={tunnelActive}
-                      className={`telemetry-btn mt-1.5 inline-flex w-fit cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 font-sans text-[11.5px] font-medium whitespace-nowrap sm:hidden ${
-                        tunnelActive
-                          ? 'bg-[#c8102e] text-[#f4efe6] shadow-[0_0_14px_rgba(200,16,46,0.5)]'
-                          : 'bg-[#f4efe6] text-[#09090b]'
-                      }`}
-                    >
-                      {tunnelActive ? 'Tunnel Live · Stop 💨' : 'Turn on Tunnel 💨'}
-                    </button>
                   </div>
                 </div>
 
@@ -202,7 +182,7 @@ export function Chapter01Systems() {
                 {/* Biography */}
                 <div className="flex flex-col gap-1.5 text-[13px] sm:gap-[8px] sm:text-[14px]" data-node-id="28:89">
                   <p
-                    className="font-mono font-extrabold leading-normal text-[#c8102e]"
+                    className="font-mono font-extrabold leading-normal text-[#ff666b]"
                     data-node-id="28:90"
                   >
                     {`// DRIVER LOG`}
@@ -217,28 +197,6 @@ export function Chapter01Systems() {
                   </p>
                 </div>
               </div>
-
-              {/* Tunnel Launcher Button on Desktop/Tablet */}
-              <div className="relative z-10 hidden pt-2 sm:block">
-                <motion.button
-                  type="button"
-                  onClick={toggleTunnel}
-                  whileHover={{ y: -2, scale: 1.02 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
-                  aria-pressed={tunnelActive}
-                  className={`telemetry-btn inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-[20px] py-[10px] font-sans text-[14px] font-medium whitespace-nowrap ${
-                    tunnelActive
-                      ? 'bg-[#c8102e] text-[#f4efe6] shadow-[0_0_22px_rgba(200,16,46,0.55)]'
-                      : 'bg-[#f4efe6] text-[#09090b] hover:shadow-[0_6px_20px_rgba(244,239,230,0.2)]'
-                  }`}
-                  data-node-id="36:181"
-                >
-                  <span>
-                    {tunnelActive ? 'Tunnel Live · Stop 💨🏎️' : 'Turn on Tunnel 💨🏎️'}
-                  </span>
-                </motion.button>
-              </div>
             </SpotlightSurface>
             </div>
           </TelemetryReveal>
@@ -252,7 +210,7 @@ export function Chapter01Systems() {
             >
               <div className="relative z-10 flex flex-col gap-[8px]" data-node-id="28:94">
                 <p
-                  className="mb-1 font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+                  className="mb-1 font-mono text-[13px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
                   data-node-id="28:95"
                 >
                   {`TECHNICAL SPECIFICATIONS // CORE SKILLS`}
@@ -384,10 +342,9 @@ export function Chapter01Systems() {
               }`}
               glowColor="rgba(255, 71, 76, 0.16)"
             >
-              {/* Interactive CFD Wind Tunnel Chamber */}
+              {/* Interactive CFD Wind Tunnel Chamber (single toggle lives below with sliders) */}
               <div
-                onClick={toggleTunnel}
-                className="group/tunnel relative aspect-[394/322] w-full cursor-pointer overflow-hidden"
+                className="group/tunnel relative aspect-[394/322] w-full overflow-hidden"
                 data-node-id="28:147"
               >
                 <img
@@ -408,23 +365,6 @@ export function Chapter01Systems() {
                   inView={inView}
                   reducedMotion={Boolean(shouldReduce)}
                 />
-
-                {/* HUD Overlay Badges */}
-                <div className="pointer-events-none absolute inset-x-3 top-3 z-20 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 rounded-full border border-[#f2ede526] bg-[#09090b]/92 px-2.5 py-1">
-                    <span
-                      className={`loop-anim animate-telemetry-pulse h-1.5 w-1.5 rounded-full ${
-                        tunnelActive ? 'bg-[#53d68c]' : 'bg-[#ff474c]'
-                      }`}
-                    />
-                    <span className="font-mono text-[9px] uppercase tracking-wider text-[#f4efe6]">
-                      {tunnelActive ? `CFD LIVE · MACH ${machVal}` : 'HOVER PROBE · CLICK TO LAUNCH'}
-                    </span>
-                  </div>
-                  <div className="rounded-full border border-[#ff474c]/45 bg-[#09090b]/85 px-2.5 py-1 font-mono text-[9px] text-[#ff666b]">
-                    DF {downforceN} N
-                  </div>
-                </div>
               </div>
 
               <div className="h-px w-full bg-[#2c2a31]" data-node-id="28:148" />
@@ -559,7 +499,7 @@ export function Chapter01Systems() {
                       type="button"
                       onClick={toggleDrs}
                       aria-pressed={drsOpen}
-                      className={`telemetry-btn inline-flex h-[28px] cursor-pointer items-center gap-2 rounded-[8px] border px-[10px] font-roboto-mono text-[15px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 ${
+                      className={`telemetry-btn inline-flex h-[28px] cursor-pointer items-center gap-2 rounded-[8px] border px-[10px] font-mono text-[14px] font-medium transition-[border-color,background-color,color,box-shadow] duration-200 ${
                         drsOpen
                           ? 'border-[#53d68c] bg-[#17392d] text-[#edf2f4] shadow-[0_0_8px_rgba(83,214,140,0.42)]'
                           : 'border-[#ff666b]/55 bg-[#2a151b] text-[#f4efe6]'
@@ -582,7 +522,7 @@ export function Chapter01Systems() {
                   whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.16, ease: TELEMETRY_EASE }}
                   aria-pressed={tunnelActive}
-                  className={`telemetry-btn flex h-[34px] w-full cursor-pointer items-center gap-[8px] rounded-[4px] border px-[10px] font-roboto-mono text-[15px] font-medium text-[#edf2f4] ${
+                  className={`telemetry-btn flex h-[34px] w-full cursor-pointer items-center gap-[8px] rounded-[4px] border px-[10px] font-mono text-[14px] font-medium text-[#edf2f4] ${
                     tunnelActive
                       ? 'border-[#53d68c] bg-[#17392d] shadow-[0_0_14px_rgba(83,214,140,0.45)]'
                       : 'border-[#ff5351] bg-[#4a252b] shadow-[0_0_8px_rgba(255,83,81,0.46)] hover:bg-[#5c2a32]'

@@ -104,13 +104,15 @@ function WavingCheckeredFlag({ reducedMotion }: { reducedMotion: boolean }) {
 
 export function LapCelebration({ event, onDismiss }: LapCelebrationProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
   const shouldReduce = Boolean(useReducedMotion());
 
   useEffect(() => {
     if (!event) return;
-    const timer = window.setTimeout(onDismiss, 3800);
+    const timer = window.setTimeout(() => onDismissRef.current(), 1500);
     return () => window.clearTimeout(timer);
-  }, [event, onDismiss]);
+  }, [event]);
 
   useEffect(() => {
     if (!event || shouldReduce) return;

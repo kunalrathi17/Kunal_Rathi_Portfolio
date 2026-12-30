@@ -39,10 +39,10 @@ Instead of a static resume page, the site opens like a **pit-lane garage**: 5 re
 | Sector | Module | What's Inside |
 | :--- | :--- | :--- |
 | **00 · Garage Entrance** | `GarageIntroOverlay` | 5-red-light F1 gantry sequence, kinetic `KUNAL RATHI` → `KR17` monogram, horizontal light-slit reveal, WebP pre-decoding, and instant **Skip Intro** control. |
-| **00 · Pole Position** | `HeroPolePosition` | Full-bleed studio F1 car with mouse & scroll depth parallax, crimson telemetry sweeps, and animated count-up stat cards (`06` Race Cars, `01` Pole Position, `2030` Graduation). |
+| **00 · Pole Position** | `HeroPolePosition` | Full-bleed studio F1 car with mouse & scroll depth parallax, crimson telemetry sweeps, and animated count-up stat cards (`05` Race Cars, `01` Pole Position, `2030` Graduation). |
 | **01 · Systems** | `Chapter01Systems` | Live HTML5 Canvas wind-tunnel simulation (`WindTunnelCanvas` + `WindFullPageCanvas`), aerodynamic metrics (`96.4%` Wind Speed, `10°` Rear Wing, `97.5%` Streamline Density), and 6 core engineering disciplines. |
 | **02 · Driver Dossier** | `Chapter02Dossier` | Driver spec sheet, filterable credential deck (`ALL`, `HACKATHONS`, `CERTS`, `SHIPPED`), and an interactive **Super License CV** modal. |
-| **03 · Power Unit** | `Chapter04PowerUnit` | 10-bay modular tech stack grid (`C`, `C++`, `Python`, `JavaScript`, `HTML & CSS`, `React & Tailwind`, `Git & GitHub`, `Vercel`, `Supabase`) with telemetry power bars. |
+| **03 · Power Unit** | `Chapter04PowerUnit` | 3×3 modular tech stack grid (`C`, `C++`, `Python`, `JavaScript`, `HTML & CSS`, `React & Tailwind`, `Git & GitHub`, `Vercel`, `Supabase`) with telemetry power bars. |
 | **04 · Race Cars** | `Chapter03RaceResults` & `Chapter03ProjectSimulator` | Race classification table paired with an interactive **Project Simulator** deck and live UI preview cards + deep telemetry inspection modals. |
 | **05 · Play** | `Chapter05TrackTelemetry` | Playable **5.891 km Silverstone GP** SVG spline circuit with live lap timing, audio feedback, and checkered-flag celebration (`LapCelebration`). |
 | **06 · Team Radio** | `Chapter06TeamRadio` & `FooterPitWall` | 65-bar animated radio waveform, one-click copy/launch comm channels (LinkedIn, GitHub, Instagram, WhatsApp, Email, CodeChef), and Pit Wall footer. |
@@ -54,10 +54,10 @@ Instead of a static resume page, the site opens like a **pit-lane garage**: 5 re
 
 | Pos | Project | Status | Stack | Links |
 | :---: | :--- | :--- | :--- | :--- |
-| **P1** | **CampusVoice** | `Flagship` | Next.js · Gemini AI · pgvector · Supabase · TypeScript | [Live](https://campus-voice-phi.vercel.app) · [Repo](https://github.com/kunalrathi17/Campus-Voice) |
+| **P1** | **CampusVoice** | `1st Place · Demo Days` | React · TypeScript · Vite · Supabase · Gemini Embeddings | [Live](https://campus-voice-phi.vercel.app) · [Repo](https://github.com/kunalrathi17/Campus-Voice) |
 | **P2** | **PulseGrid** | `Production` | React · AI Clustering · Supabase · Geospatial Telemetry | [Live](https://pulsegrid-umber.vercel.app/) · [Repo](https://github.com/kunalrathi17/pulsegrid) |
-| **P3** | **LinkVault** | `Ideation` | TypeScript · Local Storage Index · Keyboard-First UI | [Repo](https://github.com/kunalrathi17/LinkVault) |
-| **P4** | **F1 Paddock - Portfolio** | `Concept` | React 19 · Motion · Tailwind CSS v4 · SVG Telemetry | [Live](https://kunalrathiportfolio.vercel.app/) · [Repo](https://github.com/kunalrathi17/Kunal_Rathi_Portfolio) |
+| **P3** | **LinkVault** | `Built` | HTML5 · JavaScript · LocalStorage · No Build Step | [Repo](https://github.com/kunalrathi17/LinkVault) |
+| **P4** | **F1 Paddock - Portfolio** | `Live` | React 19 · Motion · Tailwind CSS v4 · SVG Telemetry | [Live](https://kunalrathiportfolio.vercel.app/) · [Repo](https://github.com/kunalrathi17/Kunal_Rathi_Portfolio) |
 | **P5** | **E-Summit Website** | `Live` | React · CI/CD · Vercel Edge · Tailwind CSS | [Live](https://esummit.iiitn.in/team) |
 
 ---

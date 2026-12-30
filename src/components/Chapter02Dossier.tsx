@@ -53,12 +53,12 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
       className="relative w-full bg-[#09090b]"
       data-node-id="4:78"
     >
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[40px] sm:px-10 sm:py-14 lg:px-[112px] lg:py-[80px]">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-9 sm:gap-[40px] sm:px-10 sm:py-14 lg:px-16 lg:py-[80px] xl:px-[112px]">
         {/* Section Header */}
         <div className="flex flex-col items-start gap-[8px]" data-node-id="4:79">
           <TelemetryReveal yOffset={10}>
             <p
-              className="font-mono text-[13px] font-extrabold leading-normal text-[#c8102e] sm:text-[14px]"
+              className="font-mono text-[13px] font-extrabold leading-normal text-[#ff666b] sm:text-[14px]"
               data-node-id="4:80"
             >
               {`ABOUT & CREDENTIALS`}
@@ -66,7 +66,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
           </TelemetryReveal>
           <TelemetryText
             text="Driver dossier"
-            className="font-syne text-[36px] font-bold leading-normal text-[#f4efe6] sm:text-[40px] lg:text-[44px]"
+            className="font-syne text-[32px] font-bold leading-[1.125] text-[#f4efe6] sm:text-[40px] lg:text-[44px] lg:leading-[50px]"
           />
         </div>
 
@@ -397,7 +397,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setActiveCard(null)}
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#09090b]/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-[#09090b]/80 p-3 backdrop-blur-sm sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-label={activeCard.modalTitle}
@@ -408,10 +408,10 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.24, ease: TELEMETRY_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-[520px] overflow-hidden rounded-[16px] border border-[#74333b] bg-[#121216] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-6"
+              className="relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[520px] flex-col overflow-hidden rounded-[16px] border border-[#74333b] bg-[#121216] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:max-h-[calc(100dvh-2rem)] sm:p-6"
             >
-              <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#2b2a31] pb-4">
-                <div className="flex items-center gap-3">
+              <div className="mb-4 flex shrink-0 items-start justify-between gap-3 border-b border-[#2b2a31] pb-4">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                   <span
                     className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border bg-[#1a1a20] font-syne text-[18px] font-bold text-[#f4efe6]"
                     style={{
@@ -421,14 +421,14 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                   >
                     {String(activeCard.entries.length).padStart(2, '0')}
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p
                       className="font-mono text-[10.5px] font-bold uppercase tracking-wider"
                       style={{ color: activeCard.accentColor }}
                     >
                       TROPHY ROOM // {activeCard.shortLabel}
                     </p>
-                    <h3 className="font-syne text-[20px] font-bold text-[#f4efe6] sm:text-[22px]">
+                    <h3 className="break-words font-syne text-[18px] font-bold text-[#f4efe6] sm:text-[22px]">
                       {activeCard.modalTitle}
                     </h3>
                   </div>
@@ -436,13 +436,13 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                 <button
                   type="button"
                   onClick={() => setActiveCard(null)}
-                  className="telemetry-btn cursor-pointer rounded-full border border-[#f2ede526] bg-[#1a1a20] px-3 py-1 font-mono text-[11px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f4efe6]"
+                  className="telemetry-btn shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-[#f2ede526] bg-[#1a1a20] px-3 py-1 font-mono text-[11px] text-[#beb6a8] hover:border-[#c8102e] hover:text-[#f4efe6]"
                 >
                   ESC ✕
                 </button>
               </div>
 
-              <div className="flex max-h-[65vh] flex-col gap-2.5 overflow-y-auto pr-1">
+              <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto pr-1">
                 {activeCard.entries.map((entry, idx) => (
                   <div
                     key={entry.id}
@@ -450,7 +450,7 @@ export function Chapter02Dossier({ onOpenCvModal }: Chapter02DossierProps) {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <span className="mt-0.5 font-mono text-[11px] font-bold text-[#c8102e]">
+                        <span className="mt-0.5 font-mono text-[11px] font-bold text-[#ff666b]">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <div>

@@ -69,7 +69,7 @@ export function FooterPitWall() {
         className="relative mx-auto flex max-w-[1440px] flex-col justify-between sm:min-h-[430px] lg:h-[472px]"
       >
         {/* Top Row: Closing Quote + Pit-Wall Status & Contact Coordinates */}
-        <div className="relative z-10 flex flex-col justify-between gap-5 px-4 pt-9 sm:gap-7 sm:px-10 sm:pt-12 md:flex-row md:items-start lg:px-[73px] lg:pt-[68px]">
+        <div className="relative z-10 flex flex-col justify-between gap-5 px-4 pt-9 sm:gap-7 sm:px-10 sm:pt-12 md:flex-row md:items-start lg:px-16 lg:pt-[68px] xl:px-[112px]">
           <TelemetryReveal className="max-w-[560px]">
             <p
               className="font-serif text-[22px] italic leading-snug text-[#f4efe6] sm:text-[26px] lg:text-[28px]"
@@ -84,20 +84,6 @@ export function FooterPitWall() {
             className="flex flex-col gap-3.5 md:items-end md:pt-1 lg:pr-[24px]"
           >
             <div className="flex flex-col gap-2.5 md:items-end">
-              <a
-                href="tel:+919225527769"
-                className="group flex items-center gap-[7px] font-mono text-[11.5px] leading-[16px] text-[#beb6a8] transition-colors hover:text-[#f4efe6]"
-              >
-                <img
-                  alt=""
-                  aria-hidden="true"
-                  decoding="async"
-                  className="size-[6.1px] shrink-0 transition-transform duration-200 group-hover:scale-125"
-                  src="/assets/footer-red-marker.svg"
-                />
-                <span>Contact : +91 9225527769</span>
-              </a>
-
               <a
                 href="mailto:kunalrathi0143@gmail.com"
                 className="group flex items-center gap-[7px] font-mono text-[11.5px] leading-[16px] text-[#beb6a8] transition-colors hover:text-[#f4efe6]"
@@ -187,7 +173,7 @@ export function FooterPitWall() {
           </div>
 
           {/* Grounded Copyright / Telemetry Strip */}
-          <div className="relative z-[4] flex flex-wrap items-center justify-between gap-2 border-t border-[#f2ede50f] bg-[#09090b]/94 px-5 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#beb6a8]/70 sm:px-10 lg:px-[73px]">
+          <div className="relative z-[4] flex flex-wrap items-center justify-between gap-2 border-t border-[#f2ede50f] bg-[#09090b]/94 px-4 py-2.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#beb6a8]/70 sm:px-10 lg:px-16 xl:px-[112px]">
             <span>© 2026 KUNAL RATHI · CAR NO. 17</span>
             <span>ALL TELEMETRY NOMINAL // BUILT FOR SPEED</span>
           </div>

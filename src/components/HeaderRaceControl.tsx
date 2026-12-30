@@ -44,10 +44,18 @@ export function HeaderRaceControl() {
 
   const scrollToSection = (id: string) => {
     setActiveId(id);
+    const wasMobileOpen = mobileOpen;
     setMobileOpen(false);
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const scrollTarget = () => {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+    if (wasMobileOpen) {
+      window.setTimeout(scrollTarget, 80);
+    } else {
+      scrollTarget();
     }
   };
 
@@ -56,7 +64,7 @@ export function HeaderRaceControl() {
       className="sticky top-0 z-50 w-full border-b border-[#f2ede514] bg-[#09090b]/96"
       data-node-id="4:3"
     >
-      <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-[80px]">
+      <div className="mx-auto flex h-[56px] max-w-[1440px] items-center justify-between px-4 sm:px-10 lg:px-16 xl:px-[112px]">
         {/* Brand Badge */}
         <a
           href="#hero"
@@ -203,7 +211,7 @@ export function HeaderRaceControl() {
                     {isActive && <span className="h-3.5 w-[3px] rounded-full bg-[#c8102e]" />}
                     <span
                       className={`font-mono text-[10px] ${
-                        isActive ? 'text-[#09090b]' : 'text-[#c8102e]'
+                        isActive ? 'text-[#09090b]' : 'text-[#ff666b]'
                       }`}
                     >
                       {item.channel}
